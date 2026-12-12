@@ -35,4 +35,4 @@ curl -fsS http://127.0.0.1:8090/healthz
 echo ""
 
 echo "Running read-only Dropbox preflight (baseline will NOT be initialized)..."
-su -s /bin/bash dropboxsync -c "set -a && source '$ENV_FILE' && set +a && '$CLI_BIN' preflight"
+su -s /bin/bash dropboxsync -c "'$CLI_BIN' --env-file '$ENV_FILE' preflight"

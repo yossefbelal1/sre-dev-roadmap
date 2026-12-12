@@ -78,4 +78,4 @@ systemctl is-active "$SERVICE_NAME"
 curl -fsS http://127.0.0.1:8090/healthz
 echo ""
 echo "Running read-only Dropbox OAuth + folder preflight verification..."
-su -s /bin/bash dropboxsync -c "set -a && source '$ENV_FILE' && set +a && '$CLI_BIN' preflight"
+su -s /bin/bash dropboxsync -c "'$CLI_BIN' --env-file '$ENV_FILE' preflight"

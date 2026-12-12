@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -137,3 +138,20 @@ async def test_httpx_get_current_account_handles_verified_and_missing_scope(
         assert res["account_scope_status"] == "missing_account_info_read_scope"
         assert res["markdown_files_count"] == 0
         assert res["historical_will_dispatch_to_github"] == 0
+
+
+def test_load_env_file_defaults_handles_unquoted_spaces_without_shell(tmp_path: Path) -> None:
+    from dropbox_sync.cli import _load_env_file_defaults
+
+    env_file = tmp_path / "dropbox-sync.env"
+    env_file.write_text(
+        "# Comment line\n"
+        "DROPBOX_FOLDER_PREFIX=Documents/Progress Updates/\n"
+        "DROPBOX_APP_SECRET=sec$with$chars\n"
+        'LOG_LEVEL="INFO"\n',
+        encoding="utf-8",
+    )
+    loaded = _load_env_file_defaults(env_file)
+    assert loaded["DROPBOX_FOLDER_PREFIX"] == "Documents/Progress Updates/"
+    assert loaded["DROPBOX_APP_SECRET"] == "sec$with$chars"
+    assert loaded["LOG_LEVEL"] == "INFO"

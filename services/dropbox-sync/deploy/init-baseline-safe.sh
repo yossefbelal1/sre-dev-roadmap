@@ -18,7 +18,7 @@ if [ "${1:-}" = "--yes" ]; then
 fi
 
 echo "1) Running read-only Dropbox preflight..."
-su -s /bin/bash dropboxsync -c "set -a && source '$ENV_FILE' && set +a && '$CLI_BIN' preflight"
+su -s /bin/bash dropboxsync -c "'$CLI_BIN' --env-file '$ENV_FILE' preflight"
 
 if [ "$AUTO_YES" != "true" ]; then
   read -r -p "Proceed with idempotent baseline initialization? Historical files will NOT be dispatched to GitHub [y/N]: " REPLY
@@ -29,7 +29,7 @@ if [ "$AUTO_YES" != "true" ]; then
 fi
 
 echo "2) Initializing append-only baseline..."
-su -s /bin/bash dropboxsync -c "set -a && source '$ENV_FILE' && set +a && '$CLI_BIN' init-baseline"
+su -s /bin/bash dropboxsync -c "'$CLI_BIN' --env-file '$ENV_FILE' init-baseline"
 
 echo "3) Verifying zero historical records in github_outbox..."
 OUTBOX_CNT="$(sqlite3 "$DB_FILE" "SELECT COUNT(*) FROM github_outbox;")"

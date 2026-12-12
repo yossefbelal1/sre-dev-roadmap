@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from dropbox_sync.config import SyncSettings
 from dropbox_sync.db import SyncStore
@@ -20,11 +22,36 @@ from dropbox_sync.logging_utils import configure_logging, scrub_text
 from dropbox_sync.models import DropboxEntry
 
 
+def _load_env_file_defaults(env_file: Path) -> dict[str, str]:
+    """Parse KEY=VALUE pairs safely without shell evaluation (handles spaces/symbols)."""
+    if not env_file.is_file():
+        raise ValueError(f"Environment file not found: {env_file}")
+    merged = dict(os.environ)
+    for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        clean_key = key.strip()
+        clean_val = value.strip()
+        if len(clean_val) >= 2 and clean_val[0] == clean_val[-1] and clean_val[0] in {"'", '"'}:
+            clean_val = clean_val[1:-1]
+        if clean_key:
+            merged[clean_key] = clean_val
+    return merged
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser for dropbox-sync."""
     parser = argparse.ArgumentParser(
         prog="dropbox-sync",
         description="CLI administration tool for Dropbox append-only baseline and rebaseline.",
+    )
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=None,
+        help="Optional EnvironmentFile loaded safely by Python without shell sourcing.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -194,15 +221,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
 
+    env_map: dict[str, str] | None = None
     try:
-        settings = SyncSettings.from_env()
+        if args.env_file is not None:
+            env_map = _load_env_file_defaults(args.env_file)
+        settings = SyncSettings.from_env(env_map)
         configure_logging(level=settings.log_level, secrets=settings.configured_secrets())
         result = asyncio.run(_run_command(args, settings))
-    except (UnauthorizedRebaselineError, ValueError, DropboxError) as exc:
+    except (UnauthorizedRebaselineError, ValueError, DropboxError, OSError) as exc:
         secrets: tuple[str, ...] = ()
         try:
-            secrets = SyncSettings.from_env().configured_secrets()
-        except ValueError:
+            secrets = SyncSettings.from_env(env_map).configured_secrets()
+        except (ValueError, OSError):
             pass
         safe_msg = scrub_text(str(exc), extra_secrets=secrets)
         print(json.dumps({"error": safe_msg}, ensure_ascii=True), file=sys.stderr)
