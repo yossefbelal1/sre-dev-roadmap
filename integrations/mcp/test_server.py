@@ -429,6 +429,44 @@ async def test_github_get_retries_transient_errors_and_times_out(monkeypatch):
         await server._retry_get(BrokenClient(), "https://api.github.com/test")
 
 
+@pytest.mark.asyncio
+async def test_dispatch_timeout_is_reported_as_accepted_not_success(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(server, "get_access_token", lambda: SimpleNamespace(scopes=["roadmap:write"]))
+    monkeypatch.setattr(server.settings, "github_token", "dummy-test-token")
+    monkeypatch.setattr(server.asyncio, "sleep", lambda *_args: _no_wait())
+    monkeypatch.setattr(
+        server,
+        "_get_progress",
+        lambda _client: _fake_progress_for_update(),
+    )
+
+    class DispatchThenTimeoutClient:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return False
+
+        async def post(self, *_args, **_kwargs):
+            return httpx.Response(204)
+
+        async def get(self, *_args, **_kwargs):
+            raise httpx.ConnectTimeout("workflow lookup timeout")
+
+    monkeypatch.setattr(server, "_http_client", lambda: DispatchThenTimeoutClient())
+    result = await server.update_progress(
+        item_id="module-01", status="In Progress", notes="timeout verification", dry_run=True
+    )
+    assert result.state == "dispatch_accepted"
+    assert "not visible" in result.message or "timed out" in result.message
+
+
+async def _fake_progress_for_update():
+    return {"items": [{"id": "module-01", "status": "In Progress"}]}
+
+
 async def _no_wait():
     return None
 
