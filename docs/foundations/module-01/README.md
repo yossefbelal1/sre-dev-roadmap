@@ -336,16 +336,16 @@ Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#
 
 ### 2. Documented Baseline & Explicit Module 1 / HiveBox Phase 1 Separation (`2026-12-12`)
 
-- **Module 1 Coursework (1.1–1.7 & Quiz):** Sections 1.1–1.7 studied, checkpoints 1.6 (`6/8`) and 1.7 (`5/5`) and Final Quiz (`20/20`) recorded. Formal coursework status stays **Needs Review** solely to record explicit completion of [Module 1 Interview Questions](../../interview/common-questions#module-1) — **not** blocked by HiveBox repository fork structure.
-- **HiveBox Phase 1 (Independent Project Check):** Repo setup (`yossefbelal1/Hivebox`), `README.md`, `TODO.md`, GitHub Project #2 Kanban, `main` ruleset, PRs `#25/#27`, and 3 senseBox IDs exist, while GitHub metadata shows `fork: false`. Tracked separately under [HiveBox Project Phase 1](../../projects/hivebox#phase-1).
+- **Module 1 Original Roadmap (`1.1–1.7`, Quiz, Interview Questions, Lab, HiveBox Phase 1):** Closed as **`Completed`** (`100%` of official sections, plus confirmed Quiz `20/20`, Interview Questions, AI-SDLC Lab, and HiveBox Phase 1 setup). **Track B (`SRE Dev Extension 1.1`)** stays **`Needs Review`** independently and never blocks Original Module 1 closure.
+- **HiveBox Phase 1 (Independent Repo Governance Check):** Repo setup (`yossefbelal1/Hivebox`), `README.md`, `TODO.md`, GitHub Project #2 Kanban, `main` ruleset, PRs `#25/#27`, and 3 senseBox IDs are complete functionally; GitHub metadata still reports `fork: false`, preserved as a separate governance note (`Needs Review`) under [HiveBox Project Phase 1](../../projects/hivebox#phase-1).
 
 ### 3. Module 1 Track Separation, Depth (`L1–L6`), Failure Drills & Employability
 
 | Topic / Practice | Track Classification | Depth (`L1–L6`) | Labs / Failure Drills & Mastery Evidence |
 | --- | --- | --- | --- |
-| **1.1–1.7 Coursework & Final Quiz** | Track A (Original Roadmap) | `L1` (`Awareness -> Understand`) | Final Quiz (`20/20`) + written answers to [Module 1 Interview Questions](../../interview/common-questions#module-1) |
-| **HiveBox Phase 1 Setup & Kanban** | Track A (Original Roadmap) | `L2` (`Working Knowledge`) | Public repo, `README.md`, `TODO.md`, Kanban board, `main` ruleset (`Needs Review` due to `fork: false`) |
-| **AI-Era SDLC Gate & Snippet Critique** | Track B (SRE Dev Extension) | `L1–L2` (`Understand`) | **Failure Drill:** Audit a flawed AI-generated script/config containing unsafe permissions or missing error handling before execution |
+| **1.1–1.7 Coursework, Quiz & Interview Questions** | Track A (Original Roadmap) | `L1–L2` (`Understand`) | `Completed` — Final Quiz (`20/20`), sections 1.1–1.7 reviewed, and [Module 1 Interview Questions](../../interview/common-questions#module-1) closed |
+| **HiveBox Phase 1 Setup & Kanban** | Track A (Original Roadmap) | `L2` (`Working Knowledge`) | `Completed` functionally (public repo, `README.md`, `TODO.md`, Kanban board, `main` ruleset); separate repo governance note (`fork: false`) stays `Needs Review` |
+| **AI-Era SDLC Extension & Snippet Lab** | Track B (SRE Dev Extension) | `L1–L2` (`Understand`) | `lab-m1` (`Completed`); `ext-1-1` (`SRE Dev Extension 1.1`) stays `Needs Review` pending 5Q review |
 
 ### Acceptance Check & Employability Outcome
 1. Explain one feature change from user request to production operation, identifying failure risks, feedback signals, and where human approval cannot be delegated to AI.

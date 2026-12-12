@@ -360,16 +360,17 @@ Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Sy
 
 | Topic / Workstream | Track Classification | Depth (`L1–L6`) | Learner Status | Mastery Evidence / Gap |
 | --- | --- | --- | --- | --- |
-| Python Fundamentals (`Literals` onward) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `In Progress` | Complete KodeKloud Python Basics + independent control-flow/function exercises |
-| Python DevOps Libraries (`venv, pip, json, requests, os, subprocess`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | 5-question Checkpoint + Integrated Recall Lab pending (`Watching != Mastery`) |
-| Common Dev Tools & Git Basics | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow |
-| Linux Fundamentals & RHEL Storage/LVM | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `In Progress` | RH124 complete; RH134 practical storage/LVM done, full RH134 check pending |
-| Common Linux Tools & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Needs Review` | Structured recall check against official CLI list + 8 independent RCA scenarios |
-| Bash Scripting Practical Labs | Track A (Official) | `L3` (`Hands-on`) | `In Progress` | Finish KodeKloud `Shell Scripts for Beginners` labs |
+| Python Fundamentals (`14/14` subtopics checked) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `14/14` subtopics marked Studied; needs 5-question quiz + independent review |
+| **Python DevOps Libraries Coursework** (`os, json, subprocess, requests`) | Track B (SRE Dev Extension — Non-Official) | `L2` (`Understand`) | `Completed` | Theoretical coursework closed `2026-12-12` (separated from practical recall lab) |
+| **Python DevOps Libraries — Integrated Practical Recall Lab** (`os, json, subprocess, requests, venv, pip`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | **Exact Next Learning Step:** execute integrated recall lab independently |
+| Common Dev Tools (`10/10`) & Git Basics (`18/18`) | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow (`2/8` official sections reviewed/completed) |
+| Linux Fundamentals (`13/13` subtopics checked) | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `Studied` | `13/13` subtopics marked Studied (RH124/RH134 storage work); 5-question quiz & review pending |
+| Common Linux Tools (`14/14` subtopics checked) & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Studied` / `Needs Review` | `14/14` subtopics Studied; needs 5-question quiz + independent 8 RCA drills |
+| Bash Scripting Basics (`15/15` subtopics checked) | Track A (Official) | `L3` (`Hands-on`) | `Studied` | `15/15` subtopics marked Studied; 5-question quiz & Shell Scripts practical review pending |
 | **Bash Health Check Script on RHEL** | **Track B (Required SRE Dev Practice — Non-Official)** | `L3–L4` (`Hands-on -> Operational`) | `Not Started` | **Internal operational practice (NOT an official Module 2 / HiveBox Phase 2 gate)** |
-| Docker Fundamentals & CLI | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Needs Review` | Lifecycle check (`create/run/stop/rm`); Compose stays excluded per Official 2.8 |
-| Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `In Progress` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
-| Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch |
+| Docker Fundamentals (`16/16`) & Docker CLI (`11/11`) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `27/27` subtopics marked Studied + HiveBox CLI run; 5-question quizzes & CLI lifecycle review pending (Compose excluded) |
+| Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `Not Started` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
+| Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch (`Module 2` stays `In Progress`) |
 
 #### Bounded Mini-Project (After Core Closure Checks — Track B): `Python System Inspector`
 - Collect selected RHEL system health signals safely using `os` / `subprocess` (no unsafe shell concatenation).
