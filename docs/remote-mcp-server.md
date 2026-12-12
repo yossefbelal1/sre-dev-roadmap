@@ -42,4 +42,3 @@ Run validation tests with `pytest -q integrations/mcp/test_server.py` from this 
 ## Operational limits
 
 The OAuth authorization page uses a host-stored passphrase as a simple single-user gate. OAuth access tokens are short lived and in-memory; restart requires reconnecting. For multi-user or multi-replica production, replace the passphrase gate and in-memory OAuth store with a managed identity provider and shared token store. The GitHub credential is held only in the host secret manager and must be scoped to this repository.
-

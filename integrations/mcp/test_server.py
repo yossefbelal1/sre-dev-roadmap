@@ -66,5 +66,3 @@ def test_evidence_requires_public_https():
         server._validate_evidence_url("http://example.org/proof")
     with pytest.raises(server.ProgressValidationError, match="localhost"):
         server._validate_evidence_url("https://localhost/proof")
-
-

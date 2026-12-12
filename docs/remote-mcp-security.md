@@ -13,4 +13,3 @@
 ## Threats and limits
 
 The single-user passphrase authorization is a low-cost interim identity gate. It does not provide per-user audit identity, centralized revocation or distributed token storage. Use a managed OAuth provider and GitHub App installation tokens before exposing the service to multiple people. Avoid storing private notes in public progress updates; the existing workflow privacy guard remains a second validation layer.
-

@@ -28,4 +28,3 @@ The OAuth passphrase is entered on the service's own HTTPS authorization page, n
 ## Deployment gate
 
 Deployment is not complete until a hosting account/project exists, the host accepts the image, DNS/TLS is active, the three secrets are configured, and live MCP initialize/tool-list/tool-call tests pass. Record the live domain and deployment revision after those checks. This repository does not currently contain a hosting provider configuration or deployment credential.
-
