@@ -73,18 +73,15 @@ sudo chown -R root:dropboxsync /opt/dropbox-sync
 sudo chmod -R a+rX /opt/dropbox-sync
 ```
 
-### Configure Environment Secrets (`chmod 0640`)
+### Configure Environment Secrets (`chmod 0640`, Without Pasting Secrets in Chat)
+
+Use the interactive root-only helper on the VPS so secrets are read silently without terminal echo:
 
 ```bash
-sudo cp /opt/dropbox-sync/repo/services/dropbox-sync/deploy/.env.example /etc/dropbox-sync/dropbox-sync.env
-sudo chown root:dropboxsync /etc/dropbox-sync /etc/dropbox-sync/dropbox-sync.env
-sudo chmod 0750 /etc/dropbox-sync
-sudo chmod 0640 /etc/dropbox-sync/dropbox-sync.env
-
-# Edit /etc/dropbox-sync/dropbox-sync.env securely and fill DROPBOX_APP_SECRET,
-# DROPBOX_ACCESS_TOKEN, and DROPBOX_REBASELINE_SECRET.
-sudo nano /etc/dropbox-sync/dropbox-sync.env
+sudo /opt/dropbox-sync/repo/services/dropbox-sync/deploy/configure-secrets.sh
 ```
+
+The script writes `/etc/dropbox-sync/dropbox-sync.env` with `0640` permissions (`root:dropboxsync`), auto-generates `DROPBOX_REBASELINE_SECRET` if absent, restarts `dropbox-sync.service`, checks `/healthz`, and runs `dropbox-sync preflight` (read-only verification of Dropbox folder access before touching any baseline).
 
 ### Install & Start `systemd` Unit
 
@@ -125,14 +122,13 @@ location /webhooks/dropbox {
 
 ### Initialize Append-Only Baseline (Run Once Before Live Sync)
 
-Before receiving live webhook traffic, initialize the idempotent baseline so existing files under `Documents/Progress Updates/` are recorded without raising tamper incidents:
+Before receiving live webhook traffic, verify preflight and initialize the idempotent baseline so existing files under `Documents/Progress Updates/` are recorded without raising tamper incidents or dispatching historical files to GitHub:
 
 ```bash
-sudo -u dropboxsync bash -c 'set -a && source /etc/dropbox-sync/dropbox-sync.env && set +a && /opt/dropbox-sync/.venv/bin/dropbox-sync init-baseline'
-sudo systemctl restart dropbox-sync.service
-curl -fsS http://127.0.0.1:8090/healthz
-# Expected: "baseline_initialized":true
+sudo /opt/dropbox-sync/repo/services/dropbox-sync/deploy/init-baseline-safe.sh
 ```
+
+Verify `/healthz` reports `"baseline_initialized":true` and `github_outbox` contains `0` rows.
 
 ---
 

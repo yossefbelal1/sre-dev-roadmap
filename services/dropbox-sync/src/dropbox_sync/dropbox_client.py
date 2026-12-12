@@ -154,10 +154,13 @@ class HttpxDropboxClient:
         status = response.status_code
         if 200 <= status < 300:
             return
-        if status in {401, 403}:
-            raise DropboxAuthError(
-                f"Dropbox authentication failed at {endpoint} (status={status})."
-            )
+        if status == 401:
+            raise DropboxAuthError(f"Dropbox authentication failed at {endpoint} (status=401).")
+        if status == 403:
+            _tag, summary = _extract_error_tag_and_summary(response)
+            if "missing_scope" in summary:
+                raise DropboxError(f"Dropbox missing required scope at {endpoint}: {summary}.")
+            raise DropboxAuthError(f"Dropbox authorization failed at {endpoint} (status=403).")
         if status == 429:
             raise DropboxTransientError(
                 f"Dropbox rate limited at {endpoint} (status=429).",
@@ -262,3 +265,14 @@ class HttpxDropboxClient:
 
         self._raise_for_response(response, endpoint="/2/files/download")
         return response.content
+
+    async def get_current_account(self) -> dict[str, str]:
+        """Call Dropbox /2/users/get_current_account (requires account_info.read)."""
+        payload = await self._post_rpc("/2/users/get_current_account", {})
+        name_obj = payload.get("name")
+        display_name = str(name_obj.get("display_name", "")) if isinstance(name_obj, dict) else ""
+        return {
+            "account_id": str(payload.get("account_id", "")),
+            "display_name": display_name,
+            "email_verified": str(bool(payload.get("email_verified", False))).lower(),
+        }

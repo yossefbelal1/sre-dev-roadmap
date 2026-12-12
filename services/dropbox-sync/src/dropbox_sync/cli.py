@@ -10,13 +10,14 @@ from collections.abc import Sequence
 
 from dropbox_sync.config import SyncSettings
 from dropbox_sync.db import SyncStore
-from dropbox_sync.dropbox_client import DropboxError, HttpxDropboxClient
+from dropbox_sync.dropbox_client import DropboxClient, DropboxError, HttpxDropboxClient
 from dropbox_sync.integrity import (
     UnauthorizedRebaselineError,
     initialize_baseline,
     manual_rebaseline,
 )
 from dropbox_sync.logging_utils import configure_logging, scrub_text
+from dropbox_sync.models import DropboxEntry
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,6 +27,11 @@ def build_parser() -> argparse.ArgumentParser:
         description="CLI administration tool for Dropbox append-only baseline and rebaseline.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    subparsers.add_parser(
+        "preflight",
+        help="Read-only verification of Dropbox account, target folder, and zero outbox mutation.",
+    )
 
     subparsers.add_parser(
         "init-baseline",
@@ -54,14 +60,92 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-async def _run_command(args: argparse.Namespace, settings: SyncSettings) -> dict[str, object]:
-    store = SyncStore(settings.db_path, folder_prefix=settings.dropbox_folder_prefix)
-    client = HttpxDropboxClient(settings.dropbox_access_token)
+async def run_preflight(
+    client: DropboxClient,
+    store: SyncStore,
+    settings: SyncSettings,
+) -> dict[str, object]:
+    """Verify Dropbox access and folder contents without mutating baseline or outbox."""
+    account_info: dict[str, str] | None = None
+    account_scope_status = "unavailable"
+    account_getter = getattr(client, "get_current_account", None)
+    if callable(account_getter):
+        try:
+            account_info = await account_getter()
+            account_scope_status = "verified"
+        except DropboxError as exc:
+            if "missing_scope" in str(exc) or "missing required scope" in str(exc):
+                account_scope_status = "missing_account_info_read_scope"
+            else:
+                raise
+
+    page = await client.list_folder(
+        settings.dropbox_api_folder_path,
+        recursive=True,
+        include_deleted=True,
+    )
+    entries: list[DropboxEntry] = list(page.entries)
+    while page.has_more:
+        page = await client.list_folder_continue(page.cursor)
+        entries.extend(page.entries)
+
+    norm_prefix = "/" + settings.dropbox_folder_prefix.lower()
+    active_md_paths = [
+        entry.path_display
+        for entry in entries
+        if entry.entry_type == "file"
+        and entry.path_lower.startswith(norm_prefix)
+        and entry.path_lower.endswith(".md")
+    ]
+
+    content_read_status = "not_tested_empty_folder"
+    if active_md_paths:
+        raw_sample = await client.download_file(active_md_paths[0])
+        sample_len = len(raw_sample)
+        del raw_sample
+        content_read_status = f"verified_{sample_len}_bytes_discarded"
+
+    return {
+        "command": "preflight",
+        "account_scope_status": account_scope_status,
+        "account_id": account_info.get("account_id", "") if account_info else "",
+        "account_display_name": account_info.get("display_name", "") if account_info else "",
+        "folder_prefix": settings.dropbox_folder_prefix,
+        "dropbox_api_folder_path": settings.dropbox_api_folder_path,
+        "total_entries_listed": len(entries),
+        "markdown_files_count": len(active_md_paths),
+        "markdown_paths_preview": active_md_paths[:20],
+        "content_read_status": content_read_status,
+        "baseline_initialized": store.is_baseline_initialized(),
+        "tracked_files_count": len(store.list_tracked_files()),
+        "github_outbox_total": len(store.list_outbox_items()),
+        "github_dispatch_enabled": settings.github_dispatch_enabled,
+        "historical_will_dispatch_to_github": 0,
+    }
+
+
+async def _run_command(
+    args: argparse.Namespace,
+    settings: SyncSettings,
+    *,
+    store: SyncStore | None = None,
+    client: DropboxClient | None = None,
+) -> dict[str, object]:
+    owns_store = store is None
+    owns_client = client is None
+    resolved_store = store or SyncStore(
+        settings.db_path,
+        folder_prefix=settings.dropbox_folder_prefix,
+    )
+    resolved_client: DropboxClient = client or HttpxDropboxClient(settings.dropbox_access_token)
     try:
+        if args.command == "preflight":
+            return await run_preflight(resolved_client, resolved_store, settings)
+
         if args.command == "init-baseline":
             init_res = await initialize_baseline(
-                client,
-                store,
+                resolved_client,
+                resolved_store,
                 folder_prefix=settings.dropbox_folder_prefix,
             )
             return {
@@ -69,12 +153,15 @@ async def _run_command(args: argparse.Namespace, settings: SyncSettings) -> dict
                 "initialized": init_res.initialized,
                 "already_initialized": init_res.already_initialized,
                 "files_recorded": init_res.files_recorded,
+                "tracked_files_total": len(resolved_store.list_tracked_files()),
+                "pending_outbox_rows": resolved_store.count_pending_outbox(),
+                "total_outbox_rows": len(resolved_store.list_outbox_items()),
             }
 
         if args.command == "rebaseline":
             rebaseline_res = await manual_rebaseline(
-                client,
-                store,
+                resolved_client,
+                resolved_store,
                 provided_secret=args.secret,
                 expected_secret=settings.dropbox_rebaseline_secret,
                 actor=args.actor,
@@ -90,8 +177,10 @@ async def _run_command(args: argparse.Namespace, settings: SyncSettings) -> dict
 
         raise ValueError(f"Unsupported command: {args.command!r}")
     finally:
-        await client.aclose()
-        store.close()
+        if owns_client and isinstance(resolved_client, HttpxDropboxClient):
+            await resolved_client.aclose()
+        if owns_store:
+            resolved_store.close()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
