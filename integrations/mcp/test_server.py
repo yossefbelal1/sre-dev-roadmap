@@ -439,11 +439,16 @@ async def test_oauth_refresh_rotation_expiry_and_revoke():
     )
     await state.register_client(client)
     token = await state.exchange_authorization_code(client, code)
+    expired_access = await state.load_access_token(token.access_token)
+    expired_access.expires_at = int(time.time()) - 1
+    assert await state.load_access_token(token.access_token) is None
+    code.expires_at = time.time() - 1
+    state.codes[code.code] = code
+    assert await state.load_authorization_code(client, code.code) is None
     old_refresh = token.refresh_token
     rotated = await state.exchange_refresh_token(client, await state.load_refresh_token(client, old_refresh), [])
     assert rotated.refresh_token != old_refresh
     assert await state.load_refresh_token(client, old_refresh) is None
-    assert await state.load_access_token(token.access_token) is not None
     assert await state.load_access_token(rotated.access_token) is not None
     await state.revoke_token(await state.load_refresh_token(client, rotated.refresh_token))
     assert await state.load_refresh_token(client, rotated.refresh_token) is None
