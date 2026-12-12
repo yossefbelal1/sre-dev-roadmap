@@ -395,6 +395,20 @@ def test_read_and_write_scopes_are_enforced_separately(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_unauthorized_write_tool_call_fails_before_dispatch(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(server, "get_access_token", lambda: SimpleNamespace(scopes=["roadmap:read"]))
+    with pytest.raises(PermissionError, match="roadmap:write"):
+        await server.update_progress(
+            item_id="module-01",
+            status="In Progress",
+            notes="Unauthorized write test",
+            dry_run=True,
+        )
+
+
+@pytest.mark.asyncio
 async def test_github_get_retries_transient_errors_and_times_out(monkeypatch):
     monkeypatch.setattr(server.settings, "github_token", "dummy-test-token")
     responses = [httpx.Response(503), httpx.Response(200, json={"ok": True})]
