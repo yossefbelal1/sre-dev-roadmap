@@ -1,0 +1,38 @@
+name: Test Remote MCP Service
+
+on:
+  pull_request:
+    paths:
+      - "integrations/mcp/**"
+      - "docs/remote-mcp-*.md"
+      - ".github/workflows/test-mcp.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/mcp/**"
+      - "docs/remote-mcp-*.md"
+      - ".github/workflows/test-mcp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: integrations/mcp/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r integrations/mcp/requirements.txt
+      - name: Run MCP validation tests
+        env:
+          MCP_PUBLIC_URL: http://127.0.0.1:8000
+          MCP_LOGIN_PASSPHRASE: local-test-passphrase-which-is-at-least-24
+        run: python -m pytest -q integrations/mcp/test_server.py
+      - name: Check whitespace and patch integrity
+        run: git diff --check
+
