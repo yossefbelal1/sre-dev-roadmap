@@ -1,44 +1,34 @@
 # Remote MCP Deployment and ChatGPT Connection
 
-Because OpenAI retired legacy Custom GPT Actions on December 11, 2026 in favor of **Plugins and Custom MCP Servers**, this repository provides a remote **Streamable HTTP MCP server** (`integrations/mcp/server.py`) secured by **OAuth 2.1 + PKCE + Dynamic Client Registration**.
+## Host requirements
 
-## Hosting Options (Always-On Public HTTPS Container)
+Use a managed container host that supports public HTTPS, health checks, secret environment variables and a single always-on process. Configure:
 
-GitHub Pages serves static assets only and cannot run the Python OAuth/MCP service. Deploy the container from the repository root using any container host that provides public HTTPS and secret env vars:
+- Build context: repository root
+- Dockerfile: `integrations/mcp/Dockerfile`
+- Port: `8000` (or inject the host-provided `PORT`)
+- Health check: `/healthz`
+- Replicas: one until OAuth state is moved to shared persistent storage
+- Public endpoint: `https://<host-domain>/mcp`
 
-### Option A: Render (Free Web Service via `render.yaml`)
-1. Connect repository `yossefbelal1/sre-dev-roadmap` in Render (**New -> Blueprint** or **Web Service -> Docker** using [`render.yaml`](../render.yaml)).
-2. `server.py` automatically detects Render's `RENDER_EXTERNAL_URL` (`https://<service>.onrender.com`) when `MCP_PUBLIC_URL` is left unset.
-3. In Render **Environment Variables / Secret Files**, set only:
-   - `MCP_LOGIN_PASSPHRASE`: random secret (>= 24 chars) used on the HTTPS OAuth consent screen.
-   - `GITHUB_TOKEN`: fresh repository-scoped Fine-Grained PAT for `yossefbelal1/sre-dev-roadmap` with **Actions: Read and write** and **Contents: Read-only** only.
-4. Confirm `https://<service>.onrender.com/healthz` returns `{"status":"ok"}`.
+Do not use GitHub Pages for the MCP server; Pages serves static files and cannot host the HTTP/OAuth runtime. Keep the existing Pages build and deployment unchanged.
 
-### Option B: Google Cloud Run / Fly.io / Railway
-- **Build context:** repository root
-- **Dockerfile:** `integrations/mcp/Dockerfile`
-- **Port:** `8000` (reads host-injected `PORT`)
-- **Health check:** `/healthz`
-- **Replicas:** `1` (OAuth state is single-process in-memory)
-- **Public endpoint:** `https://<host-domain>/mcp`
+## Secret setup
 
-## Secret Setup Rules
+Set `MCP_PUBLIC_URL`, `MCP_LOGIN_PASSPHRASE`, and `GITHUB_TOKEN` in the hosting provider's secret manager. Do not add real values to GitHub files, issues, logs, or ChatGPT messages.
 
-Set `MCP_LOGIN_PASSPHRASE`, `GITHUB_TOKEN`, and (outside Render/Railway auto-detection) `MCP_PUBLIC_URL` strictly inside the hosting provider's secret manager. Never commit secrets to git, issues, logs, or ChatGPT prompts, and never reuse any previously exposed token.
+The GitHub token must be repository-scoped to `yossefbelal1/sre-dev-roadmap` with **Actions: Read and write** and **Contents: Read-only**, and no other permissions. A GitHub App installation token is preferred if the host can refresh it; otherwise use a newly issued fine-grained token stored only as a host secret. Never use the previously exposed credential.
 
-## Connecting to ChatGPT (Custom MCP Server)
+## ChatGPT connection
 
-1. Open ChatGPT Web (**Plugins** -> click `+` -> **Add custom MCP server**).
-2. Enter:
-   - **Name:** `SRE Dev Roadmap`
-   - **Connection URL:** `https://<your-deployed-host>/mcp`
-   - **Authentication:** `OAuth` (ChatGPT uses OAuth 2.1 discovery + Dynamic Client Registration automatically)
-3. Accept the standard external-plugin confirmation and complete the browser OAuth prompt by entering your `MCP_LOGIN_PASSPHRASE` on `https://<your-deployed-host>/oauth/authorize`.
-4. Test safely in chat first with a read (`get_current_progress`) or `update_progress` with `dry_run=true` before allowing real milestone transitions (`confirm_update=true`).
+The current custom MCP connection flow supports OAuth (including OAuth discovery) or no authentication; it does not provide the fixed Bearer API key field used by Custom GPT Actions. This service uses OAuth 2.1 authorization code with PKCE and dynamic client registration. In ChatGPT web, add a custom MCP server, enter the exact public endpoint ending in `/mcp`, select OAuth, complete the risk acknowledgment, and authenticate on the service's authorization page with the passphrase stored in the host secret manager. Enable only the three documented tools.
 
-## Verification Gate
+The OAuth passphrase is entered on the service's own HTTPS authorization page, never in the conversation. Do not use `No authentication` for production because it would expose write-capable tools.
 
-Deployment is live only after:
-1. `GET https://<your-deployed-host>/healthz` returns `HTTP 200`.
-2. `GET https://<your-deployed-host>/.well-known/oauth-authorization-server` returns `HTTP 200`.
-3. ChatGPT completes OAuth login, lists all three tools (`get_current_progress`, `update_progress`, `get_workflow_status`), and passes a `dry_run=true` workflow dispatch without altering `static/data/progress.json`.
+## Deployment gate
+
+Deployment is not complete until a hosting account/project exists, the host accepts the image, DNS/TLS is active, the three secrets are configured, and live MCP initialize/tool-list/tool-call tests pass. Record the live domain and deployment revision after those checks. This repository does not currently contain a hosting provider configuration or deployment credential.
+
+## Review operations addendum (2026-12-12)
+
+The runtime is constrained to one process and one replica because OAuth state is in memory. Host restart loses authorization state; users must reconnect and reauthorize in ChatGPT. There is no OAuth database backup to restore. Keep the GitHub credential and passphrase exclusively in the host secret manager, rotate them there, then restart the service. The container runs as UID 10001, exposes `/healthz`, disables access logging, and receives SIGTERM through the standard Python process entrypoint. Do not deploy this draft during review.

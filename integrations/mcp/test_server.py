@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import sys
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -329,6 +330,8 @@ async def test_full_oauth_pkce_and_mcp_roundtrip(monkeypatch):
             read_data = _parse_mcp_response(read_resp)["result"]["structuredContent"]["progress"]
             assert len(read_data["items"]) == 31
 
+            progress_path = REPO_ROOT / "static" / "data" / "progress.json"
+            progress_before = hashlib.sha256(progress_path.read_bytes()).hexdigest()
             dry_resp = await client.post(
                 "/mcp",
                 headers=mcp_headers,
@@ -349,9 +352,11 @@ async def test_full_oauth_pkce_and_mcp_roundtrip(monkeypatch):
             )
             assert dry_resp.status_code == 200
             dry_out = _parse_mcp_response(dry_resp)["result"]["structuredContent"]
-            assert dry_out["accepted"] is True
+            assert dry_out["state"] == "succeeded"
+            assert dry_out["workflow_run"]["id"] == 99999999
             assert dry_out["dry_run"] is True
             assert dispatched_payloads[0]["inputs"]["dry_run"] is True
+            assert hashlib.sha256(progress_path.read_bytes()).hexdigest() == progress_before
 
             status_resp = await client.post(
                 "/mcp",
@@ -361,3 +366,85 @@ async def test_full_oauth_pkce_and_mcp_roundtrip(monkeypatch):
             assert status_resp.status_code == 200
             runs_out = _parse_mcp_response(status_resp)["result"]["structuredContent"]["workflow_runs"]
             assert runs_out[0]["conclusion"] == "success"
+
+
+def test_evidence_urls_do_not_perform_outbound_requests(monkeypatch):
+    # URLs are validated but never fetched, eliminating DNS-rebinding request races.
+    monkeypatch.setattr(server.socket, "getaddrinfo", lambda *a, **k: [(None, None, None, None, ("8.8.8.8", 443))])
+    assert server._validate_evidence_url("https://github.com/example/repo") == "https://github.com/example/repo"
+    for url in (
+        "http://github.com/example/repo",
+        "https://github.com:8443/example/repo",
+        "https://127.0.0.1/example/repo",
+        "https://10.1.2.3/example/repo",
+        "https://169.254.169.254/latest/meta-data",
+        "https://metadata.google.internal/",
+        "file:///etc/passwd",
+    ):
+        with pytest.raises(server.ProgressValidationError):
+            server._validate_evidence_url(url)
+
+
+def test_read_and_write_scopes_are_enforced_separately(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(server, "get_access_token", lambda: SimpleNamespace(scopes=["roadmap:read"]))
+    server._require_scope("roadmap:read")
+    with pytest.raises(PermissionError, match="roadmap:write"):
+        server._require_scope("roadmap:write")
+
+
+@pytest.mark.asyncio
+async def test_github_get_retries_transient_errors_and_times_out(monkeypatch):
+    monkeypatch.setattr(server.settings, "github_token", "dummy-test-token")
+    responses = [httpx.Response(503), httpx.Response(200, json={"ok": True})]
+
+    class FlakyClient:
+        async def get(self, *_args, **_kwargs):
+            return responses.pop(0)
+
+    monkeypatch.setattr(server.asyncio, "sleep", lambda *_args: _no_wait())
+    response = await server._retry_get(FlakyClient(), "https://api.github.com/test")
+    assert response.status_code == 200
+
+    class BrokenClient:
+        async def get(self, *_args, **_kwargs):
+            raise httpx.ConnectTimeout("test timeout")
+
+    with pytest.raises(TimeoutError, match="retry limit"):
+        await server._retry_get(BrokenClient(), "https://api.github.com/test")
+
+
+async def _no_wait():
+    return None
+
+
+@pytest.mark.asyncio
+async def test_oauth_refresh_rotation_expiry_and_revoke():
+    from mcp.server.auth.provider import AuthorizationCode, OAuthClientInformationFull
+    from pydantic import AnyUrl
+
+    state = server.OAuthState()
+    client = OAuthClientInformationFull(
+        client_id="client-1",
+        redirect_uris=[AnyUrl("https://chatgpt.com/callback")],
+        grant_types=["authorization_code", "refresh_token"],
+        response_types=["code"],
+        token_endpoint_auth_method="none",
+    )
+    code = AuthorizationCode(
+        code="code-1", client_id="client-1", scopes=["roadmap:read"],
+        expires_at=time.time()+60, code_challenge="challenge", redirect_uri=AnyUrl("https://chatgpt.com/callback"),
+        redirect_uri_provided_explicitly=True, resource="http://127.0.0.1:8000/mcp",
+    )
+    await state.register_client(client)
+    token = await state.exchange_authorization_code(client, code)
+    old_refresh = token.refresh_token
+    rotated = await state.exchange_refresh_token(client, await state.load_refresh_token(client, old_refresh), [])
+    assert rotated.refresh_token != old_refresh
+    assert await state.load_refresh_token(client, old_refresh) is None
+    assert await state.load_access_token(token.access_token) is not None
+    assert await state.load_access_token(rotated.access_token) is not None
+    await state.revoke_token(await state.load_refresh_token(client, rotated.refresh_token))
+    assert await state.load_refresh_token(client, rotated.refresh_token) is None
+    assert await state.load_access_token(rotated.access_token) is None
