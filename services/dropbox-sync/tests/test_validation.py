@@ -136,7 +136,9 @@ def test_completed_learning_record_allows_optional_url_and_rejects_explicit_fals
         b"confirm_completed: true\n"
         b"---\n"
     )
-    validated = validate_progress_markdown("Documents/Progress Updates/ok.md", valid_with_optional_url)
+    validated = validate_progress_markdown(
+        "Documents/Progress Updates/ok.md", valid_with_optional_url
+    )
     assert validated.status == "Completed"
     assert validated.confirm_completed is True
     assert validated.evidence_url == "https://github.com/yossefbelal1/Hivebox"
