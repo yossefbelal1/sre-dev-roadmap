@@ -126,7 +126,7 @@ class ProgressGovernanceTests(unittest.TestCase):
             item_id="sec-2-8",
             status="Studied",
             evidence_url="",
-            notes="Studied 2.8 Docker CLI Basics (11/11 subtopics); ready for 5-question quiz.",
+            notes="Studied 2.8 Docker CLI Basics (11/11 subtopics); ready for Adaptive Section Assessment.",
             confirm_completed=False,
             actor="tester",
             run_id="103a",
@@ -147,7 +147,7 @@ class ProgressGovernanceTests(unittest.TestCase):
             item_id="sec-2-8",
             status="Quiz Completed",
             evidence_url="",
-            notes="Completed 5-question quiz on 2.8.",
+            notes="Completed Adaptive Section Assessment on 2.8.",
             confirm_completed=False,
             actor="tester",
             run_id="103b",
@@ -537,7 +537,7 @@ class ProgressGovernanceTests(unittest.TestCase):
             item_id="ext-1-1",
             status="Reviewed",
             evidence_url="",
-            notes="Completed 5-question quiz review for Track B Extension 1.1 independently.",
+            notes="Completed Adaptive Section Assessment review for Track B Extension 1.1 independently.",
             confirm_completed=False,
             actor="tester",
             run_id="302",
@@ -572,7 +572,7 @@ class ProgressGovernanceTests(unittest.TestCase):
                 item_id=cid,
                 status="Reviewed",
                 evidence_url="",
-                notes=f"Reviewed {cid} 5-question quiz.",
+                notes=f"Reviewed {cid} Adaptive Section Assessment (>=90%, 0 critical gaps).",
                 confirm_completed=False,
                 actor="tester",
                 run_id=f"31{idx}",
@@ -627,6 +627,35 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(items_by_id["m2-python-libs-recall"]["status"], "In Progress")
         next_step = notify_telegram._next_recommended_step(studied_all["items"], items_by_id["module-02"])
         self.assertIn("Python DevOps Libraries Integrated Practical Recall Lab", next_step)
+
+    def test_adaptive_section_assessment_metadata_and_90_percent_gate(self) -> None:
+        doc = copy.deepcopy(self.base_doc)
+        sec = next(i for i in doc["items"] if i["id"] == "sec-2-1")
+
+        # Score 85% (<90%) must fail Reviewed gate when assessment_metadata is present
+        sec["status"] = "Reviewed"
+        sec["assessment_metadata"] = {
+            "section_id": "2.1",
+            "question_count": 18,
+            "topic_coverage": {"covered": 14, "total": 14},
+            "score": 85,
+            "critical_gaps": [],
+            "remediation_status": "required",
+            "assessment_date": "2026-12-12",
+        }
+        with self.assertRaises(update_progress.ProgressValidationError):
+            update_progress.validate_document(doc)
+
+        # Score >=90% with non-empty critical_gaps must also fail Reviewed gate
+        sec["assessment_metadata"]["score"] = 92
+        sec["assessment_metadata"]["critical_gaps"] = ["Recursion base-case reasoning"]
+        with self.assertRaises(update_progress.ProgressValidationError):
+            update_progress.validate_document(doc)
+
+        # Score >=90% and 0 critical_gaps passes validation
+        sec["assessment_metadata"]["critical_gaps"] = []
+        sec["assessment_metadata"]["remediation_status"] = "none"
+        update_progress.validate_document(doc)
 
 
 if __name__ == "__main__":

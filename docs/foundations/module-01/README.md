@@ -345,7 +345,7 @@ Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#
 | --- | --- | --- | --- |
 | **1.1–1.7 Coursework, Quiz & Interview Questions** | Track A (Original Roadmap) | `L1–L2` (`Understand`) | `Completed` — Final Quiz (`20/20`), sections 1.1–1.7 reviewed, and [Module 1 Interview Questions](../../interview/common-questions#module-1) closed |
 | **HiveBox Phase 1 Setup & Kanban** | Track A (Original Roadmap) | `L2` (`Working Knowledge`) | `Completed` functionally (public repo, `README.md`, `TODO.md`, Kanban board, `main` ruleset); separate repo governance note (`fork: false`) stays `Needs Review` |
-| **AI-Era SDLC Extension & Snippet Lab** | Track B (SRE Dev Extension) | `L1–L2` (`Understand`) | `lab-m1` (`Completed`); `ext-1-1` (`SRE Dev Extension 1.1`) stays `Needs Review` pending 5Q review |
+| **AI-Era SDLC Extension & Snippet Lab** | Track B (SRE Dev Extension) | `L1–L2` (`Understand`) | `lab-m1` (`Completed`); `ext-1-1` (`SRE Dev Extension 1.1`) stays `Needs Review` pending Adaptive Section Assessment |
 
 ### Acceptance Check & Employability Outcome
 1. Explain one feature change from user request to production operation, identifying failure risks, feedback signals, and where human approval cannot be delegated to AI.

@@ -243,13 +243,13 @@ def _next_recommended_step(
             if cur_num is None or _module_number(str(it.get("id", ""))) in (None, cur_num):
                 return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 2: Quiz Completed / Studied sections waiting for 5Q quiz or answer review
+    # Priority 2: Quiz Completed / Studied sections waiting for Adaptive Section Assessment or answer review
     for it in cur_sections:
         if it.get("status") == "Quiz Completed":
-            return f"Review 5-question quiz answers for {it.get('title')}"
+            return f"Review Adaptive Section Assessment answers for {it.get('title')}"
     for it in cur_sections:
         if it.get("status") == "Studied":
-            return f"Complete 5-question quiz for {it.get('title')}"
+            return f"Complete Adaptive Section Assessment for {it.get('title')}"
 
     # Priority 3: Active In Progress official Section in current module
     for it in cur_sections:

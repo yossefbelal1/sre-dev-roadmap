@@ -41,6 +41,16 @@ export interface SubtopicCoverage {
   total: number;
 }
 
+export interface AssessmentMetadata {
+  section_id: string;
+  question_count: number;
+  topic_coverage: { covered: number; total: number } | number;
+  score: number;
+  critical_gaps: string[];
+  remediation_status: string;
+  assessment_date: string;
+}
+
 export interface ProgressLedgerItem {
   id: string;
   category: LedgerCategory;
@@ -51,6 +61,7 @@ export interface ProgressLedgerItem {
   status: LedgerStatus;
   study_stages: StudyStages | null;
   subtopic_coverage?: SubtopicCoverage | null;
+  assessment_metadata?: AssessmentMetadata | null;
   evidence_urls: string[];
   governance_note: GovernanceNote | null;
   completion_date: string | null;

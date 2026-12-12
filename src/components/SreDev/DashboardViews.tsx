@@ -57,7 +57,7 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-banner-standard">
         <div>
-          <strong>Personal Learning Workflow (`Study → 5Q Quiz → Review → Interview → Lab → HiveBox`):</strong>{' '}
+          <strong>Personal Learning Workflow (`Study → Adaptive Section Assessment → Review → Interview → Lab → HiveBox`):</strong>{' '}
           Official Roadmap percentage counts <strong>Reviewed/Completed official Sections / 51</strong> (while <code>Studied</code> tracks watched/read coverage separately). Explicit confirmation in ChatGPT updates learning progress with zero mandatory URLs or external evidence.
         </div>
         <div className="sre-banner-meta">
@@ -107,9 +107,22 @@ export const LearningProgressView: React.FC = () => {
           <div className="sre-card-label">Exact Next Study Milestone</div>
           <div className="sre-card-value">Python Libs Integrated Recall Lab</div>
           <p className="sre-card-note">
-            Active checkpoint: Module 2 → Python DevOps Libraries Integrated Practical Recall Lab (theoretical coursework already Completed). Then finish 5Q section reviews + Quiz + Interview to close Module 2.
+            Active checkpoint: Module 2 → Python DevOps Libraries Integrated Practical Recall Lab (theoretical coursework already Completed). Then complete Adaptive Section Assessments + Quiz + Interview to close Module 2.
           </p>
         </div>
+      </div>
+
+      <div className="sre-card">
+        <div className="sre-card-label">Adaptive Section Assessment Policy (100% Topic Coverage · ≥ 90% Review Gate)</div>
+        <p className="sre-mini-meta" style={{ marginBottom: '0.5rem' }}>
+          Question counts scale dynamically to cover every official section topic via a coverage matrix (Small: 10–12 · Medium: 15–20 · Large: 20–30 · Dense/Complex: 30–40+ questions). Delivered interactively section-by-section with no answer keys exposed before submission.
+        </p>
+        <ul className="sre-compact-list">
+          <li><strong>≥ 90% + 0 Critical Gaps + Full Topic Coverage + Mistakes Explained:</strong> Eligible for <code>Reviewed</code>.</li>
+          <li><strong>80%–89%:</strong> Targeted remediation and reassessment required before <code>Reviewed</code>.</li>
+          <li><strong>&lt; 80%:</strong> Concept review of weak topics required prior to another assessment.</li>
+          <li><strong>Practical Separation:</strong> Passing a theoretical assessment never replaces practical verification or HiveBox gates.</li>
+        </ul>
       </div>
 
       <div className="sre-toolbar">
@@ -302,6 +315,19 @@ export const HiveBoxDashboardView: React.FC = () => {
             Starts only after Module 2 + Gate R0 closure: <code>/version</code>, <code>/temperature</code>, pytest, gitleaks, Trivy.
           </p>
         </div>
+      </div>
+
+      <div className="sre-card">
+        <div className="sre-card-label">Adaptive Section Assessment Policy (100% Topic Coverage · ≥ 90% Review Gate)</div>
+        <p className="sre-mini-meta" style={{ marginBottom: '0.5rem' }}>
+          Question counts scale dynamically to cover every official section topic via a coverage matrix (Small: 10–12 · Medium: 15–20 · Large: 20–30 · Dense/Complex: 30–40+ questions). Delivered interactively section-by-section with no answer keys exposed before submission.
+        </p>
+        <ul className="sre-compact-list">
+          <li><strong>≥ 90% + 0 Critical Gaps + Full Topic Coverage + Mistakes Explained:</strong> Eligible for <code>Reviewed</code>.</li>
+          <li><strong>80%–89%:</strong> Targeted remediation and reassessment required before <code>Reviewed</code>.</li>
+          <li><strong>&lt; 80%:</strong> Concept review of weak topics required prior to another assessment.</li>
+          <li><strong>Practical Separation:</strong> Passing a theoretical assessment never replaces practical verification or HiveBox gates.</li>
+        </ul>
       </div>
 
       <div className="sre-toolbar">

@@ -136,7 +136,7 @@ def validate_document(data: Any) -> None:
         "notes",
         "last_updated",
     }
-    opt_item_keys = {"subtopic_coverage"}
+    opt_item_keys = {"subtopic_coverage", "assessment_metadata"}
 
     for idx, item in enumerate(items):
         if not isinstance(item, dict):
@@ -217,6 +217,57 @@ def validate_document(data: Any) -> None:
                 raise ProgressValidationError(
                     f"{item_id}: invalid subtopic_coverage bounds {sub_cov!r}."
                 )
+
+        assess_meta = item.get("assessment_metadata")
+        if assess_meta is not None:
+            req_meta_keys = {
+                "section_id",
+                "question_count",
+                "topic_coverage",
+                "score",
+                "critical_gaps",
+                "remediation_status",
+                "assessment_date",
+            }
+            if not isinstance(assess_meta, dict) or set(assess_meta.keys()) != req_meta_keys:
+                raise ProgressValidationError(
+                    f"{item_id}: assessment_metadata must contain {sorted(req_meta_keys)}."
+                )
+            if not isinstance(assess_meta["section_id"], str) or not assess_meta["section_id"].strip():
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.section_id must be non-empty.")
+            q_count = assess_meta["question_count"]
+            if not isinstance(q_count, int) or isinstance(q_count, bool) or q_count <= 0:
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.question_count must be positive int.")
+            tc = assess_meta["topic_coverage"]
+            if isinstance(tc, dict):
+                if (
+                    set(tc.keys()) != {"covered", "total"}
+                    or not isinstance(tc["covered"], int)
+                    or isinstance(tc["covered"], bool)
+                    or not isinstance(tc["total"], int)
+                    or isinstance(tc["total"], bool)
+                    or tc["total"] <= 0
+                    or tc["covered"] < 0
+                    or tc["covered"] > tc["total"]
+                ):
+                    raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.topic_coverage {tc!r}.")
+            elif not isinstance(tc, (int, float)) or isinstance(tc, bool) or not (0 <= tc <= 100):
+                raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.topic_coverage {tc!r}.")
+            score = assess_meta["score"]
+            if not isinstance(score, (int, float)) or isinstance(score, bool) or not (0 <= score <= 100):
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.score must be between 0 and 100.")
+            gaps = assess_meta["critical_gaps"]
+            if not isinstance(gaps, list) or not all(isinstance(g, str) for g in gaps):
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.critical_gaps must be a string list.")
+            if not isinstance(assess_meta["remediation_status"], str) or not assess_meta["remediation_status"].strip():
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.remediation_status must be non-empty.")
+            if not isinstance(assess_meta["assessment_date"], str) or not DATE_PATTERN.match(assess_meta["assessment_date"]):
+                raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.assessment_date.")
+            if item["status"] == "Reviewed":
+                if score < 90 or len(gaps) > 0:
+                    raise ProgressValidationError(
+                        f"{item_id}: Reviewed status requires assessment_metadata.score >= 90 and zero critical_gaps."
+                    )
 
         if item["status"] == "Completed" and comp_date is None:
             raise ProgressValidationError(f"{item_id}: Completed status requires completion_date.")

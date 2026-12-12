@@ -121,7 +121,7 @@ export const CORE_MODULE_PROGRESS: ModuleProgressItem[] = [
       'Original Module 1 Completed: Sections 1.1–1.7, Module Quiz, Interview Questions, AI-Era Practical Lab, and HiveBox Phase 1 confirmed closed.',
     caveat:
       'SRE Dev Extension 1.1 remains Needs Review in Track B independently; HiveBox Phase 1 repository fork=false governance note remains Needs Review without blocking Module 1.',
-    nextAction: 'Module 1 Original Roadmap closed. Clear Extension 1.1 5Q review in parallel while closing Module 2.',
+    nextAction: 'Module 1 Original Roadmap closed. Clear Extension 1.1 Adaptive Assessment review in parallel while closing Module 2.',
   },
   {
     id: 2,
@@ -135,9 +135,9 @@ export const CORE_MODULE_PROGRESS: ModuleProgressItem[] = [
     evidenceSummary:
       'Subtopic Tracker: 111/111 checked across 2.1–2.8 (8/8 Studied, 2/8 Completed/Reviewed: 2.2 & 2.3). Python DevOps Libraries coursework Completed; HiveBox Phase 2 CLI Completed.',
     caveat:
-      '111/111 subtopic coverage reflects Studied coverage ONLY — NOT independent mastery. 5Q reviews (2.1, 2.4–2.8), Integrated Practical Recall Lab, Module Quiz, Interview Questions, and RCA/Bash/Inspector drills remain open.',
+      '111/111 subtopic coverage reflects Studied coverage ONLY — NOT independent mastery. Adaptive Section Assessments (2.1, 2.4–2.8), Integrated Practical Recall Lab, Module Quiz, Interview Questions, and RCA/Bash/Inspector drills remain open.',
     nextAction:
-      'Complete Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab first, then close 5Q section reviews and Module 2 Quiz/Interview.',
+      'Complete Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab first, then close Adaptive Section Assessments and Module 2 Quiz/Interview.',
   },
   {
     id: 3,
@@ -222,7 +222,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-1', 'Studied'),
     activityLevel: ['Watched', 'Read'],
     targetCapability: 'Implement',
-    evidenceOrGap: '14/14 subtopics marked Studied in M2 tracker PDF; needs 5-question quiz + answer review before Reviewed/Completed.',
+    evidenceOrGap: '14/14 subtopics marked Studied in M2 tracker PDF; needs Adaptive Section Assessment (≥90%) + answer review before Reviewed/Completed.',
   },
   {
     topic: '2.2 Code - Common Development Tools (10/10 subtopics checked)',
@@ -246,7 +246,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-4', 'Studied'),
     activityLevel: ['Watched', 'Practised with Guidance'],
     targetCapability: 'Operate',
-    evidenceOrGap: '13/13 subtopics marked Studied in M2 tracker PDF (RH124/RH134 storage work); needs 5-question quiz + independent recall review.',
+    evidenceOrGap: '13/13 subtopics marked Studied in M2 tracker PDF (RH124/RH134 storage work); needs Adaptive Section Assessment (≥90%) + independent recall review.',
   },
   {
     topic: '2.5 Operating System - Common Tools and Commands (14/14 subtopics checked)',
@@ -254,7 +254,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-5', 'Studied'),
     activityLevel: ['Watched', 'Practised with Guidance'],
     targetCapability: 'Troubleshoot',
-    evidenceOrGap: '14/14 subtopics marked Studied in M2 tracker PDF; needs 5-question quiz + independent CLI recall review.',
+    evidenceOrGap: '14/14 subtopics marked Studied in M2 tracker PDF; needs Adaptive Section Assessment (≥90%) + independent CLI recall review.',
   },
   {
     topic: '2.6 Operating System - Bash Scripting Basics (15/15 subtopics checked)',
@@ -262,7 +262,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-6', 'Studied'),
     activityLevel: ['Watched', 'Read'],
     targetCapability: 'Implement',
-    evidenceOrGap: '15/15 subtopics marked Studied in M2 tracker PDF; needs 5-question quiz + Shell Scripts hands-on review.',
+    evidenceOrGap: '15/15 subtopics marked Studied in M2 tracker PDF; needs Adaptive Section Assessment (≥90%) + Shell Scripts hands-on review.',
   },
   {
     topic: '2.7 Containers - Docker Fundamentals (16/16 subtopics checked)',
@@ -270,7 +270,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-7', 'Studied'),
     activityLevel: ['Watched', 'Operated'],
     targetCapability: 'Operate',
-    evidenceOrGap: '16/16 subtopics marked Studied in M2 tracker PDF + used in HiveBox Phase 2; needs 5-question quiz + independent fundamentals review.',
+    evidenceOrGap: '16/16 subtopics marked Studied in M2 tracker PDF + used in HiveBox Phase 2; needs Adaptive Section Assessment (≥90%) + independent fundamentals review.',
   },
   {
     topic: '2.8 Containers - Docker CLI Basics (11/11 subtopics checked)',
@@ -278,7 +278,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('sec-2-8', 'Studied'),
     activityLevel: ['Watched', 'Operated'],
     targetCapability: 'Operate',
-    evidenceOrGap: '11/11 subtopics marked Studied in M2 tracker PDF + container run in HiveBox Phase 2 (PR #6); needs 5-question quiz + CLI lifecycle recall review.',
+    evidenceOrGap: '11/11 subtopics marked Studied in M2 tracker PDF + container run in HiveBox Phase 2 (PR #6); needs Adaptive Section Assessment (≥90%) + CLI lifecycle recall review.',
   },
   {
     topic: 'Module 2 Quiz (Official)',
@@ -286,7 +286,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     status: syncLedgerStatus('quiz-m2', 'Not Started'),
     activityLevel: [],
     targetCapability: 'Understand',
-    evidenceOrGap: 'Official Module 2 Quiz gated after closing 5Q reviews for Sections 2.1–2.8.',
+    evidenceOrGap: 'Official Module 2 Quiz gated after closing Adaptive Section Assessments for Sections 2.1–2.8.',
   },
   {
     topic: 'Module 2 Interview Questions (Official)',
@@ -341,7 +341,7 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
 ];
 
 export const MODULE_2_CLOSURE_SEQUENCE: string[] = [
-  'Complete Python DevOps Libraries Checkpoint (5 questions) [Track B].',
+  'Complete Python DevOps Libraries Checkpoint [Track B].',
   'Execute Integrated Recall Lab (venv, pip, json, requests, os, subprocess) logging real gaps [Track B].',
   'Finish KodeKloud Python Basics after Literals (types, control flow, loops, functions) [Track A].',
   'Complete KodeKloud Shell Scripts for Beginners practical labs [Track A].',

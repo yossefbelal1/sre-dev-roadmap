@@ -52,7 +52,7 @@ export const RoadmapOverview: React.FC = () => {
             </h2>
             <p className="rm-hero-summary__sub">
               Official Roadmap percentage tracks only reviewed/completed official Sections (Study →
-              5-Question Quiz → Review). Studied sections ({overallRoadmapSummary.studied}/
+              Adaptive Section Assessment → Review). Studied sections ({overallRoadmapSummary.studied}/
               {overallRoadmapSummary.total}) are tracked separately from understanding/review, and SRE
               Dev Extension progress is shown in its own counter below.
             </p>

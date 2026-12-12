@@ -360,15 +360,15 @@ Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Sy
 
 | Topic / Workstream | Track Classification | Depth (`L1–L6`) | Learner Status | Mastery Evidence / Gap |
 | --- | --- | --- | --- | --- |
-| Python Fundamentals (`14/14` subtopics checked) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `14/14` subtopics marked Studied; needs 5-question quiz + independent review |
+| Python Fundamentals (`14/14` subtopics checked) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `14/14` subtopics marked Studied; needs Adaptive Section Assessment (≥90%) + independent review |
 | **Python DevOps Libraries Coursework** (`os, json, subprocess, requests`) | Track B (SRE Dev Extension — Non-Official) | `L2` (`Understand`) | `Completed` | Theoretical coursework closed `2026-12-12` (separated from practical recall lab) |
 | **Python DevOps Libraries — Integrated Practical Recall Lab** (`os, json, subprocess, requests, venv, pip`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | **Exact Next Learning Step:** execute integrated recall lab independently |
 | Common Dev Tools (`10/10`) & Git Basics (`18/18`) | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow (`2/8` official sections reviewed/completed) |
-| Linux Fundamentals (`13/13` subtopics checked) | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `Studied` | `13/13` subtopics marked Studied (RH124/RH134 storage work); 5-question quiz & review pending |
-| Common Linux Tools (`14/14` subtopics checked) & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Studied` / `Needs Review` | `14/14` subtopics Studied; needs 5-question quiz + independent 8 RCA drills |
-| Bash Scripting Basics (`15/15` subtopics checked) | Track A (Official) | `L3` (`Hands-on`) | `Studied` | `15/15` subtopics marked Studied; 5-question quiz & Shell Scripts practical review pending |
+| Linux Fundamentals (`13/13` subtopics checked) | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `Studied` | `13/13` subtopics marked Studied (RH124/RH134 storage work); Adaptive Section Assessment (≥90%) & review pending |
+| Common Linux Tools (`14/14` subtopics checked) & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Studied` / `Needs Review` | `14/14` subtopics Studied; needs Adaptive Section Assessment (≥90%) + independent 8 RCA drills |
+| Bash Scripting Basics (`15/15` subtopics checked) | Track A (Official) | `L3` (`Hands-on`) | `Studied` | `15/15` subtopics marked Studied; Adaptive Section Assessment (≥90%) & Shell Scripts practical review pending |
 | **Bash Health Check Script on RHEL** | **Track B (Required SRE Dev Practice — Non-Official)** | `L3–L4` (`Hands-on -> Operational`) | `Not Started` | **Internal operational practice (NOT an official Module 2 / HiveBox Phase 2 gate)** |
-| Docker Fundamentals (`16/16`) & Docker CLI (`11/11`) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `27/27` subtopics marked Studied + HiveBox CLI run; 5-question quizzes & CLI lifecycle review pending (Compose excluded) |
+| Docker Fundamentals (`16/16`) & Docker CLI (`11/11`) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `27/27` subtopics marked Studied + HiveBox CLI run; Adaptive Section Assessments (≥90%) & CLI lifecycle review pending (Compose excluded) |
 | Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `Not Started` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
 | Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch (`Module 2` stays `In Progress`) |
 

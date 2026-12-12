@@ -42,7 +42,7 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
             <StatusBadge status={status} />
           </div>
           <p className="rm-mod-overview__note">
-            Workflow: <strong>Study → 5Q Quiz → Review → Interview → Practical Lab → HiveBox</strong>.
+            Workflow: <strong>Study → Adaptive Section Assessment → Review → Interview → Practical Lab → HiveBox</strong>.
             Official percentage counts reviewed/completed official Sections ({moduleNum}.1–{moduleNum}.
             {sectionSummary.total}) separately from SRE Dev Extension ({extensionSummary.completed}/
             {extensionSummary.total}).
@@ -264,7 +264,7 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
               {item?.study_stages?.studied ? '✓' : '○'} 1. Studied
             </span>
             <span className={`rm-stage-pill ${item?.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
-              {item?.study_stages?.quiz_completed ? '✓' : '○'} 2. 5Q Quiz
+              {item?.study_stages?.quiz_completed ? '✓' : '○'} 2. Adaptive Assessment
             </span>
             <span className={`rm-stage-pill ${item?.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
               {item?.study_stages?.reviewed ? '✓' : '○'} 3. Reviewed
@@ -272,6 +272,11 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
             {item?.subtopic_coverage && (
               <span className="rm-stage-pill rm-stage-pill--done">
                 ✓ Subtopics: {item.subtopic_coverage.checked}/{item.subtopic_coverage.total}
+              </span>
+            )}
+            {item?.assessment_metadata && (
+              <span className="rm-stage-pill rm-stage-pill--done">
+                Score: {item.assessment_metadata.score}% ({item.assessment_metadata.question_count}Q)
               </span>
             )}
           </div>
@@ -383,7 +388,7 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
       <div className={`rm-sec-body ${open ? '' : 'rm-sec-body--collapsed'}`}>
         <p className="rm-supporting-disclaimer">
           Each SRE Dev Extension section follows the same{' '}
-          <strong>Study → 5-Question Quiz → Review</strong> cycle while keeping Track B percentages and
+          <strong>Study → Adaptive Section Assessment → Review</strong> cycle while keeping Track B percentages and
           requirements cleanly separated from the 51 official Sections.{' '}
           <Link to="/sre-dev/next-actions">View full study queue →</Link>
         </p>
@@ -408,7 +413,7 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
                       {ext.study_stages?.studied ? '✓' : '○'} Studied
                     </span>
                     <span className={`rm-stage-pill ${ext.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
-                      {ext.study_stages?.quiz_completed ? '✓' : '○'} 5Q Quiz
+                      {ext.study_stages?.quiz_completed ? '✓' : '○'} Adaptive Assessment
                     </span>
                     <span className={`rm-stage-pill ${ext.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
                       {ext.study_stages?.reviewed ? '✓' : '○'} Reviewed
