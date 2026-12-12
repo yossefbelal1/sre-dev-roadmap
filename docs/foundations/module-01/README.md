@@ -32,6 +32,8 @@ import {TargetAudience} from '@site/src/components/Audience';
 import ModuleHeader from '@site/src/components/ModuleHeader';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-01-quiz.json';
+import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
+import {AiSdlcGateDiagram} from '@site/src/components/SreDev/Diagrams';
 
 <ModuleHeader />
 
@@ -251,3 +253,41 @@ Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 1](../../interview/common-questions#module-1).
+
+---
+
+## SRE Dev Extension — AI-Era Foundations & Coursework Review {#sre-dev-module-01}
+
+<p><SourceBadge type="extension" /> <StatusBadge status="Needs Review" /></p>
+
+> **Prerequisites & Track Separation:** **Prerequisites:** `None` (Entry Core Stage — foundational IT curiosity only). Official Sections `1.1–1.7`, Quiz, and HiveBox Phase 1 stay verbatim as **`Track A (Original Roadmap)`**. The AI-era SDLC gate and snippet critique below are **`Track B (SRE Dev Extension)`**.
+
+**Scope & Rationale:** Preserves the exact official Module 1 sequence while adding an AI-era software production lens so DevOps fundamentals connect directly to modern AI-assisted engineering, operational accountability, and reliability without introducing ML math, CUDA, or GPU clusters here.
+
+### 1. AI-Era Software Production Essentials
+- **AI in the SDLC:** Understand where AI helps across planning, code drafting, test generation, log summarization, and documentation — and where deterministic software engineering remains mandatory.
+- **Deterministic Automation vs. Probabilistic AI Outputs:** Standard scripts, CI checks, and unit tests are deterministic (same input -> same output); AI models are probabilistic and can generate subtle bugs, insecure defaults, or hallucinated flags.
+- **Engineering Judgment & Human Approval Gates:** The engineer stays accountable for requirements, constraints, security permissions, testing both success/failure paths, and explaining why any change works.
+- **Human Review Protocol:** Never treat AI-generated scripts, manifests, or shell commands as verified truth until reviewed line-by-line and validated locally.
+
+<AiSdlcGateDiagram />
+
+### 2. Documented Baseline & Explicit Module 1 / HiveBox Phase 1 Separation (`2026-12-12`)
+
+- **Module 1 Coursework (1.1–1.7 & Quiz):** Sections 1.1–1.7 studied, checkpoints 1.6 (`6/8`) and 1.7 (`5/5`) and Final Quiz (`20/20`) recorded. Formal coursework status stays **Needs Review** solely to record explicit completion of [Module 1 Interview Questions](../../interview/common-questions#module-1) — **not** blocked by HiveBox repository fork structure.
+- **HiveBox Phase 1 (Independent Project Check):** Repo setup (`yossefbelal1/Hivebox`), `README.md`, `TODO.md`, GitHub Project #2 Kanban, `main` ruleset, PRs `#25/#27`, and 3 senseBox IDs exist, while GitHub metadata shows `fork: false`. Tracked separately under [HiveBox Project Phase 1](../../projects/hivebox#phase-1).
+
+### 3. Module 1 Track Separation, Depth (`L1–L6`), Failure Drills & Employability
+
+| Topic / Practice | Track Classification | Depth (`L1–L6`) | Labs / Failure Drills & Mastery Evidence |
+| --- | --- | --- | --- |
+| **1.1–1.7 Coursework & Final Quiz** | Track A (Original Roadmap) | `L1` (`Awareness -> Understand`) | Final Quiz (`20/20`) + written answers to [Module 1 Interview Questions](../../interview/common-questions#module-1) |
+| **HiveBox Phase 1 Setup & Kanban** | Track A (Original Roadmap) | `L2` (`Working Knowledge`) | Public repo, `README.md`, `TODO.md`, Kanban board, `main` ruleset (`Needs Review` due to `fork: false`) |
+| **AI-Era SDLC Gate & Snippet Critique** | Track B (SRE Dev Extension) | `L1–L2` (`Understand`) | **Failure Drill:** Audit a flawed AI-generated script/config containing unsafe permissions or missing error handling before execution |
+
+### Acceptance Check & Employability Outcome
+1. Explain one feature change from user request to production operation, identifying failure risks, feedback signals, and where human approval cannot be delegated to AI.
+2. Complete a short review of a small AI-generated config or script snippet and point out its assumptions, failure paths, and permissions.
+3. Review [Module 1 Interview Questions](../../interview/common-questions#module-1) and check the [SRE Dev Dashboard](/sre-dev).
+4. **Employability Outcome (`Pre-Gate R0`):** Establishes SDLC, DevSecOps, and AI-review fundamentals required to enter [Module 2](/foundations/module-02) and qualify toward **`Gate R0` (`Junior Linux Administrator`, `Cloud Operations Trainee`, `IT / DevOps Intern`)** upon completing Module 2 proofs.
+

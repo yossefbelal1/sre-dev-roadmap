@@ -2,21 +2,80 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
+const SUBPATH_BASE = '/sre-dev-roadmap/';
+
+function prefixStaticAssetPath(value: string): string {
+  const cleanBase = SUBPATH_BASE.replace(/\/+$/, '');
+  if (!cleanBase || cleanBase === '/') return value;
+  if (
+    (value.startsWith('/img/') || value.startsWith('/research/') || value.startsWith('/data/')) &&
+    !value.startsWith(`${cleanBase}/`)
+  ) {
+    return `${cleanBase}${value}`;
+  }
+  return value;
+}
+
+function rehypeSubpathStaticAssets() {
+  type AstNode = {
+    type?: string;
+    attributes?: Array<{ type?: string; name?: string; value?: unknown }>;
+    properties?: Record<string, unknown>;
+    children?: AstNode[];
+  };
+
+  return (tree: AstNode) => {
+    const visit = (node: AstNode | undefined) => {
+      if (!node || typeof node !== 'object') return;
+      if (
+        (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') &&
+        Array.isArray(node.attributes)
+      ) {
+        for (const attr of node.attributes) {
+          if (
+            attr &&
+            attr.type === 'mdxJsxAttribute' &&
+            (attr.name === 'src' || attr.name === 'href') &&
+            typeof attr.value === 'string'
+          ) {
+            attr.value = prefixStaticAssetPath(attr.value);
+          }
+        }
+      }
+      if (node.type === 'element' && node.properties) {
+        if (typeof node.properties.src === 'string') {
+          node.properties.src = prefixStaticAssetPath(node.properties.src);
+        }
+        if (typeof node.properties.href === 'string') {
+          node.properties.href = prefixStaticAssetPath(node.properties.href);
+        }
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          visit(child);
+        }
+      }
+    };
+    visit(tree);
+  };
+}
+
 const config: Config = {
   title: 'Dynamic DevOps Roadmap',
   tagline: 'Experience-Driven DevOps: Beyond Tools, Where Concepts Meet Real-World Challenges',
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
-  url: 'https://devopsroadmap.io',
+  url: 'https://yossefbelal1.github.io',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
+  baseUrl: SUBPATH_BASE,
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'DevOpsHiveHQ',
-  projectName: 'dynamic-devops-roadmap',
+  organizationName: 'yossefbelal1',
+  projectName: 'sre-dev-roadmap',
+  trailingSlash: true,
 
   onBrokenLinks: 'throw',
 
@@ -45,9 +104,10 @@ const config: Config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          rehypePlugins: [rehypeSubpathStaticAssets],
           // Please change this to your repo.
           // Remove this to remove the "edit this page" links.
-          editUrl: 'https://github.com/DevOpsHiveHQ/dynamic-devops-roadmap/tree/main',
+          editUrl: 'https://github.com/yossefbelal1/sre-dev-roadmap/tree/main',
         },
         blog: false,
         theme: {
@@ -93,7 +153,7 @@ const config: Config = {
         rel: "apple-touch-icon",
         type: "image/png",
         sizes: "300x300",
-        href: "/img/apple-touch-icon.png",
+        href: "/sre-dev-roadmap/img/apple-touch-icon.png",
       },
     },
     // Declare JSON-LD structured data.
@@ -106,9 +166,9 @@ const config: Config = {
         '@context': 'https://schema.org',
         '@type': 'EducationalOccupationalProgram',
         educationalProgramMode: 'blended',
-        name: 'Dynamic DevOps Roadmap',
-        url: 'https://devopsroadmap.io',
-        logo: 'https://devopsroadmap.io/img/logo.svg',
+        name: 'Dynamic DevOps Roadmap — SRE Dev Edition',
+        url: 'https://yossefbelal1.github.io/sre-dev-roadmap/',
+        logo: 'https://yossefbelal1.github.io/sre-dev-roadmap/img/logo.svg',
       }),
     },
   ],
@@ -163,6 +223,72 @@ const config: Config = {
           label: 'Interview',
           position: "left",
           type: "doc",
+        },
+        {
+          label: 'SRE Dev',
+          position: 'left',
+          items: [
+            {
+              docId: 'sre-dev/README',
+              label: 'Overview (SRE Dev)',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/learning-progress/README',
+              label: 'Learning Progress',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/hivebox/README',
+              label: 'HiveBox Tracker',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/career-readiness/README',
+              label: 'Career Readiness',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/next-actions/README',
+              label: 'Next Actions',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/deployment-automation/README',
+              label: 'Deployment & ChatGPT',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/progress-evidence/README',
+              label: 'Progress & Evidence Ledger',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/engineering-standards/README',
+              label: 'Engineering Standards',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/platform-and-sre/README',
+              label: 'Platform & SRE Map',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/ai-engineering/README',
+              label: 'AI-Era Engineering',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/cloud-security-finops/README',
+              label: 'Cloud Security & FinOps',
+              type: 'doc',
+            },
+            {
+              docId: 'sre-dev/ai-infrastructure/README',
+              label: 'AI Infra (Post-M7)',
+              type: 'doc',
+            },
+          ],
         },
         {
           label: 'More',

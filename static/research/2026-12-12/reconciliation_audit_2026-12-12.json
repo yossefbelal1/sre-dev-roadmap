@@ -1,0 +1,69 @@
+{
+  "research_date_utc": "2026-12-12",
+  "denominator_reconciliation": {
+    "raw_pooled_session_total": 707,
+    "raw_jobspy_22_files_archived": 442,
+    "raw_public_feeds_session_delta": 265,
+    "clean_domain_report_n171": 171,
+    "full_descriptions_analyzed_n155": 155,
+    "bayt_empty_description_rows_excluded_from_keywords": 16,
+    "preserved_url_unique_clean_n166": 166,
+    "preserved_url_unique_with_desc_ge_80": 150,
+    "preserved_title_company_dedup_n165": 165,
+    "duplicate_title_company_diff_url_collapsed_in_171": [
+      {
+        "title": "Associate Cloud Support Engineer",
+        "company": "DigitalOcean",
+        "job_url": "https://www.indeed.com/viewjob?jk=f55a6cb001f6f393"
+      }
+    ],
+    "transient_remoteok_tag_rows_only_in_n171_report": 6,
+    "exact_identity_formula": "166 (preserved URL-unique clean) - 1 (same title+company duplicate URL collapsed -> 165) + 6 (transient RemoteOK ?tag=sre/cloud/kubernetes rows in task-1294 RAM) = 171; 171 - 16 (Bayt 0-char search cards) = 155 usable JDs"
+  },
+  "preserved_n166_by_site": {
+    "indeed": 113,
+    "bayt": 16,
+    "remoteok": 4,
+    "weworkremotely": 33
+  },
+  "preserved_n166_eligibility_100pct": {
+    "Egypt Local / Hybrid / Remote-in-Egypt": 25,
+    "Explicitly Country/Region-Restricted Remote (US / UK / EU — Excluded)": 39,
+    "Gulf Benchmark (UAE / KSA — Non-Egypt)": 14,
+    "On-site / Hybrid Outside Egypt (US / UK / Germany / India Cities — Excluded)": 58,
+    "Unclassified / Region-Unspecified Remote (Anywhere RSS / Europe without HQ Proof — Excluded)": 26,
+    "EMEA Title/Tag Residency-Locked on Inspection (Not Egypt-Eligible)": 1,
+    "Verified Worldwide Remote (Egypt-Eligible)": 1,
+    "EMEA Remote (Requires EOR / Contractor Entity Check)": 2
+  },
+  "report_n171_by_site": {
+    "indeed": 112,
+    "bayt": 16,
+    "remoteok": 10,
+    "weworkremotely": 33
+  },
+  "report_n171_pre_inspection_eligibility_100pct": {
+    "Egypt Local / Hybrid / Remote-in-Egypt": 25,
+    "Verified Remote Eligible from Egypt (EMEA/Worldwide)": 11,
+    "Gulf Benchmark (UAE / KSA)": 13,
+    "Restricted Outside Egypt (US/UK/Regional)": 48,
+    "Remote (Region Unspecified)": 33,
+    "Restricted (Country-Locked Remote)": 3,
+    "On-site/Hybrid Outside Egypt": 38
+  },
+  "provenance_and_reproducibility": {
+    "archived_reproducible_inputs_total": 665,
+    "archived_jobspy_22_files": 442,
+    "archived_public_remote_preserved_223": 223,
+    "archived_public_remote_breakdown": {
+      "weworkremotely": 219,
+      "remoteok": 4
+    },
+    "preserved_url_unique_clean_n166": 166,
+    "session_only_non_archived_raw_rows": 67,
+    "session_only_non_archived_source": "RemoteOK ?tag=devops|sre|cloud|kubernetes transient RAM fetch in task-1294 (not written to raw JSON before session exit)",
+    "session_only_clean_domain_hits": 6,
+    "session_ram_pooled_total_707": 707,
+    "reproducibility_statement": "Only the 665 archived records (442 JobSpy + 223 WWR/RemoteOK) and their 166 URL-audited clean subset are fully reproducible from this archive. The 67 transient RemoteOK tag rows (6 clean hits) are documented strictly as session-only, non-archived observations from 2026-12-12."
+  }
+}

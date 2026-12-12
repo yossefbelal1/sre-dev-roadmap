@@ -30,6 +30,8 @@ keywords:
 ---
 
 import ModuleHeader from '@site/src/components/ModuleHeader';
+import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
+import {ProgressSeparationDiagram} from '@site/src/components/SreDev/Diagrams';
 
 <ModuleHeader />
 
@@ -88,3 +90,34 @@ This project should follow the same MVP approach and work in phases and always r
 ## Interview Questions
 
 Review the interview questions related to [Module 7](../../interview/common-questions#module-7).
+
+---
+
+## SRE Dev Track — Graduation Capstone Specification (`Standalone Platform Gate R5`) {#sre-dev-m7}
+
+<p><SourceBadge type="extension" /> <StatusBadge status="Not Started" /></p>
+
+> **Prerequisites & Hard Architectural Rule:** **Prerequisites:** `Module 6 + HiveBox Phases 1–6 + Evidence Gate R4 closure.` Official Module 7 stays verbatim above as **`Track A (Original Roadmap)`**. Unlike `HiveBox` (Phases 1–6), this **`Track B (SRE Dev Extension)`** Graduation Capstone **MUST be built in a dedicated standalone repository** (`NOT` inside `Hivebox`) and proves independent engineering mastery (`L5 Advanced -> L6 Architecture` entry) before unlocking **Post-M7 AI Infrastructure Specialization (`Stages A-D`)**.
+
+<ProgressSeparationDiagram />
+
+### 1. Mandatory Capstone Deliverables (`All 11 Required to Pass Gate R5`)
+
+| # | Deliverable Area | Required Implementation & Depth | Pass / Fail Acceptance Criterion |
+| --- | --- | --- | --- |
+| **1** | **Architecture & Design Diagrams** | Full system context, network topology (`VPC/Ingress/Namespace/Storage`), request/telemetry paths, and explicit failure domains (`L5–L6`). | Must trace packet, auth, cache, and alert flows clearly with zero ungrounded buzzword boxes. |
+| **2** | **Architecture Decision Records (`3–5 ADRs`)** | Documented `Context -> Options Considered -> Chosen Decision -> Trade-offs & Known Risks` covering runtime, IaC, database/state, GitOps, and cost. | Rejected alternatives must state concrete engineering reasons (not "industry standard"). |
+| **3** | **Infrastructure as Code (`Terraform`)** | Modular `Terraform` provisioning cloud VPC, IAM OIDC roles, state remote backend + lock, and `Plan-in-PR` CI workflow. | Clean `plan`, `apply`, and verified **non-destructive + teardown** proof with `0` orphan cost traps. |
+| **4** | **Kubernetes Platform Deployment** | Reproducible cluster (`Kind` + Cloud target), `Helm`/`Kustomize` overlays, `requests/limits`, `liveness/readiness` probes, and clean graceful shutdown. | Zero default/root workloads; pods recover deterministically across restarts. |
+| **5** | **CI/CD & Pull GitOps (`Argo CD`)** | CI tests + build once + OCI promotion; `Argo CD` declarative sync across dev/staging/prod overlays without manual `kubectl apply`. | Manual cluster edits detected & reconciled declaratively by `Argo CD`. |
+| **6** | **Security & Supply-Chain Controls** | Separated `gitleaks`, `Trivy fs/image/config`, `SBOM`, `Cosign` signature verification, `Kyverno` admission policies, and default-deny `NetworkPolicy`. | Deliberate secret commit, unpinned/unsigned or root pod, and unsafe network egress **fail automatically**. |
+| **7** | **Observability & SLO Governance** | Golden Signals + `Prometheus + Grafana`, structured `Loki` logs (`trace_id`), `OpenTelemetry` awareness, explicit **`SLIs/SLOs/Error Budget`**, and symptom alerts. | Alert fires cleanly under injected `5xx`/latency degradation and links directly to runbook. |
+| **8** | **Failure Injection & Troubleshooting** | Controlled fault experiments (dependency outage, bad deploy/probe failure, pod crash, config drift) + written RCA walk-throughs. | Root cause isolated via telemetry (`logs/metrics/events`) and fixed cleanly via Git PR. |
+| **9** | **Backup & Disaster Recovery (`RTO/RPO`)** | Automated state backup + live timed restore drill into clean environment verifying data checksums & service readiness. | Measured **`RTO` and `RPO`** recorded honestly against target SLA + verified recovery log. |
+| **10** | **Performance & Cost Analysis (`k6 + FinOps`)** | Reproducible `k6` load-to-saturation profile (`p50/p95/p99` + RPS) paired with `AWS Budget Alert` + **Monthly FinOps Cost Sheet**. | Shows quantified resource right-sizing impact (`requests/limits`) + monthly cost drivers. |
+| **11** | **Technical Presentation & Runbooks** | Crisp reproducible `README.md`, **3+ Operational Runbooks**, and a 15-minute live/recorded architecture defense defending trade-offs & incident handling. | Reviewer can reproduce environment cleanly and challenge any failure or cost assumption. |
+
+### 2. Capstone Scope & Employability Outcome (`Gate R5`)
+* **Tracks Unlocked (`Gate R5`):** Full readiness for **`Platform Engineer`** and **`Infrastructure Engineer`** (`-> Unlock to Senior Platform / AI Platform`) interviews across Egypt (`Market 1`), Worldwide Remote (`Market 2`), and Relocation (`Market 3`), with **ATS `CV v3.0`**.
+* **Explicit Gate Boundary:** Only **after passing Gate R5** does the formal **[Post-M7 AI Infrastructure Specialization](/sre-dev/ai-infrastructure)** (`vLLM`, `CUDA/MIG`, `DCGM`, `RDMA`, `LiteLLM`) unlock.
+* Cross-check against the **[9-Area Top-Tier Competency Map](/sre-dev/platform-and-sre)** and **[Cloud Security & FinOps Matrix](/sre-dev/cloud-security-finops)**.

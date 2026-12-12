@@ -36,6 +36,7 @@ import ModuleHeader from '@site/src/components/ModuleHeader';
 import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-06-quiz.json';
+import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
 
 <ModuleHeader />
 
@@ -324,3 +325,29 @@ Follow the instructions in the [HiveBox project phase 6](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 6](../../interview/common-questions#module-6).
+
+---
+
+## SRE Dev Track — Production Reliability, GitOps Guardrails & Conceptual Scale {#sre-dev-m6}
+
+<p><SourceBadge type="extension" /> <StatusBadge status="Not Started" /></p>
+
+> **Prerequisites & Platform + SRE Anchor (`Gate R4`):** **Prerequisites:** `Module 5 + HiveBox Phase 5 + Evidence Gate R3 closure.` Official Sections `6.1–6.8` cover Agile Retros, Caching, Supply Chain, Operators, Releases, and Argo CD. This `Track B` extension adds missing production **SRE (`SLIs/SLOs`, `Error Budgets`, `Postmortems`, `DR`)**, **Policy-as-Code**, **`k6` performance baselines**, and **conceptual introductions** to `Go` and `Read-Only MCP`.
+
+### 1. Module 6 Engineering Extensions & Depth Targets
+
+| Area / Practice | Track | Depth Target | Operational Execution & Anti-Bloat Guardrail | Evidence Required |
+| --- | --- | --- | --- | --- |
+| **SLIs, SLOs, Error Budgets & Burn Alerts** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Define availability & `p95` latency SLOs + multi-window symptom alerts + error-budget freeze rules *(closing original M6 SRE omission)*. | Versioned Prometheus alert rules + Grafana SLO panel screenshot. |
+| **`k6` Load & Performance Optimization** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Establish reproducible load test (`p50/p95/p99` + cache hit ratio) before optimizing `Valkey` / K8s limits *(zero premature optimization)*. | Before/after `k6` JSON summary proving measurable latency or CPU/RAM win. |
+| **6.3 / 6.6 Supply Chain (`Cosign` + `SBOM` + `Trivy`)** | <TrackBadge track="Track A: Original Roadmap" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Consolidate scanning on `gitleaks` + `Trivy` + `Dependabot` + keyless `Sigstore Cosign` OCI signing & verification (`Grype/Terrascan` Awareness). | Signed image + `cosign verify` output + SBOM artifact attached to release. |
+| **6.8 Pull GitOps (`Argo CD`) + `Kyverno` + `NetworkPolicy`** | <TrackBadge track="Track A: Original Roadmap" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Run `Argo CD` Pull sync + 2–3 `Kyverno` policies (reject root/privileged/missing limits) + default-deny `NetworkPolicy` + Soft Multi-Tenancy. | Drift auto-reconciliation log + failed admission test on non-compliant Pod. |
+| **Backup / Restore DR Drill & Blameless Postmortem** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Execute timed backup and clean restore drill measuring actual **`RTO`** and **`RPO`**, then author a full **Blameless Postmortem**. | Timestamped recovery log (`RTO/RPO`) + actionable Postmortem document. |
+| **6.5 Custom Operators in `Go` (`Golang` Systems)** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Understand" /> *(L1–L2 -> Post-M7)* | `51.6%` of Staff+ roles require Go/Rust/C++. Understand controller reconciliation here; **defer writing custom Go Operators until Post-M7**. | Conceptual note contrasting `Helm/Argo CD` vs writing a `Go` controller. |
+| **Read-Only `MCP` & AIOps Triage Helpers** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Awareness" /> *(L2)* | Use read-only MCP/CLI queries only on real logs/metrics/SLOs; zero automated cluster writes without human approval. | Sample read-only incident summary verified against raw `Loki` / `Prometheus` logs. |
+
+### 2. Required Failure Drills & Career Gate (`Gate R4`)
+1. **GitOps Drift Reversal:** Manually patch a live Kubernetes replica/env with `kubectl` -> observe `Argo CD` OutOfSync detection & automated declarative self-heal.
+2. **Policy & Network Isolation Test:** Submit a privileged container without `runAsNonRoot` (`Kyverno` rejects cleanly) and verify cross-namespace egress block (`NetworkPolicy`).
+3. **Backup & Restore Recovery:** Corrupt/delete S3 or stateful store data in lab -> execute documented restore runbook -> verify data integrity & publish Blameless Postmortem.
+4. **Employability Output (`Gate R4`):** Qualifies for `Associate Platform Engineer` & `SRE-Informed DevOps Engineer` interviews globally (Egypt, Gulf, EMEA/Global Remote) via [Career Readiness Gates](/sre-dev/career-readiness).

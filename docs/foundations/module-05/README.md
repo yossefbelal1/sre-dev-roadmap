@@ -33,6 +33,7 @@ import ModuleHeader from '@site/src/components/ModuleHeader';
 import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-05-quiz.json';
+import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
 
 <ModuleHeader />
 
@@ -291,3 +292,28 @@ Follow the instructions in the [HiveBox project phase 5](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 5](../../interview/common-questions#module-5).
+
+---
+
+## SRE Dev Track — IaC Governance, Dependency Reliability & Cost Control {#sre-dev-m5}
+
+<p><SourceBadge type="extension" /> <StatusBadge status="Not Started" /></p>
+
+> **Sequential Boundary (`Gate R3`):** All official Sections `5.1–5.8` above stay verbatim. Modules `5` starts **after** passing **Module 4 + HiveBox Phase 4 (`Gate R2`)**. All additions below are `Track B` engineering extensions matching Module 5 concepts.
+
+### 1. Module 5 Track Separation & Engineering Depth (`L1–L6`)
+
+| Area / Practice | Track | Depth Target | Operational Extension & Anti-Bloat Choice | Evidence Required |
+| --- | --- | --- | --- | --- |
+| **5.5 Terraform Modules + Remote State** | <TrackBadge track="Track A: Original Roadmap" /> | <DepthBadge depth="Hands-on" /> *(L4–L5)* | Single IaC engine (`Terraform`) with S3 remote state + locking + **`Plan-in-PR`** before apply (`OpenTofu`/`Pulumi` stay Awareness only). | Clean PR showing `fmt`, `validate`, `Trivy config`, `plan`, `apply`, and verified teardown. |
+| **5.6 Helm & Kustomize Separation** | <TrackBadge track="Track A: Original Roadmap" /> | <DepthBadge depth="Hands-on" /> *(L4)* | Use `Helm` for off-the-shelf charts and `Kustomize` overlays for env patching without duplicating manifests across branches. | Reproducible dev/staging overlay diff rendered cleanly with `kubectl kustomize`. |
+| **AWS Core Infra + Budget Alerts** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L4)* | Provision real VPC, private/public subnets, OIDC CI role, least-privilege IAM, and **AWS Billing/Budget Alerts** before any long-lived infra. | Zero static IAM access keys in GitHub Secrets + Billing Alert screenshot + teardown proof. |
+| **Dependency-Aware `/readyz` & `Valkey + S3`** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L4)* | Separate `/healthz` (process alive) from `/readyz` (`Valkey` cache + S3 store + senseBox threshold health) with timeouts & retries. | Integration test proving `/readyz` returns `503` cleanly when Valkey or S3 fails. |
+| **5.7 Structured Logging (`Alloy + Loki + trace_id`)** | <TrackBadge track="Track A: Original Roadmap" /> | <DepthBadge depth="Hands-on" /> *(L4)* | Emit JSON logs carrying `trace_id`, route, latency, and anonymized inputs into `Grafana Loki` (zero regex parsing or leaked PII). | Loki screenshot isolating a failing request across API -> Valkey via `trace_id`. |
+| **ADR `#4` & `#5` + Cost-Aware Sheet** | <TrackBadge track="Track B: SRE Dev Extension" /> | <DepthBadge depth="Hands-on" /> *(L5)* | Document AWS NAT/subnet blast radius + stateful dependency trade-offs (`Context -> Options -> Decision -> Risks`). | `docs/adr/004-*.md`, `docs/adr/005-*.md` + updated Cost Checklist. |
+
+### 2. Required Practical Failure Drills & Interview Readiness (`Gate R3`)
+1. **Cache/Store Outage Isolation:** Stop `Valkey` or revoke S3 permissions -> prove `/readyz` returns HTTP `503`, Readiness strips endpoints cleanly, and `trace_id` exposes root cause in `Loki`.
+2. **Terraform State Lock & Drift Check:** Reproduce state drift manually on a safe tag/rule -> inspect `terraform plan` diff without blind `-auto-approve` -> remediate declaratively.
+3. **Orphan Cost Audit:** Run post-lab resource inventory verifying zero left-behind NAT Gateways (`~$32/mo` each), unattached EBS volumes, or idle Load Balancers.
+4. **Employability Output (`Gate R3`):** Unlocks `DevOps Engineer` & `Cloud Infrastructure Engineer` interviews with ATS `CV v2.0`, Terraform Plan/Destroy logs, and clean [HiveBox Phase 5](../../projects/hivebox) execution.

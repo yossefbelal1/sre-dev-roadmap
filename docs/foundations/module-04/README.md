@@ -35,6 +35,7 @@ import ModuleHeader from '@site/src/components/ModuleHeader';
 import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-04-quiz.json';
+import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
 
 <ModuleHeader />
 
@@ -302,3 +303,41 @@ Follow the instructions in the [HiveBox project phase 4](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 4](../../interview/common-questions#module-4).
+
+---
+
+## SRE Dev Extension — Cloud Networking Bridge, K8s Operations, Telemetry & Cost Discipline {#sre-dev-module-04}
+
+<p><SourceBadge type="extension" /> <TrackBadge track="Track B: SRE Dev Extension" /> <StatusBadge status="Not Started" /></p>
+
+> **Prerequisites & Track Control:** **Prerequisites:** `Module 3 + HiveBox Phase 3 + Evidence Gate R1 closure.` Sections `4.1–4.8` remain verbatim **Track A (Original Roadmap)**. This **Track B** extension bridges the three critical operational blind spots in Module 4 (Cloud/K8s Networking, Live K8s Failure Debugging, and Cost-Aware Telemetry) without pulling Terraform State, Vault/ESO, or GPU Clusters into Module 4.
+
+### A. Module 4 Skill Depth (`L1–L6`) & Chosen Stack
+
+| Capability / Topic | Track | Depth (`L1–L6`) | Chosen Tool & Rationale | Required Verification |
+| --- | --- | --- | --- | --- |
+| **Cloud & K8s Networking Bridge** | Track B | <DepthBadge depth="Understand" /> *(L2–L3)* | `VPC, CIDR, Subnets, DNS, TLS, L4/L7 LB, SG vs NACL, Ingress -> Service -> Pod` | Written request trace across all hops |
+| **Kubernetes Core & Troubleshooting** | Track A + B | <DepthBadge depth="Hands-on" /> *(L4)* | **`Kind` + `kubectl` + `Ingress-Nginx`** (`liveness/readiness` probes, `requests/limits`) | Live app + **3 injected failure RCAs** |
+| **Observability & Golden Signals** | Track A | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`Prometheus` + `Grafana`** (`/metrics`, Latency, Errors, Saturation, Freshness age) | Live dashboard screenshot & first SLI |
+| **K8s Manifest Scanning** | Track B | <DepthBadge depth="Hands-on" /> *(L3)* | **`Trivy config`** *(single scanner consolidating over standalone Terrascan)* | `0` CRITICAL/HIGH YAML misconfigs |
+| **Container Registry CD** | Track A | <DepthBadge depth="Hands-on" /> *(L3)* | **`GHCR` + GitHub Actions CD** (push versioned immutable tags) | Clean push triggered on release/merge |
+| **Cost-Aware Lab Standard** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **6-Point Cloud Cost & Teardown Checklist** (mandatory pre-AWS gate) | Signed checklist before Module 5 |
+| **Gateway API & `Floci` Emulation** | Track B | <DepthBadge depth="Awareness" /> *(L1)* | Understand `Gateway API` as `Ingress-Nginx` successor + local AWS emulators as optional tools | Conceptual comparison notes only |
+| **AI Infrastructure Primer** | Track B | <DepthBadge depth="Awareness" /> *(L1)* | CPU/I-O Web APIs vs GPU/VRAM LLM Inference (`TTFT`, `Tokens/sec`) — **NO GPU labs here** | Mental model contrast note (`Post-M7`) |
+
+### B. Required Kubernetes Failure Drills (Pass + Troubleshoot for Gate R2)
+Do not settle for a green `kubectl get pods` happy-path run. Intentionally break and diagnose using `kubectl describe`, `kubectl logs`, and `kubectl get events`:
+1. **`CrashLoopBackOff`:** Inject an invalid startup command or missing required environment variable and trace container exit codes.
+2. **Broken `Service -> Endpoints -> Pod` / Ingress Routing (`503`):** Break label selectors or `targetPort` mismatch and isolate empty endpoints before fixing.
+3. **Readiness Probe / `OOMKilled` Degradation:** Misconfigure a readiness endpoint or tight memory limit so endpoints drain safely and Pods recover cleanly.
+
+### C. Cost-Aware Cloud Labs 6-Point Checklist
+Apply this gate on every cloud environment starting in Module 4:
+1. Inventory **exact resources** to be created (`VPC, NAT Gateway, LB, Nodes, Volumes`).
+2. Record **estimated hourly/monthly run cost** (identifying silent cost traps like idle NAT Gateways or Load Balancers).
+3. Verify whether **persistent idle charges** remain after turning workloads off.
+4. Define and test explicit **Safe Teardown** commands before provisioning.
+5. Configure **Billing / Budget Alerts** before real cloud experiments.
+6. Document **cheaper alternatives** (`Kind`, single NAT vs 3x, Spot/non-prod stop schedules).
+
+- **Employability Outcome (`Gate R2`):** Unlocks **`Junior / Associate DevOps Engineer`**, **`Cloud Support Engineer`**, and **`Cloud Operations Engineer`** interviews (`Peak Junior / Early-Career Interview Push`) after completing [HiveBox SRE Dev Phase 4 Specs](../../projects/hivebox) and [Career Evidence Gate R2](/sre-dev/career-readiness).

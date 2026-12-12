@@ -1,0 +1,689 @@
+{
+  "research_date_utc": "2026-12-12",
+  "sample_classification": "Purposive, non-probability exploratory market sample (NOT a statistically representative census of the global or Egyptian labor market).",
+  "limitations": [
+    "Anonymous LinkedIn batch scraping hit HTTP 429 rate-limits on initial tests; multi-board bulk pull relied primarily on Indeed, Bayt, RemoteOK public API, and WeWorkRemotely DevOps RSS.",
+    "Sub-buckets with small N (e.g. entry_junior_assoc n=9, cloud_ops_support n=3) are directional signals only and must never be extrapolated as universal statistical laws.",
+    "Remote eligibility cannot be inferred from RSS tags or titles alone; textual residency/permit clauses (e.g. Keeper Security EMEA requiring Ireland residency) override broad tags."
+  ],
+  "deduplication_and_cleaning_rules": {
+    "raw_pooled_rows": 707,
+    "dedup_keys": [
+      "exact job_url",
+      "casefolded (title + company)"
+    ],
+    "title_include_regex": "\\b(devops|devsecops|platform\\s+engineer\\w*|internal\\s+developer\\s+platform|site\\s+reliability|\\bsre\\b|cloud\\s+(support|operations|ops|engineer\\w*|infra\\w*|platform|architect)|linux\\s+(system|infra\\w*|platform)|infrastructure\\s+engineer|observability\\s+engineer|mlops|llmops|ai\\s+(platform|infrastructure)|release\\s+engineer|kubernetes)\\b",
+    "title_exclude_regex": "(account\\s+manager|counsel|executive\\s+assistant|sales|marketing|recruiter|hr\\b|vendor\\s+operations|power\\s+apps|data\\s+engineer(?!.*platform)|django|java\\s+backend|squad\\s+lead|help\\s+desk\\s+guru)",
+    "clean_domain_rows": 171,
+    "rows_with_description_ge_80_chars": 155,
+    "excluded_non_domain_or_duplicate_rows": 536
+  },
+  "search_queries_jobspy": [
+    {
+      "file": "ai_infra_uk.json",
+      "parameters": {
+        "query": "AI Infrastructure Engineer",
+        "location": "",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 7
+      }
+    },
+    {
+      "file": "ai_platform_de.json",
+      "parameters": {
+        "query": "AI Platform Engineer OR MLOps",
+        "location": "",
+        "country": "Germany",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 2
+      }
+    },
+    {
+      "file": "ai_platform_uk.json",
+      "parameters": {
+        "query": "AI Platform Engineer OR MLOps",
+        "location": "",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 5
+      }
+    },
+    {
+      "file": "ai_platform_us.json",
+      "parameters": {
+        "query": "AI Platform Engineer OR AI Infrastructure Engineer",
+        "location": "Remote",
+        "country": "USA",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 20,
+        "deduped_rows": 20,
+        "deduped_site_breakdown": {
+          "indeed": 20
+        },
+        "flagged_remote_rows": 20
+      }
+    },
+    {
+      "file": "assoc_platform_uk.json",
+      "parameters": {
+        "query": "Associate Platform Engineer OR Junior Platform Engineer",
+        "location": "",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 3
+      }
+    },
+    {
+      "file": "assoc_platform_us.json",
+      "parameters": {
+        "query": "Associate Platform Engineer OR Junior Platform Engineer",
+        "location": "Remote",
+        "country": "USA",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 15
+      }
+    },
+    {
+      "file": "cloud_eng_egypt_bayt.json",
+      "parameters": {
+        "query": "Cloud Engineer",
+        "location": "Egypt",
+        "country": "Egypt",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 30,
+        "deduped_rows": 30,
+        "deduped_site_breakdown": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "flagged_remote_rows": 1
+      }
+    },
+    {
+      "file": "cloud_ops_egypt.json",
+      "parameters": {
+        "query": "Cloud Support OR Cloud Operations",
+        "location": "Egypt",
+        "country": "Egypt",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 30,
+        "deduped_rows": 30,
+        "deduped_site_breakdown": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "flagged_remote_rows": 0
+      }
+    },
+    {
+      "file": "cloud_ops_emea_uk.json",
+      "parameters": {
+        "query": "Cloud Support Engineer OR Cloud Operations",
+        "location": "Remote",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 20,
+        "deduped_rows": 20,
+        "deduped_site_breakdown": {
+          "indeed": 20
+        },
+        "flagged_remote_rows": 20
+      }
+    },
+    {
+      "file": "cloud_ops_ksa.json",
+      "parameters": {
+        "query": "Cloud Operations OR Cloud Engineer",
+        "location": "Riyadh",
+        "country": "Saudi Arabia",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 12
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 12,
+          "bayt": 12
+        },
+        "sites_failed": {},
+        "raw_rows": 24,
+        "deduped_rows": 24,
+        "deduped_site_breakdown": {
+          "indeed": 12,
+          "bayt": 12
+        },
+        "flagged_remote_rows": 1
+      }
+    },
+    {
+      "file": "cloud_ops_uae.json",
+      "parameters": {
+        "query": "Cloud Operations Engineer",
+        "location": "",
+        "country": "United Arab Emirates",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 30,
+        "deduped_rows": 30,
+        "deduped_site_breakdown": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "flagged_remote_rows": 2
+      }
+    },
+    {
+      "file": "cloud_support_uk.json",
+      "parameters": {
+        "query": "Cloud Support Engineer",
+        "location": "",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 20,
+        "deduped_rows": 20,
+        "deduped_site_breakdown": {
+          "indeed": 20
+        },
+        "flagged_remote_rows": 4
+      }
+    },
+    {
+      "file": "cloud_support_us.json",
+      "parameters": {
+        "query": "Cloud Support Engineer",
+        "location": "Remote",
+        "country": "USA",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 15
+      }
+    },
+    {
+      "file": "devops_egypt.json",
+      "parameters": {
+        "query": "DevOps Engineer",
+        "location": "Egypt",
+        "country": "Egypt",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20,
+          "bayt": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 40,
+        "deduped_rows": 40,
+        "deduped_site_breakdown": {
+          "indeed": 20,
+          "bayt": 20
+        },
+        "flagged_remote_rows": 1
+      }
+    },
+    {
+      "file": "jr_devops_de.json",
+      "parameters": {
+        "query": "Junior DevOps Engineer",
+        "location": "",
+        "country": "Germany",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 4
+        },
+        "sites_failed": {},
+        "raw_rows": 4,
+        "deduped_rows": 4,
+        "deduped_site_breakdown": {
+          "indeed": 4
+        },
+        "flagged_remote_rows": 0
+      }
+    },
+    {
+      "file": "jr_devops_egypt.json",
+      "parameters": {
+        "query": "Junior DevOps Engineer",
+        "location": "Egypt",
+        "country": "Egypt",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 4,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 19,
+        "deduped_rows": 19,
+        "deduped_site_breakdown": {
+          "bayt": 15,
+          "indeed": 4
+        },
+        "flagged_remote_rows": 1
+      }
+    },
+    {
+      "file": "jr_devops_uk.json",
+      "parameters": {
+        "query": "Junior DevOps Engineer",
+        "location": "",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 13
+        },
+        "sites_failed": {},
+        "raw_rows": 13,
+        "deduped_rows": 13,
+        "deduped_site_breakdown": {
+          "indeed": 13
+        },
+        "flagged_remote_rows": 2
+      }
+    },
+    {
+      "file": "jr_devops_us.json",
+      "parameters": {
+        "query": "Junior DevOps Engineer",
+        "location": "Remote",
+        "country": "USA",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 15,
+        "deduped_rows": 15,
+        "deduped_site_breakdown": {
+          "indeed": 15
+        },
+        "flagged_remote_rows": 15
+      }
+    },
+    {
+      "file": "jr_sysadmin_linux_egypt.json",
+      "parameters": {
+        "query": "Linux System Administrator",
+        "location": "Egypt",
+        "country": "Egypt",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 3,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 18,
+        "deduped_rows": 17,
+        "deduped_site_breakdown": {
+          "bayt": 14,
+          "indeed": 3
+        },
+        "flagged_remote_rows": 0
+      }
+    },
+    {
+      "file": "platform_emea_de.json",
+      "parameters": {
+        "query": "Platform Engineer",
+        "location": "Remote",
+        "country": "Germany",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 20,
+        "deduped_rows": 20,
+        "deduped_site_breakdown": {
+          "indeed": 20
+        },
+        "flagged_remote_rows": 20
+      }
+    },
+    {
+      "file": "platform_emea_uk.json",
+      "parameters": {
+        "query": "Platform Engineer",
+        "location": "Remote",
+        "country": "UK",
+        "sites_requested": [
+          "indeed"
+        ],
+        "remote": true,
+        "hours_old": 720,
+        "results_per_site": 20
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 20
+        },
+        "sites_failed": {},
+        "raw_rows": 20,
+        "deduped_rows": 20,
+        "deduped_site_breakdown": {
+          "indeed": 20
+        },
+        "flagged_remote_rows": 20
+      }
+    },
+    {
+      "file": "platform_gulf.json",
+      "parameters": {
+        "query": "Platform Engineer",
+        "location": "Dubai",
+        "country": "United Arab Emirates",
+        "sites_requested": [
+          "indeed",
+          "bayt"
+        ],
+        "remote": false,
+        "hours_old": 720,
+        "results_per_site": 15
+      },
+      "status": {
+        "sites_succeeded": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "sites_failed": {},
+        "raw_rows": 30,
+        "deduped_rows": 30,
+        "deduped_site_breakdown": {
+          "indeed": 15,
+          "bayt": 15
+        },
+        "flagged_remote_rows": 3
+      }
+    }
+  ],
+  "public_remote_endpoints_queried": [
+    "https://remotive.com/api/remote-jobs?category=devops",
+    "https://remotive.com/api/remote-jobs?search=platform+engineer",
+    "https://remoteok.com/api (and tags: devops, sre, cloud, kubernetes)",
+    "https://himalayas.app/jobs/api?limit=100",
+    "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss"
+  ],
+  "artifacts_preserved": {
+    "project_archive_dir": "static/research/2026-12-12/",
+    "jobspy_raw_dir": "static/research/2026-12-12/jobspy_raw/ (22 files, 442 raw rows)",
+    "preserved_url_audited_clean": "static/research/2026-12-12/preserved_166_url_audited_jobs.json (166 rows)",
+    "final_clean_market_report": "static/research/2026-12-12/final_clean_market_report.json (n=171 / n=155 skill stats)",
+    "reconciliation_json": "static/research/2026-12-12/reconciliation_audit_2026-12-12.json",
+    "methodology_markdown": "static/research/2026-12-12/AUDIT_METHODOLOGY.md",
+    "public_remote_preserved": "static/research/2026-12-12/public_remote_preserved_223.json (223 rows: 219 WWR + 4 RemoteOK)"
+  },
+  "denominator_reconciliation": {
+    "raw_pooled_session_total": 707,
+    "raw_jobspy_22_files_archived": 442,
+    "raw_public_feeds_session_delta": 265,
+    "clean_domain_report_n171": 171,
+    "full_descriptions_analyzed_n155": 155,
+    "bayt_empty_description_rows_excluded_from_keywords": 16,
+    "preserved_url_unique_clean_n166": 166,
+    "preserved_url_unique_with_desc_ge_80": 150,
+    "preserved_title_company_dedup_n165": 165,
+    "duplicate_title_company_diff_url_collapsed_in_171": [
+      {
+        "title": "Associate Cloud Support Engineer",
+        "company": "DigitalOcean",
+        "job_url": "https://www.indeed.com/viewjob?jk=f55a6cb001f6f393"
+      }
+    ],
+    "transient_remoteok_tag_rows_only_in_n171_report": 6,
+    "exact_identity_formula": "166 (preserved URL-unique clean) - 1 (same title+company duplicate URL collapsed -> 165) + 6 (transient RemoteOK ?tag=sre/cloud/kubernetes rows in task-1294 RAM) = 171; 171 - 16 (Bayt 0-char search cards) = 155 usable JDs"
+  },
+  "preserved_n166_eligibility_100pct": {
+    "Egypt Local / Hybrid / Remote-in-Egypt": 25,
+    "Explicitly Country/Region-Restricted Remote (US / UK / EU — Excluded)": 39,
+    "Gulf Benchmark (UAE / KSA — Non-Egypt)": 14,
+    "On-site / Hybrid Outside Egypt (US / UK / Germany / India Cities — Excluded)": 58,
+    "Unclassified / Region-Unspecified Remote (Anywhere RSS / Europe without HQ Proof — Excluded)": 26,
+    "EMEA Title/Tag Residency-Locked on Inspection (Not Egypt-Eligible)": 1,
+    "Verified Worldwide Remote (Egypt-Eligible)": 1,
+    "EMEA Remote (Requires EOR / Contractor Entity Check)": 2
+  },
+  "report_n171_pre_inspection_eligibility_100pct": {
+    "Egypt Local / Hybrid / Remote-in-Egypt": 25,
+    "Verified Remote Eligible from Egypt (EMEA/Worldwide)": 11,
+    "Gulf Benchmark (UAE / KSA)": 13,
+    "Restricted Outside Egypt (US/UK/Regional)": 48,
+    "Remote (Region Unspecified)": 33,
+    "Restricted (Country-Locked Remote)": 3,
+    "On-site/Hybrid Outside Egypt": 38
+  },
+  "provenance_and_reproducibility": {
+    "archived_reproducible_inputs_total": 665,
+    "archived_jobspy_22_files": 442,
+    "archived_public_remote_preserved_223": 223,
+    "archived_public_remote_breakdown": {
+      "weworkremotely": 219,
+      "remoteok": 4
+    },
+    "preserved_url_unique_clean_n166": 166,
+    "session_only_non_archived_raw_rows": 67,
+    "session_only_non_archived_source": "RemoteOK ?tag=devops|sre|cloud|kubernetes transient RAM fetch in task-1294 (not written to raw JSON before session exit)",
+    "session_only_clean_domain_hits": 6,
+    "session_ram_pooled_total_707": 707,
+    "reproducibility_statement": "Only the 665 archived records (442 JobSpy + 223 WWR/RemoteOK) and their 166 URL-audited clean subset are fully reproducible from this archive. The 67 transient RemoteOK tag rows (6 clean hits) are documented strictly as session-only, non-archived observations from 2026-12-12."
+  }
+}

@@ -1,0 +1,142 @@
+name: Update Learning Progress & Redeploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: 'Target item ID from static/data/progress.json (e.g., module-01, hivebox-phase-3, gate-r0)'
+        required: true
+        type: string
+      status:
+        description: 'New target status'
+        required: true
+        type: choice
+        options:
+          - In Progress
+          - Needs Review
+          - Completed
+          - Blocked
+          - Not Started
+      evidence_url:
+        description: 'Public https:// URL proving completion or milestone evidence (required for Completed)'
+        required: false
+        default: ''
+        type: string
+      notes:
+        description: 'Sanitized technical note (no secrets, local paths, or private personal info)'
+        required: true
+        type: string
+      confirm_completed:
+        description: 'Must be checked ONLY when explicitly confirming Completed with valid evidence_url'
+        required: true
+        default: false
+        type: boolean
+      dry_run:
+        description: 'When true, validates rules and build without committing or deploying changes'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update_and_deploy:
+    name: Validate, Update Progress, Build & Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate & apply sanitized progress update
+        env:
+          INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
+          INPUT_STATUS: ${{ github.event.inputs.status }}
+          INPUT_EVIDENCE_URL: ${{ github.event.inputs.evidence_url }}
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+          INPUT_CONFIRM_COMPLETED: ${{ github.event.inputs.confirm_completed }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          GH_ACTOR: ${{ github.actor }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          python scripts/update_progress.py \
+            --update \
+            --item-id "$INPUT_ITEM_ID" \
+            --status "$INPUT_STATUS" \
+            --evidence-url "$INPUT_EVIDENCE_URL" \
+            --notes "$INPUT_NOTES" \
+            --confirm-completed "$INPUT_CONFIRM_COMPLETED" \
+            --dry-run "$INPUT_DRY_RUN" \
+            --actor "$GH_ACTOR" \
+            --run-id "$GH_RUN_ID" \
+            --source workflow_dispatch
+
+      - name: Re-run privacy guard & schema validation
+        run: |
+          python scripts/privacy_guard.py
+          python scripts/update_progress.py --validate-only
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production site before committing
+        run: npm run build
+
+      - name: Verify built progress JSON artifact
+        run: |
+          test -f build/data/progress.json
+          test -f build/sre-dev/index.html
+
+      - name: Commit & push validated progress.json
+        if: ${{ inputs.dry_run != true }}
+        env:
+          INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
+          INPUT_STATUS: ${{ github.event.inputs.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/data/progress.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 1
+          fi
+          git commit -m "chore(progress): update ${INPUT_ITEM_ID} -> ${INPUT_STATUS} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Configure GitHub Pages
+        if: ${{ inputs.dry_run != true }}
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: ${{ inputs.dry_run != true }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./build
+
+      - name: Deploy updated site to GitHub Pages
+        id: deployment
+        if: ${{ inputs.dry_run != true }}
+        uses: actions/deploy-pages@v4

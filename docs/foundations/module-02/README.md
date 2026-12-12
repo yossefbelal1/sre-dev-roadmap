@@ -30,6 +30,8 @@ import {TargetAudience} from '@site/src/components/Audience';
 import ModuleHeader from '@site/src/components/ModuleHeader';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-02-quiz.json';
+import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
+import {HttpRequestFlowDiagram} from '@site/src/components/SreDev/Diagrams';
 
 <ModuleHeader />
 
@@ -232,3 +234,85 @@ Follow the instructions in the [HiveBox project phase 2](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 2](../../interview/common-questions#module-2).
+
+---
+
+## SRE Dev Extension — Operational Foundations, Security & Scenarios {#sre-dev-module-02}
+
+<p><SourceBadge type="extension" /> <StatusBadge status="In Progress" /></p>
+
+> **Prerequisites & Scope Guardrail:** **Prerequisites:** `Module 1` (SDLC, DevSecOps pillars & AI SDLC Gate review) + local Linux/RHEL VM and container runtime access. Strengthens the official **Code (40%) · Operating System (40%) · Containers (20%)** core with essential operational literacy. Does **not** add Docker Compose as a closure requirement and does **not** pull GPU clusters, model training, or Kubernetes internals into Module 2.
+
+**Last Documented Baseline (`2026-12-12`):** Module 2 is **In Progress**. Completing **HiveBox Phase 2** (`v0.0.1` CLI + Dockerfile) is verified, but does **not** close Module 2.
+
+---
+
+### A. API, HTTP, DNS & Network Foundations {#sre-dev-api}
+- **Request Path Recap:** Client app -> DNS lookup -> TCP/TLS handshake -> HTTP Request (`Method`, `Headers`, `Body`, `Auth/Bearer Token`) -> Backend endpoint -> HTTP Response (`2xx/3xx/4xx/5xx`) + JSON payload.
+- **Reliability Habits:** Always set explicit `timeout` values, inspect HTTP status codes and response schemas before using data, and understand retries with backoff and rate limits.
+
+<HttpRequestFlowDiagram />
+
+---
+
+### B. Python Operational Integration & Core Engineering Literacy {#sre-dev-python}
+- **Operational Python Libraries (`venv`, `pip`, `json`, `requests`, `os`, `subprocess`):** Isolate project dependencies with `venv`, parse and validate JSON safely against missing/malformed keys, read secrets from environment variables (never hardcoded), invoke external commands via list args (`subprocess.run([...])`) avoiding shell injection, and return meaningful exit codes.
+- **Core Code Literacy:** Read unfamiliar Python/Bash scripts and trace execution flow; review Git diffs and AI-generated diffs carefully; separate a quick throwaway script from a resilient operational tool with logs and error paths.
+
+---
+
+### C. Linux & Networking Operational Scenarios (Troubleshooting + RCA) {#sre-dev-linux-rca}
+
+Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Symptom -> Signals/Logs -> Root Cause -> Fix -> Verification`) for these 8 real operational failures:
+
+| Scenario | Primary Diagnostic Signals | Root Cause & Verification Focus |
+| --- | --- | --- |
+| **1. `systemd` service fails to start** | `systemctl status <svc>`, `journalctl -u <svc> -xe` | Bad ExecStart/unit config, missing env file, permission or port conflict |
+| **2. Abnormal CPU or Memory spike** | `top` / `htop`, `ps aux --sort=-%mem`, `free -m`, `dmesg` (OOM) | Runaway worker/loop, memory leak, unclosed handles |
+| **3. Disk reaches `100%` capacity** | `df -h`, `df -i` (inodes), `du -sh /*`, `lsof +L1` | Unrotated logs, deleted open files held by PID, LVM/XFS space exhaustion |
+| **4. DNS resolution fails** | `dig`, `getent hosts`, `/etc/resolv.conf` | Missing DNS server, broken search domain, upstream timeout |
+| **5. Service port is not listening** | `ss -tulpn`, firewall rules (`firewall-cmd`) | Bound to `127.0.0.1` instead of `0.0.0.0`, service crashed, blocked port |
+| **6. App cannot reach Database** | Network check (`ss`/`nc`), DNS check, app error logs | Wrong port/host, missing DB credentials/env var, security/firewall rule |
+| **7. `Permission Denied` error** | `ls -la`, `id`, `namei -l <path>`, SELinux/ACL checks | Wrong UID/GID ownership, missing execute bit on dirs, restrictive context |
+| **8. Bash script fails silently / bad Exit Code** | `$?`, `set -euo pipefail`, `trap`, quoted variables | Unchecked pipeline failure, unquoted whitespace, masked error exit `0` |
+
+---
+
+### D. Operational Security from Day 1 {#sre-dev-security}
+- **Never commit secrets to Git:** keep API keys, tokens, and passwords in `.env` (gitignored) or runtime environment variables.
+- **Least Privilege & Linux Permissions:** configure narrow read/write/execute permissions; avoid `chmod 777` shortcuts.
+- **AI Command Safety:** audit every AI-generated shell command (especially `rm`, `chown`, firewall, `chmod`, `sudo`) before execution; never run unverified scripts as `root`.
+
+---
+
+### E. Introductory AI Literacy (Concepts Only)
+- Understand core terms cleanly: **Model**, **Prompt**, **Token**, **Inference**, **Context Window**, and **Output Uncertainty / Hallucination**.
+- Use AI to explain syntax or draft small helpers while keeping secrets out of prompts and retaining line-by-line review responsibility.
+
+---
+
+### F. Module 2 Status, Closure Sequence & Bounded Project (`2026-12-12`)
+
+> **Strict Track A vs. Track B Boundary (`v3` Correction):** Only items labeled **Official** (`2.1–2.8`, Official Quiz, HiveBox Phase 2 CLI, Official Interview Questions) belong to the Original Dynamic DevOps Roadmap (`Track A`). Items labeled **`Track B: SRE Dev Extension`** or **`Track B: Required SRE Dev Practice`** (`Python 6-Lib Recall`, `8 RCA Scenarios`, `Bash Health Check Script`, `Python System Inspector`) are our internal engineering requirements — **never** misattributed to Official Module 2, while still required to pass our personal **[Evidence Gate R0](/sre-dev/career-readiness)** (`Execute + Explain + Troubleshoot`). Site `P0/P1-A` updates do **not** close Module 2 learning progress.
+
+| Topic / Workstream | Track Classification | Depth (`L1–L6`) | Learner Status | Mastery Evidence / Gap |
+| --- | --- | --- | --- | --- |
+| Python Fundamentals (`Literals` onward) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `In Progress` | Complete KodeKloud Python Basics + independent control-flow/function exercises |
+| Python DevOps Libraries (`venv, pip, json, requests, os, subprocess`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | 5-question Checkpoint + Integrated Recall Lab pending (`Watching != Mastery`) |
+| Common Dev Tools & Git Basics | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow |
+| Linux Fundamentals & RHEL Storage/LVM | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `In Progress` | RH124 complete; RH134 practical storage/LVM done, full RH134 check pending |
+| Common Linux Tools & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Needs Review` | Structured recall check against official CLI list + 8 independent RCA scenarios |
+| Bash Scripting Practical Labs | Track A (Official) | `L3` (`Hands-on`) | `In Progress` | Finish KodeKloud `Shell Scripts for Beginners` labs |
+| **Bash Health Check Script on RHEL** | **Track B (Required SRE Dev Practice — Non-Official)** | `L3–L4` (`Hands-on -> Operational`) | `Not Started` | **Internal operational practice (NOT an official Module 2 / HiveBox Phase 2 gate)** |
+| Docker Fundamentals & CLI | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Needs Review` | Lifecycle check (`create/run/stop/rm`); Compose stays excluded per Official 2.8 |
+| Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `In Progress` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
+| Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch |
+
+#### Bounded Mini-Project (After Core Closure Checks — Track B): `Python System Inspector`
+- Collect selected RHEL system health signals safely using `os` / `subprocess` (no unsafe shell concatenation).
+- Query one public JSON API via `requests` with explicit timeout, status check, missing-field validation, and clean error/retry behavior.
+- Load configuration from environment variables, emit clear logs and proper exit codes, include unit tests for happy & failure inputs, and document all failure modes cleanly ahead of **[Gate R0](/sre-dev/career-readiness)**.
+- **Employability Outcome (`Gate R0`):** Passing Module 2 + 8 RCA drills + `Python System Inspector` qualifies for **`Junior Linux Administrator`**, **`Cloud Operations Trainee`**, and **`IT / DevOps Intern`** applications (`ATS CV v0.5 & GitHub Portfolio Setup`).
+
+See full five-dimension tracking on the [SRE Dev Dashboard](/sre-dev) and [Progress & Evidence Ledger](/sre-dev/progress-evidence).
+

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import { default as RQC } from 'react-quiz-component';
 
 const contentStyle = {
@@ -60,7 +61,7 @@ function Quiz({ data }) {
   return (
     <div>
       <div className="quiz-button-container">
-        <img className="module-quiz-image" src="/img/quiz.png"/>
+        <img className="module-quiz-image" src={useBaseUrl('/img/quiz.png')} alt="Module Quiz" />
         <button
           type="button"
           className="quiz-button-center button button--secondary"

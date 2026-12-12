@@ -31,6 +31,7 @@ import ModuleHeader from '@site/src/components/ModuleHeader';
 import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-03-quiz.json';
+import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
 
 <ModuleHeader />
 
@@ -239,3 +240,36 @@ Follow the instructions in the [HiveBox project phase 3](../../projects/hivebox#
 ## Interview Questions
 
 Review the interview questions related to [Module 3](../../interview/common-questions#module-3).
+
+---
+
+## SRE Dev Extension — API Reliability, Separated CI Security Gates & ADRs {#sre-dev-module-03}
+
+<p><SourceBadge type="extension" /> <TrackBadge track="Track B: SRE Dev Extension" /> <StatusBadge status="Not Started" /></p>
+
+> **Prerequisites & Track Control:** **Prerequisites:** `Module 2 + HiveBox Phase 2 + Evidence Gate R0 closure.` Sections `3.1–3.8` above remain untouched as **Track A (Original Roadmap)**. This extension defines our **Track B** engineering standard using **one chosen tool per slot** to prevent tool bloat and prepare **Evidence Gate R1 (`Junior DevOps Engineer` / `Build & Release Support Engineer`)**.
+
+### A. Module 3 Skill Depth (`L1–L6`) & Chosen Stack
+
+| Capability / Topic | Track | Depth (`L1–L6`) | Chosen Tool & Rationale | Required Verification |
+| --- | --- | --- | --- | --- |
+| **REST API Structure & Contracts** | Track A | <DepthBadge depth="Hands-on" /> *(L3)* | **`FastAPI`** — typed schemas, OpenAPI auto-docs, reusable later in AI inference APIs | `/version` & `/temperature` endpoints tested |
+| **Unit & Failure-Path Mocking** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`pytest` + HTTP mocking** — prove clean resilience under timeouts, `5xx`, malformed JSON, stale sensors | Failing + passing test matrix in CI |
+| **Lint & Dockerfile Hygiene** | Track A | <DepthBadge depth="Hands-on" /> *(L3)* | **`Ruff` + `Hadolint`** *(Pylint optional if checking upstream parity)* | Exit code `0` on pre-build lint job |
+| **Secrets & CVE Scanning** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`gitleaks` + `Trivy (fs & image)`** *(single vuln scanner instead of redundant tool stacking)* | Artifacts uploaded + fail/fix drills |
+| **Lightweight Decision Logging** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **Markdown ADRs (`docs/adr/`)** — record `Context -> Options -> Decision -> Risks` | `ADR #1` (Freshness/Framework) & `ADR #2` (CI Gates) |
+| **AI Coding & Test Assistants** | Track B | <DepthBadge depth="Awareness" /> *(L1–L2)* | Use AI to draft edge-case tests or review diffs **only above deterministic CI gates** | Signed PR diff showing human verification |
+
+### B. Separated CI Security Gates (`gitleaks` vs. `Trivy`)
+
+Security scanning inside GitHub Actions is separated into independent gates with explicit pass/fail criteria:
+
+| CI Gate | Tool | Exact Scan Scope | Fail Criteria |
+| --- | --- | --- | --- |
+| **Secrets Gate** | **`gitleaks`** | Git commit history, PR diffs, and tracked repo files | **Strict Fail on `>= 1` unapproved secret finding** (forces key rotation + removal) |
+| **Dependency / FS Gate** | **`Trivy` (`trivy fs`)** | `requirements.txt` / `pyproject.toml` and filesystem deps | Fail (`exit-code 1`) on fixable **`CRITICAL` CVEs** (`JSON/SARIF` uploaded) |
+| **Container Image Gate** | **`Trivy` (`trivy image`)** | Full built Docker image OS + Python packages pre-push | Fail (`exit-code 1`) on fixable **`CRITICAL` CVEs** + verify `non-root` execution |
+
+### C. HiveBox Phase 3 Calibration & Evidence Gate R1
+- Replace brittle hardcoded `1 hour` freshness failure assumptions with a configurable threshold (`FRESHNESS_MAX_AGE_SECONDS`) and explicit `freshness_status: fresh | stale` metadata in `/temperature`.
+- Validate **Gate R1** (`Execute + Explain + Troubleshoot`) across failing mock tests, secret/CVE gate blocks, and `ADR #1–#2` to unlock **`Junior DevOps Engineer`** and **`Build & Release Support Engineer`** applications (`ATS CV v1.0`) via [Career Readiness](/sre-dev/career-readiness) before promoting to [Module 4](/foundations/module-04).

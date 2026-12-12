@@ -1,0 +1,123 @@
+openapi: 3.1.0
+info:
+  title: SRE Dev Roadmap Progress Controller
+  version: 1.0.0
+  description: >
+    Allows ChatGPT (via Custom GPT Actions) to read sanitized public learning
+    progress from static/data/progress.json, dispatch validated updates to
+    GitHub Actions (which commits progress.json and deploys GitHub Pages), and
+    verify workflow execution status.
+servers:
+  - url: https://api.github.com
+paths:
+  /repos/yossefbelal1/sre-dev-roadmap/contents/static/data/progress.json:
+    get:
+      operationId: getCurrentProgress
+      summary: Read current sanitized progress.json from main
+      parameters:
+        - name: ref
+          in: query
+          required: false
+          schema:
+            type: string
+            default: main
+        - name: Accept
+          in: header
+          required: true
+          schema:
+            type: string
+            default: application/vnd.github.raw+json
+      responses:
+        "200":
+          description: Sanitized progress JSON payload
+          content:
+            application/json:
+              schema:
+                type: object
+  /repos/yossefbelal1/sre-dev-roadmap/actions/workflows/update-progress.yml/dispatches:
+    post:
+      operationId: dispatchProgressUpdate
+      summary: Trigger Update Learning Progress & Redeploy workflow on main
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ref
+                - inputs
+              properties:
+                ref:
+                  type: string
+                  enum:
+                    - main
+                  default: main
+                inputs:
+                  type: object
+                  required:
+                    - item_id
+                    - status
+                    - notes
+                    - confirm_completed
+                  properties:
+                    item_id:
+                      type: string
+                      description: Exact ID from static/data/progress.json (e.g., module-02, m2-python-fundamentals, hivebox-phase-3, gate-r0)
+                    status:
+                      type: string
+                      enum:
+                        - In Progress
+                        - Needs Review
+                        - Completed
+                        - Blocked
+                        - Not Started
+                    evidence_url:
+                      type: string
+                      default: ""
+                      description: Valid public https:// URL proving milestone (mandatory for Completed)
+                    notes:
+                      type: string
+                      description: Sanitized technical summary (NO secrets, local paths, emails, financial/health/family info, or Master Profile references)
+                    confirm_completed:
+                      type: boolean
+                      default: false
+                      description: Set true ONLY after explicit user confirmation and verified https evidence_url
+                    dry_run:
+                      type: boolean
+                      default: false
+                      description: Set true only when testing validation without modifying progress.json
+      responses:
+        "204":
+          description: Workflow dispatch accepted by GitHub Actions
+  /repos/yossefbelal1/sre-dev-roadmap/actions/runs:
+    get:
+      operationId: listRecentWorkflowRuns
+      summary: Check recent GitHub Actions workflow runs for status verification
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+            default: main
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Recent workflow runs
+          content:
+            application/json:
+              schema:
+                type: object
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []

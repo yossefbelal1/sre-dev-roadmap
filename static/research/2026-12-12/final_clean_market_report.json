@@ -1,0 +1,1785 @@
+{
+  "total_raw_pooled": 707,
+  "clean_deduped_domain_postings": 171,
+  "by_site": {
+    "indeed": 112,
+    "bayt": 16,
+    "remoteok": 10,
+    "weworkremotely": 33
+  },
+  "by_elig": {
+    "Egypt Local / Hybrid / Remote-in-Egypt": 25,
+    "Verified Remote Eligible from Egypt (EMEA/Worldwide)": 11,
+    "Gulf Benchmark (UAE / KSA)": 13,
+    "Restricted Outside Egypt (US/UK/Regional)": 48,
+    "Remote (Region Unspecified)": 33,
+    "Restricted (Country-Locked Remote)": 3,
+    "On-site/Hybrid Outside Egypt": 38
+  },
+  "by_bucket": {
+    "devops": 84,
+    "cloud_ops_support": 4,
+    "platform": 31,
+    "sre_observability": 27,
+    "ai_platform": 25
+  },
+  "by_seniority": {
+    "senior_lead": 74,
+    "entry_junior_assoc": 8,
+    "mid_unspecified": 89
+  },
+  "overall_skills": {
+    "n": 155,
+    "skills": [
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        130,
+        83.9
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        125,
+        80.6
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        112,
+        72.3
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        109,
+        70.3
+      ],
+      [
+        "Terraform / IaC",
+        107,
+        69.0
+      ],
+      [
+        "Kubernetes (K8s)",
+        104,
+        67.1
+      ],
+      [
+        "Python",
+        96,
+        61.9
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        90,
+        58.1
+      ],
+      [
+        "Docker / Containers",
+        85,
+        54.8
+      ],
+      [
+        "AWS",
+        83,
+        53.5
+      ],
+      [
+        "Git / GitHub / GitLab",
+        79,
+        51.0
+      ],
+      [
+        "Azure",
+        73,
+        47.1
+      ],
+      [
+        "Linux / Unix",
+        57,
+        36.8
+      ],
+      [
+        "Bash / Shell Scripting",
+        55,
+        35.5
+      ],
+      [
+        "Prometheus / Grafana",
+        50,
+        32.3
+      ],
+      [
+        "Go / Golang",
+        48,
+        31.0
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        46,
+        29.7
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        42,
+        27.1
+      ],
+      [
+        "GCP",
+        39,
+        25.2
+      ],
+      [
+        "Ansible / Config Mgmt",
+        37,
+        23.9
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        29,
+        18.7
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        23,
+        14.8
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        22,
+        14.2
+      ],
+      [
+        "FinOps / Cost Optimization",
+        21,
+        13.5
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        20,
+        12.9
+      ],
+      [
+        "Helm / Kustomize",
+        19,
+        12.3
+      ]
+    ]
+  },
+  "entry_junior_assoc_all": {
+    "n": 9,
+    "skills": [
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        8,
+        88.9
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        7,
+        77.8
+      ],
+      [
+        "Python",
+        6,
+        66.7
+      ],
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        6,
+        66.7
+      ],
+      [
+        "Bash / Shell Scripting",
+        5,
+        55.6
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        5,
+        55.6
+      ],
+      [
+        "Terraform / IaC",
+        5,
+        55.6
+      ],
+      [
+        "Azure",
+        4,
+        44.4
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        4,
+        44.4
+      ],
+      [
+        "Docker / Containers",
+        4,
+        44.4
+      ],
+      [
+        "Git / GitHub / GitLab",
+        4,
+        44.4
+      ],
+      [
+        "Kubernetes (K8s)",
+        4,
+        44.4
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        4,
+        44.4
+      ],
+      [
+        "AWS",
+        3,
+        33.3
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        2,
+        22.2
+      ],
+      [
+        "FinOps / Cost Optimization",
+        2,
+        22.2
+      ],
+      [
+        "Linux / Unix",
+        2,
+        22.2
+      ],
+      [
+        "Prometheus / Grafana",
+        2,
+        22.2
+      ],
+      [
+        "Ansible / Config Mgmt",
+        1,
+        11.1
+      ],
+      [
+        "GCP",
+        1,
+        11.1
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        1,
+        11.1
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        1,
+        11.1
+      ],
+      [
+        "Helm / Kustomize",
+        1,
+        11.1
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        1,
+        11.1
+      ],
+      [
+        "Go / Golang",
+        0,
+        0.0
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        0,
+        0.0
+      ]
+    ]
+  },
+  "cloud_ops_support": {
+    "n": 3,
+    "skills": [
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        3,
+        100.0
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        3,
+        100.0
+      ],
+      [
+        "AWS",
+        2,
+        66.7
+      ],
+      [
+        "Azure",
+        2,
+        66.7
+      ],
+      [
+        "Bash / Shell Scripting",
+        2,
+        66.7
+      ],
+      [
+        "Docker / Containers",
+        2,
+        66.7
+      ],
+      [
+        "Kubernetes (K8s)",
+        2,
+        66.7
+      ],
+      [
+        "Linux / Unix",
+        2,
+        66.7
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        2,
+        66.7
+      ],
+      [
+        "Python",
+        2,
+        66.7
+      ],
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        2,
+        66.7
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        1,
+        33.3
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        1,
+        33.3
+      ],
+      [
+        "GCP",
+        1,
+        33.3
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        1,
+        33.3
+      ],
+      [
+        "Prometheus / Grafana",
+        1,
+        33.3
+      ],
+      [
+        "Terraform / IaC",
+        1,
+        33.3
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        0,
+        0.0
+      ],
+      [
+        "Ansible / Config Mgmt",
+        0,
+        0.0
+      ],
+      [
+        "FinOps / Cost Optimization",
+        0,
+        0.0
+      ],
+      [
+        "Git / GitHub / GitLab",
+        0,
+        0.0
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        0,
+        0.0
+      ],
+      [
+        "Go / Golang",
+        0,
+        0.0
+      ],
+      [
+        "Helm / Kustomize",
+        0,
+        0.0
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        0,
+        0.0
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        0,
+        0.0
+      ]
+    ]
+  },
+  "devops_non_senior": {
+    "n": 48,
+    "skills": [
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        41,
+        85.4
+      ],
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        41,
+        85.4
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        38,
+        79.2
+      ],
+      [
+        "Terraform / IaC",
+        37,
+        77.1
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        32,
+        66.7
+      ],
+      [
+        "Python",
+        30,
+        62.5
+      ],
+      [
+        "Git / GitHub / GitLab",
+        29,
+        60.4
+      ],
+      [
+        "AWS",
+        27,
+        56.2
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        27,
+        56.2
+      ],
+      [
+        "Kubernetes (K8s)",
+        26,
+        54.2
+      ],
+      [
+        "Docker / Containers",
+        25,
+        52.1
+      ],
+      [
+        "Azure",
+        24,
+        50.0
+      ],
+      [
+        "Bash / Shell Scripting",
+        23,
+        47.9
+      ],
+      [
+        "Ansible / Config Mgmt",
+        18,
+        37.5
+      ],
+      [
+        "Linux / Unix",
+        15,
+        31.2
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        14,
+        29.2
+      ],
+      [
+        "Prometheus / Grafana",
+        14,
+        29.2
+      ],
+      [
+        "GCP",
+        9,
+        18.8
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        9,
+        18.8
+      ],
+      [
+        "Go / Golang",
+        9,
+        18.8
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        8,
+        16.7
+      ],
+      [
+        "FinOps / Cost Optimization",
+        8,
+        16.7
+      ],
+      [
+        "Helm / Kustomize",
+        6,
+        12.5
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        4,
+        8.3
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        1,
+        2.1
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        1,
+        2.1
+      ]
+    ]
+  },
+  "platform_all": {
+    "n": 29,
+    "skills": [
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        28,
+        96.6
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        21,
+        72.4
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        20,
+        69.0
+      ],
+      [
+        "Terraform / IaC",
+        20,
+        69.0
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        18,
+        62.1
+      ],
+      [
+        "Python",
+        18,
+        62.1
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        17,
+        58.6
+      ],
+      [
+        "Kubernetes (K8s)",
+        15,
+        51.7
+      ],
+      [
+        "AWS",
+        14,
+        48.3
+      ],
+      [
+        "Azure",
+        13,
+        44.8
+      ],
+      [
+        "Git / GitHub / GitLab",
+        13,
+        44.8
+      ],
+      [
+        "Go / Golang",
+        13,
+        44.8
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        11,
+        37.9
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        11,
+        37.9
+      ],
+      [
+        "Linux / Unix",
+        10,
+        34.5
+      ],
+      [
+        "Bash / Shell Scripting",
+        9,
+        31.0
+      ],
+      [
+        "Docker / Containers",
+        9,
+        31.0
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        9,
+        31.0
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        8,
+        27.6
+      ],
+      [
+        "GCP",
+        8,
+        27.6
+      ],
+      [
+        "Helm / Kustomize",
+        5,
+        17.2
+      ],
+      [
+        "Prometheus / Grafana",
+        5,
+        17.2
+      ],
+      [
+        "Ansible / Config Mgmt",
+        4,
+        13.8
+      ],
+      [
+        "FinOps / Cost Optimization",
+        2,
+        6.9
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        2,
+        6.9
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        2,
+        6.9
+      ]
+    ]
+  },
+  "sre_all": {
+    "n": 26,
+    "skills": [
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        23,
+        88.5
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        23,
+        88.5
+      ],
+      [
+        "Kubernetes (K8s)",
+        22,
+        84.6
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        17,
+        65.4
+      ],
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        17,
+        65.4
+      ],
+      [
+        "AWS",
+        16,
+        61.5
+      ],
+      [
+        "Docker / Containers",
+        16,
+        61.5
+      ],
+      [
+        "Linux / Unix",
+        16,
+        61.5
+      ],
+      [
+        "Prometheus / Grafana",
+        16,
+        61.5
+      ],
+      [
+        "Go / Golang",
+        14,
+        53.8
+      ],
+      [
+        "Python",
+        14,
+        53.8
+      ],
+      [
+        "Terraform / IaC",
+        14,
+        53.8
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        12,
+        46.2
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        12,
+        46.2
+      ],
+      [
+        "Git / GitHub / GitLab",
+        11,
+        42.3
+      ],
+      [
+        "GCP",
+        9,
+        34.6
+      ],
+      [
+        "Azure",
+        8,
+        30.8
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        8,
+        30.8
+      ],
+      [
+        "Helm / Kustomize",
+        6,
+        23.1
+      ],
+      [
+        "Ansible / Config Mgmt",
+        5,
+        19.2
+      ],
+      [
+        "Bash / Shell Scripting",
+        5,
+        19.2
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        4,
+        15.4
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        4,
+        15.4
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        4,
+        15.4
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        3,
+        11.5
+      ],
+      [
+        "FinOps / Cost Optimization",
+        2,
+        7.7
+      ]
+    ]
+  },
+  "ai_platform_all": {
+    "n": 24,
+    "skills": [
+      [
+        "Kubernetes (K8s)",
+        21,
+        87.5
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        21,
+        87.5
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        19,
+        79.2
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        19,
+        79.2
+      ],
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        19,
+        79.2
+      ],
+      [
+        "Python",
+        17,
+        70.8
+      ],
+      [
+        "Docker / Containers",
+        15,
+        62.5
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        15,
+        62.5
+      ],
+      [
+        "Terraform / IaC",
+        13,
+        54.2
+      ],
+      [
+        "Azure",
+        12,
+        50.0
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        11,
+        45.8
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        10,
+        41.7
+      ],
+      [
+        "AWS",
+        9,
+        37.5
+      ],
+      [
+        "Git / GitHub / GitLab",
+        9,
+        37.5
+      ],
+      [
+        "Go / Golang",
+        7,
+        29.2
+      ],
+      [
+        "FinOps / Cost Optimization",
+        5,
+        20.8
+      ],
+      [
+        "GCP",
+        5,
+        20.8
+      ],
+      [
+        "Linux / Unix",
+        5,
+        20.8
+      ],
+      [
+        "Bash / Shell Scripting",
+        4,
+        16.7
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        3,
+        12.5
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        3,
+        12.5
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        3,
+        12.5
+      ],
+      [
+        "Prometheus / Grafana",
+        3,
+        12.5
+      ],
+      [
+        "Ansible / Config Mgmt",
+        2,
+        8.3
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        0,
+        0.0
+      ],
+      [
+        "Helm / Kustomize",
+        0,
+        0.0
+      ]
+    ]
+  },
+  "senior_all": {
+    "n": 66,
+    "skills": [
+      [
+        "Security / IAM / DevSecOps / Secrets",
+        55,
+        83.3
+      ],
+      [
+        "Observability (Monitoring/Logging/Metrics)",
+        54,
+        81.8
+      ],
+      [
+        "Kubernetes (K8s)",
+        52,
+        78.8
+      ],
+      [
+        "SRE (SLI/SLO/Incident/RCA)",
+        48,
+        72.7
+      ],
+      [
+        "Terraform / IaC",
+        45,
+        68.2
+      ],
+      [
+        "CI/CD (GHA/GitLab/Jenkins)",
+        44,
+        66.7
+      ],
+      [
+        "Networking (DNS/VPC/TLS/LB/HTTP)",
+        41,
+        62.1
+      ],
+      [
+        "Docker / Containers",
+        40,
+        60.6
+      ],
+      [
+        "Python",
+        38,
+        57.6
+      ],
+      [
+        "AWS",
+        36,
+        54.5
+      ],
+      [
+        "Git / GitHub / GitLab",
+        34,
+        51.5
+      ],
+      [
+        "Linux / Unix",
+        30,
+        45.5
+      ],
+      [
+        "Go / Golang",
+        28,
+        42.4
+      ],
+      [
+        "Prometheus / Grafana",
+        27,
+        40.9
+      ],
+      [
+        "Databases (SQL/Postgres/Redis/Valkey)",
+        26,
+        39.4
+      ],
+      [
+        "Azure",
+        24,
+        36.4
+      ],
+      [
+        "GCP",
+        18,
+        27.3
+      ],
+      [
+        "Ansible / Config Mgmt",
+        16,
+        24.2
+      ],
+      [
+        "Bash / Shell Scripting",
+        16,
+        24.2
+      ],
+      [
+        "AI Tooling / Agents / MCP / LLMOps",
+        15,
+        22.7
+      ],
+      [
+        "GitOps / Argo CD / Flux",
+        13,
+        19.7
+      ],
+      [
+        "IDP / Crossplane / Backstage",
+        13,
+        19.7
+      ],
+      [
+        "OpenTelemetry / Tracing",
+        11,
+        16.7
+      ],
+      [
+        "GPU / vLLM / Inference / CUDA",
+        8,
+        12.1
+      ],
+      [
+        "Helm / Kustomize",
+        8,
+        12.1
+      ],
+      [
+        "FinOps / Cost Optimization",
+        6,
+        9.1
+      ]
+    ]
+  },
+  "egypt_and_remote_egypt_eligible_list": [
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer",
+      "company": "SANTECHTURE",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=c2e9e714b9f5cdc0"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "entry_junior_assoc",
+      "site": "bayt",
+      "title": "ETIC, Cloud Engineering Intern",
+      "company": "pwc",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/etic-cloud-engineering-intern-75635056/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "bayt",
+      "title": "Senior DevOps Engineer(VOIS)",
+      "company": "Vodafone",
+      "location": "Cairo, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/senior-devops-engineer-vois-75613875/"
+    },
+    {
+      "bucket": "cloud_ops_support",
+      "seniority": "mid_unspecified",
+      "site": "bayt",
+      "title": "Oracle Cloud Infrastructure Server OS Administrator",
+      "company": "DXC.technology",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/oracle-cloud-infrastructure-server-os-administrator-75602929/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "bayt",
+      "title": "DevOps Engineer",
+      "company": "Al Ahly Momkn​",
+      "location": "Cairo, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/devops-engineer-75623107/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "bayt",
+      "title": "Devops Senior Engineer",
+      "company": "Al Ahly Momkn​",
+      "location": "Cairo, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/devops-senior-engineer-75622892/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "bayt",
+      "title": "Devops Team Leader",
+      "company": "Al Ahly Momkn​",
+      "location": "Cairo, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/devops-team-leader-75622872/"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "mid_unspecified",
+      "site": "bayt",
+      "title": "Azure Cloud Platform Engineer",
+      "company": "DXC.technology",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/azure-cloud-platform-engineer-75618570/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "bayt",
+      "title": "Devops Manager",
+      "company": "Al Ahly Momkn​",
+      "location": "Cairo, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/devops-manager-75608178/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "bayt",
+      "title": "Oracle Cloud Engineer",
+      "company": "DXC.technology",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/oracle-cloud-engineer-75602601/"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "DevOps Engineer",
+      "company": "Thndr",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=1df5c0473e4cdec7"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "Observability Engineer",
+      "company": "Coca-Cola HBC",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=758b1bd6883a28f4"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "Reliability Engineer (DevOps)",
+      "company": "Capgemini",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=5118b445ea1eed03"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "Platform Engineer - Kubernetes",
+      "company": "Henkel",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=97fa02c7b03c2811"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer",
+      "company": "FlairsTech",
+      "location": "المعادي, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=c1f68cafe04f99e2"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "Platform Engineer - Internal Developer Platform (IDP)",
+      "company": "Henkel",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=8a7b8fa77033a6bf"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior Cloud Engineer",
+      "company": "Henkel",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=e547027051afa829"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "(Kubernetes) DevOps Engineer",
+      "company": "Capgemini",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=a4522cb8e17d328f"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "DevOps Monitoring Engineer",
+      "company": "Orange Business",
+      "location": "مصر الجديدة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=72ccb8546403b0b5"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps",
+      "company": "Capgemini",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=debfbf7ad81a778d"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer / SRE (100% Remote)",
+      "company": "Powerprozesse",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=5a76f1bc85a34073"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer",
+      "company": "Capgemini",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=31b476d55edf3d1f"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer",
+      "company": "Synapse Analytics",
+      "location": "المعادي, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=5ce50629fa00eb46"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Senior DevOps Engineer",
+      "company": "Wellspring",
+      "location": "Remote, UK",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://uk.indeed.com/viewjob?jk=c31edcf9ecab0fbc"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "Platform Engineer",
+      "company": "Harris Computer",
+      "location": "Remote, UK",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "GBP 325.0-325.0",
+      "url": "https://uk.indeed.com/viewjob?jk=9d56f4fa4ae4ffff"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "senior_lead",
+      "site": "indeed",
+      "title": "Sr. Platform Engineer",
+      "company": "Cority",
+      "location": "Remote, UK",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://uk.indeed.com/viewjob?jk=5fa5b13ceec64310"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "senior_lead",
+      "site": "weworkremotely",
+      "title": "Staff Site Reliability Engineer",
+      "company": "Okta",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/okta-staff-site-reliability-engineer?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "mid_unspecified",
+      "site": "weworkremotely",
+      "title": "DevOps Engineer - AWS",
+      "company": "Intermedia",
+      "location": "Europe Only",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/intermedia-devops-engineer-aws?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "weworkremotely",
+      "title": "Senior DevOps Engineer, EMEA",
+      "company": "Keeper Security",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/keeper-security-senior-devops-engineer-emea?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "mid_unspecified",
+      "site": "weworkremotely",
+      "title": "Site Reliability Engineer (DevOps)",
+      "company": "Jibble Group",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/jibble-group-site-reliability-engineer-devops?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "senior_lead",
+      "site": "weworkremotely",
+      "title": "Senior Staff Site Reliability Engineer",
+      "company": "Ping Identity",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/ping-identity-senior-staff-site-reliability-engineer?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "senior_lead",
+      "site": "weworkremotely",
+      "title": "Senior Site Reliability Engineer",
+      "company": "Ping Identity",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/ping-identity-senior-site-reliability-engineer?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "platform",
+      "seniority": "mid_unspecified",
+      "site": "weworkremotely",
+      "title": "Enterprise Platform Engineer, EMEA",
+      "company": "Abnormal",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/abnormal-enterprise-platform-engineer-emea?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "sre_observability",
+      "seniority": "senior_lead",
+      "site": "weworkremotely",
+      "title": "Senior Director, Site Reliability Engineering",
+      "company": "Ping Identity",
+      "location": "Anywhere in the World",
+      "elig": "Verified Remote Eligible from Egypt (EMEA/Worldwide)",
+      "salary": "Not listed",
+      "url": "https://weworkremotely.com/remote-jobs/ping-identity-senior-director-site-reliability-engineering?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs"
+    },
+    {
+      "bucket": "ai_platform",
+      "seniority": "mid_unspecified",
+      "site": "indeed",
+      "title": "MLOps / Platform Engineer — LLM Serving & Model Routing",
+      "company": "SDG Group",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://eg.indeed.com/viewjob?jk=1dcf6a55e91cf290"
+    },
+    {
+      "bucket": "devops",
+      "seniority": "senior_lead",
+      "site": "bayt",
+      "title": "Senior Kubernetes Security Engineer",
+      "company": "DXC.technology",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "salary": "Not listed",
+      "url": "https://www.bayt.com/en/egypt/jobs/senior-kubernetes-security-engineer-75618445/"
+    }
+  ],
+  "entry_assoc_examples": [
+    {
+      "bucket": "devops",
+      "site": "bayt",
+      "title": "ETIC, Cloud Engineering Intern",
+      "company": "pwc",
+      "location": "Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "url": "https://www.bayt.com/en/egypt/jobs/etic-cloud-engineering-intern-75635056/"
+    },
+    {
+      "bucket": "devops",
+      "site": "indeed",
+      "title": "Associate Infrastructure Engineer",
+      "company": "Visa",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=bdcf65ed701ea45c"
+    },
+    {
+      "bucket": "platform",
+      "site": "indeed",
+      "title": "Associate Security Platform Engineer",
+      "company": "Marks & Spencer",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=02306eba3dfbae6f"
+    },
+    {
+      "bucket": "cloud_ops_support",
+      "site": "indeed",
+      "title": "Associate Cloud Support Engineer",
+      "company": "DigitalOcean",
+      "location": "San Francisco, CA, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=e67d1d082606e274"
+    },
+    {
+      "bucket": "devops",
+      "site": "indeed",
+      "title": "Associate Cloud Engineer",
+      "company": "MediQuant",
+      "location": "Kansas City, MO, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=7b9e31b9b407ee00"
+    },
+    {
+      "bucket": "devops",
+      "site": "indeed",
+      "title": "Junior DevOps Engineer",
+      "company": "Sparta Global",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=ea3cba638ee26903"
+    },
+    {
+      "bucket": "devops",
+      "site": "indeed",
+      "title": "Junior Software Engineer – DevOps & C++ (m/w/d)",
+      "company": "PLATH Group",
+      "location": "Pforzheim, BW, Germany",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://de.indeed.com/viewjob?jk=86b9b57e63a8bf7a"
+    },
+    {
+      "bucket": "ai_platform",
+      "site": "indeed",
+      "title": "Associate Manager, AI & Agentic Engineering - AIOps/LLMOps Engineer",
+      "company": "Avanade",
+      "location": "Dubai, DU, United Arab Emirates",
+      "elig": "Gulf Benchmark (UAE / KSA)",
+      "url": "https://ae.indeed.com/viewjob?jk=fe200f07ade0c2bc"
+    }
+  ],
+  "ai_platform_examples": [
+    {
+      "site": "indeed",
+      "title": "Machine Learning Operations (MLOps) Engineer",
+      "company": "Squadio",
+      "location": "الرياض, S01, Saudi Arabia",
+      "elig": "Gulf Benchmark (UAE / KSA)",
+      "url": "https://sa.indeed.com/viewjob?jk=283b8c5e9c320cd0"
+    },
+    {
+      "site": "bayt",
+      "title": "Enterprise Cloud Software Engineer (Cloud Operations, AI Engineering, Azure/AWS)",
+      "company": "Wolters Kluwer",
+      "location": "India",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.bayt.com/en/india/jobs/enterprise-cloud-software-engineer-cloud-operations-ai-engineering-azure-aws-75635820/"
+    },
+    {
+      "site": "indeed",
+      "title": "Agentic AI & Internal Platform Engineer",
+      "company": "Web Computing GmbH",
+      "location": "Home Office, Germany",
+      "elig": "Remote (Region Unspecified)",
+      "url": "https://de.indeed.com/viewjob?jk=89368b87e1be7f95"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform & DevSecOps Engineer",
+      "company": "BlackStone eIT",
+      "location": "Dubai, DU, United Arab Emirates",
+      "elig": "Gulf Benchmark (UAE / KSA)",
+      "url": "https://ae.indeed.com/viewjob?jk=92b8c3de29ac4f71"
+    },
+    {
+      "site": "indeed",
+      "title": "Platform Engineer, AI Ops",
+      "company": "Ensono",
+      "location": "London, ENG, UK",
+      "elig": "Remote (Region Unspecified)",
+      "url": "https://uk.indeed.com/viewjob?jk=56d40d66fef3fa4a"
+    },
+    {
+      "site": "indeed",
+      "title": "Platform Engineer, Agentic AI",
+      "company": "Ensono",
+      "location": "London, ENG, UK",
+      "elig": "Remote (Region Unspecified)",
+      "url": "https://uk.indeed.com/viewjob?jk=eba4112f1befbda3"
+    },
+    {
+      "site": "indeed",
+      "title": "Founding AI Platform Engineer",
+      "company": "Linux Recruit",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=b24f1ff0935d5191"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform Support Engineer",
+      "company": "1st Central",
+      "location": "Gibraltar, BOT, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=139177a130a1fdfc"
+    },
+    {
+      "site": "indeed",
+      "title": "Forward Deployed AI Platform Engineer",
+      "company": "Indicium AI",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=620d3419fead78bb"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform Engineer_3194",
+      "company": "Allianz",
+      "location": "Guildford, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=2feb4cae131488fb"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform Engineer",
+      "company": "Luxoft",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=fe5ba4fa4ba46860"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Infrastructure Operations Engineer",
+      "company": "Private Health Management",
+      "location": "Remote, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=ce7d477a041c1054"
+    },
+    {
+      "site": "indeed",
+      "title": "Senior Platform Engineer - AI",
+      "company": "gFiber",
+      "location": "Austin, TX, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=b78926d9f0588d18"
+    },
+    {
+      "site": "indeed",
+      "title": "Staff AI Platform Engineer",
+      "company": "SentinelOne",
+      "location": "New York, NY, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=d24b0eca07b1983a"
+    },
+    {
+      "site": "indeed",
+      "title": "MLOps / ML Platform Engineer",
+      "company": "SumerSports",
+      "location": "Remote, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=5dec72f7cef2b981"
+    },
+    {
+      "site": "indeed",
+      "title": "Senior Platform Engineer, AI Platform Security",
+      "company": "NVIDIA",
+      "location": "Santa Clara, CA, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=82f043118400c8b2"
+    },
+    {
+      "site": "indeed",
+      "title": "Senior AI Platform Engineer",
+      "company": "University of the Cumberlands",
+      "location": "Remote, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=ea37e37c29f34885"
+    },
+    {
+      "site": "indeed",
+      "title": "Senior Applied AI Engineer, AI Platform",
+      "company": "Headway (NY)",
+      "location": "Remote, USA",
+      "elig": "Restricted Outside Egypt (US/UK/Regional)",
+      "url": "https://www.indeed.com/viewjob?jk=53b0f53f0727c941"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform Engineer d/f/m",
+      "company": "RWE",
+      "location": "Essen, NW, Germany",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://de.indeed.com/viewjob?jk=c43e45acdc8fbe18"
+    },
+    {
+      "site": "indeed",
+      "title": "AI Platform Engineer (m/f/d)",
+      "company": "KLA",
+      "location": "Dresden, SN, Germany",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://de.indeed.com/viewjob?jk=97ba13b950df674f"
+    },
+    {
+      "site": "indeed",
+      "title": "(Senior) AI Platform Engineer (m/w/d)",
+      "company": "akquinet",
+      "location": "Bramfeld, HH, Germany",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://de.indeed.com/viewjob?jk=244e829e510ca316"
+    },
+    {
+      "site": "indeed",
+      "title": "AI and DevOps Platform Support - VP",
+      "company": "Citi",
+      "location": "London, ENG, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=6ad2a91e575544ad"
+    },
+    {
+      "site": "indeed",
+      "title": "Associate Manager, AI & Agentic Engineering - AIOps/LLMOps Engineer",
+      "company": "Avanade",
+      "location": "Dubai, DU, United Arab Emirates",
+      "elig": "Gulf Benchmark (UAE / KSA)",
+      "url": "https://ae.indeed.com/viewjob?jk=fe200f07ade0c2bc"
+    },
+    {
+      "site": "indeed",
+      "title": "MLOps / Platform Engineer — LLM Serving & Model Routing",
+      "company": "SDG Group",
+      "location": "القاهرة, C, Egypt",
+      "elig": "Egypt Local / Hybrid / Remote-in-Egypt",
+      "url": "https://eg.indeed.com/viewjob?jk=1dcf6a55e91cf290"
+    },
+    {
+      "site": "indeed",
+      "title": "Advisory AI Infrastructure Engineer",
+      "company": "Lenovo",
+      "location": "Edinburgh, SCT, UK",
+      "elig": "On-site/Hybrid Outside Egypt",
+      "url": "https://uk.indeed.com/viewjob?jk=d514fa6d1c17536a"
+    }
+  ]
+}

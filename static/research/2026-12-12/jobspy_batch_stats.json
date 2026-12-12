@@ -1,0 +1,137 @@
+[
+  {
+    "batch": "jr_devops_egypt",
+    "role_tier": "junior_devops",
+    "query": "Junior DevOps Engineer",
+    "sites_succeeded": {
+      "indeed": 4,
+      "bayt": 15
+    },
+    "sites_failed": {},
+    "deduped": 19
+  },
+  {
+    "batch": "devops_egypt",
+    "role_tier": "junior_devops",
+    "query": "DevOps Engineer",
+    "sites_succeeded": {
+      "indeed": 20,
+      "bayt": 20
+    },
+    "sites_failed": {},
+    "deduped": 40
+  },
+  {
+    "batch": "cloud_ops_egypt",
+    "role_tier": "cloud_ops",
+    "query": "Cloud Support OR Cloud Operations",
+    "sites_succeeded": {
+      "indeed": 15,
+      "bayt": 15
+    },
+    "sites_failed": {},
+    "deduped": 30
+  },
+  {
+    "batch": "cloud_ops_emea_uk",
+    "role_tier": "cloud_ops",
+    "query": "Cloud Support Engineer OR Cloud Operations",
+    "sites_succeeded": {
+      "indeed": 20
+    },
+    "sites_failed": {},
+    "deduped": 20
+  },
+  {
+    "batch": "cloud_ops_ksa",
+    "role_tier": "cloud_ops",
+    "query": "Cloud Operations OR Cloud Engineer",
+    "sites_succeeded": {
+      "indeed": 12,
+      "bayt": 12
+    },
+    "sites_failed": {},
+    "deduped": 24
+  },
+  {
+    "batch": "platform_emea_uk",
+    "role_tier": "platform",
+    "query": "Platform Engineer",
+    "sites_succeeded": {
+      "indeed": 20
+    },
+    "sites_failed": {},
+    "deduped": 20
+  },
+  {
+    "batch": "platform_emea_de",
+    "role_tier": "platform",
+    "query": "Platform Engineer",
+    "sites_succeeded": {
+      "indeed": 20
+    },
+    "sites_failed": {},
+    "deduped": 20
+  },
+  {
+    "batch": "platform_gulf",
+    "role_tier": "platform",
+    "query": "Platform Engineer",
+    "sites_succeeded": {
+      "indeed": 15,
+      "bayt": 15
+    },
+    "sites_failed": {},
+    "deduped": 30
+  },
+  {
+    "batch": "assoc_platform_uk",
+    "role_tier": "assoc_platform",
+    "query": "Associate Platform Engineer OR Junior Platform Engineer",
+    "sites_succeeded": {
+      "indeed": 15
+    },
+    "sites_failed": {},
+    "deduped": 15
+  },
+  {
+    "batch": "assoc_platform_us",
+    "role_tier": "assoc_platform",
+    "query": "Associate Platform Engineer OR Junior Platform Engineer",
+    "sites_succeeded": {
+      "indeed": 15
+    },
+    "sites_failed": {},
+    "deduped": 15
+  },
+  {
+    "batch": "ai_platform_uk",
+    "role_tier": "ai_platform",
+    "query": "AI Platform Engineer OR MLOps",
+    "sites_succeeded": {
+      "indeed": 15
+    },
+    "sites_failed": {},
+    "deduped": 15
+  },
+  {
+    "batch": "ai_platform_us",
+    "role_tier": "ai_platform",
+    "query": "AI Platform Engineer OR AI Infrastructure Engineer",
+    "sites_succeeded": {
+      "indeed": 20
+    },
+    "sites_failed": {},
+    "deduped": 20
+  },
+  {
+    "batch": "ai_platform_de",
+    "role_tier": "ai_platform",
+    "query": "AI Platform Engineer OR MLOps",
+    "sites_succeeded": {
+      "indeed": 15
+    },
+    "sites_failed": {},
+    "deduped": 15
+  }
+]

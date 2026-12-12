@@ -1,0 +1,418 @@
+{
+  "schema_version": "1.0.0",
+  "project": "sre-dev-roadmap",
+  "last_updated": "2026-12-12",
+  "privacy_policy": {
+    "sanitized_public_only": true,
+    "authoritative_private_source": "private_offline_record_excluded"
+  },
+  "experience_summary": {
+    "learning_stage": "Module 2 — DevOps Core (Active)",
+    "practical_implementation": "HiveBox Phase 2 CLI v0.0.1 + RHEL 9.8 LVM & Docker CLI labs",
+    "operational_experience_years": 0,
+    "separation_note": "Learning study, practical lab/project implementation, and live production operational experience (0 years) are tracked separately. Site P0-P2 curriculum completion does not mark any educational module or gate Completed."
+  },
+  "items": [
+    {
+      "id": "module-01",
+      "category": "module",
+      "title": "Module 1: Welcome to the DevOps World",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Needs Review",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox"
+      ],
+      "completion_date": null,
+      "notes": "Sections 1.1-1.7 studied and quiz checkpoints recorded; kept Needs Review pending documented Module 1 Interview Questions answers and Track B AI gate snippet critique.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-02",
+      "category": "module",
+      "title": "Module 2: Basics - DevOps Core",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "In Progress",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox/pull/6"
+      ],
+      "completion_date": null,
+      "notes": "Active core module: Git/PR complete, RH124 complete, RH134 LVM practised, HiveBox Phase 2 CLI completed. Python syntax, Bash labs, 6-library recall, 8 RCA drills, Docker check, System Inspector, and Quiz remain open.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-03",
+      "category": "module",
+      "title": "Module 3: Start - Laying the Base",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Gated behind evidenced closure of Module 2 Track A + Track B Essential (Gate R0).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-04",
+      "category": "module",
+      "title": "Module 4: Expand - Constructing a Shell",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Queued after Module 3 and HiveBox Phase 3 (Gate R1).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-05",
+      "category": "module",
+      "title": "Module 5: Transform - Finishing the Structure",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Queued after Module 4 and HiveBox Phase 4 (Gate R2).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-06",
+      "category": "module",
+      "title": "Module 6: Optimize - Keep Improving",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Queued after Module 5 and HiveBox Phase 5 (Gate R3).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "module-07",
+      "category": "module",
+      "title": "Module 7: Capstone Project",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Mandatory standalone platform capstone after Module 6 (Gate R5).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-python-fundamentals",
+      "category": "topic",
+      "title": "2.1 Python Fundamentals (KodeKloud)",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "In Progress",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Paused after Literals; control flow, loops, and functions exercises remaining.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-python-libs-recall",
+      "category": "topic",
+      "title": "Python DevOps Libraries (venv, pip, json, os, subprocess, requests)",
+      "track": "Track B: SRE Dev Extension",
+      "experience_scope": "practical_implementation",
+      "status": "In Progress",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "os practised on RHEL; venv/pip/json/subprocess partial; requests unconfirmed. 6-Lib Recall Lab pending.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-git-basics",
+      "category": "topic",
+      "title": "2.2 Common Development Tools & 2.3 Git Basics",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Completed",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox/pull/25",
+        "https://github.com/yossefbelal1/Hivebox/pull/27"
+      ],
+      "completion_date": "2026-12-12",
+      "notes": "Verified branching, PR workflow, merge conflict handling, and main ruleset governance in HiveBox repo.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-linux-fundamentals",
+      "category": "topic",
+      "title": "2.4 Linux Fundamentals (RHEL 9.8 VM)",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "In Progress",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "RH124 complete; RH134 LVM storage practised, remaining RH134 verification pending.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-linux-tools-rca",
+      "category": "lab",
+      "title": "2.5 Common Linux Tools + 8 Network/OS RCA Scenarios",
+      "track": "Track B: SRE Dev Extension",
+      "experience_scope": "practical_implementation",
+      "status": "Needs Review",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "CLI tools practised with guidance; independent 8-scenario Linux/Network RCA proofs required.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-bash-basics",
+      "category": "topic",
+      "title": "2.6 Bash Scripting Basics (KodeKloud Practical Labs)",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "In Progress",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Theory chapters studied; hands-on scripting labs remaining.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-bash-healthcheck-lab",
+      "category": "lab",
+      "title": "Bash Health Check Script on RHEL",
+      "track": "Track B: Required SRE Dev Practice",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Personal Track B practice (not an official Original Module 2 requirement).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-docker-basics",
+      "category": "topic",
+      "title": "2.7 Docker Fundamentals & 2.8 Docker CLI Basics",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Needs Review",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox/pull/6"
+      ],
+      "completion_date": null,
+      "notes": "Container build/run demonstrated in HiveBox Phase 2; full Docker CLI lifecycle recall pending.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-api-security-inspector",
+      "category": "lab",
+      "title": "API/REST/HTTP Foundations & Operational Security + Python System Inspector",
+      "track": "Track B: SRE Dev Extension",
+      "experience_scope": "practical_implementation",
+      "status": "In Progress",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Track B operational bridge preceding Python System Inspector mini-project.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "m2-quiz-interview",
+      "category": "topic",
+      "title": "Module 2 Quiz, Official Interview Questions & Gate R0 Simulation",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "learning",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Final Module 2 closure check before Gate R0 readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-1",
+      "category": "hivebox",
+      "title": "HiveBox Phase 1: Kickoff & Repository Governance",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Needs Review",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox",
+        "https://github.com/yossefbelal1/Hivebox/pull/25",
+        "https://github.com/yossefbelal1/Hivebox/pull/27"
+      ],
+      "completion_date": null,
+      "notes": "Repo, Kanban board, PRs #25/#27, main ruleset, and 3 senseBox IDs exist; flagged Needs Review due to upstream fork: false check.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-2",
+      "category": "hivebox",
+      "title": "HiveBox Phase 2: Containerized CLI (v0.0.1)",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Completed",
+      "evidence_urls": [
+        "https://github.com/yossefbelal1/Hivebox/pull/6"
+      ],
+      "completion_date": "2026-12-12",
+      "notes": "Verified v0.0.1 containerized CLI version printer via PR #6 on RHEL 9.8. Strictly CLI (REST API belongs to Phase 3).",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-3",
+      "category": "hivebox",
+      "title": "HiveBox Phase 3: Minimal REST API, Configurable Freshness & CI Security Gates",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "FastAPI GET /version & GET /temperature, pytest, Ruff, Hadolint, gitleaks, Trivy, and ADRs #1-#2.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-4",
+      "category": "hivebox",
+      "title": "HiveBox Phase 4: Kind Kubernetes Deployment & Telemetry Dashboard MVP",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Kind cluster, Ingress-Nginx, probes, Prometheus/Grafana telemetry, Trivy config, GHCR CD, and 3 K8s failure drills.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-5",
+      "category": "hivebox",
+      "title": "HiveBox Phase 5: IaC Provisioning, Stateful Cache/Store & Structured Logs",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Terraform remote state + PR plan, AWS Budget teardown, Helm/Kustomize, Valkey + S3, /readyz, and Loki trace_id.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-6",
+      "category": "hivebox",
+      "title": "HiveBox Phase 6: GitOps Delivery, Policy Guardrails, SLOs & DR Drill",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Argo CD, Kyverno, NetworkPolicy, Cosign/SBOM, SLIs/SLOs, k6 load test, timed DR drill, and blameless postmortem.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "hivebox-phase-7",
+      "category": "hivebox",
+      "title": "HiveBox Phase 7: Graduation Capstone Transition",
+      "track": "Track A: Original Roadmap",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Bridges HiveBox engineering patterns into standalone Module 7 graduation capstone.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "capstone-module-7",
+      "category": "capstone",
+      "title": "Module 7 Standalone Graduation Capstone (11 Deliverables)",
+      "track": "Standalone Capstone",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Independent standalone platform repository proving IaC, K8s, GitOps, supply-chain security, SLOs, chaos/DR, k6/FinOps, and presentation.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r0",
+      "category": "gate",
+      "title": "Gate R0: Foundation Operations & CLI/Script Hygiene",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Unlocks Junior Linux Administrator / Cloud Operations Trainee / IT DevOps Intern readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r1",
+      "category": "gate",
+      "title": "Gate R1: Software Delivery, API Reliability & CI Security Gates",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Unlocks Junior DevOps Engineer / Build & Release Support Engineer readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r2",
+      "category": "gate",
+      "title": "Gate R2: Containerized Workloads, Kubernetes Debug & Telemetry",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Unlocks DevOps Engineer (Junior-to-Mid) / Associate SRE readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r3",
+      "category": "gate",
+      "title": "Gate R3: Terraform IaC, AWS FinOps & Stateful Cloud Architecture",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Unlocks Cloud Infrastructure Engineer / DevOps Engineer readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r4",
+      "category": "gate",
+      "title": "Gate R4: GitOps, Policy Guardrails, SLOs & Incident Ownership",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Unlocks Junior Platform Engineer / SRE Practitioner readiness.",
+      "last_updated": "2026-12-12"
+    },
+    {
+      "id": "gate-r5",
+      "category": "gate",
+      "title": "Gate R5: Independent Standalone Platform Architecture (Capstone Close)",
+      "track": "Career Evidence Gate",
+      "experience_scope": "practical_implementation",
+      "status": "Not Started",
+      "evidence_urls": [],
+      "completion_date": null,
+      "notes": "Confirms full Core Engineering mastery and unlocks Post-M7 AI Infrastructure specialization.",
+      "last_updated": "2026-12-12"
+    }
+  ],
+  "history": [
+    {
+      "entry_id": "hist-2026-12-12-001",
+      "timestamp": "2026-12-12T00:00:00Z",
+      "item_id": "hivebox-phase-2",
+      "previous_status": "In Progress",
+      "new_status": "Completed",
+      "evidence_url": "https://github.com/yossefbelal1/Hivebox/pull/6",
+      "notes": "Baseline seed from verified P0-P2 audit: HiveBox Phase 2 CLI v0.0.1 confirmed; all M3-M7, HiveBox P3-P7, Capstone, and Gates R0-R5 remain Not Started.",
+      "source": "baseline-seed",
+      "actor": "baseline",
+      "workflow_run_id": null
+    }
+  ]
+}

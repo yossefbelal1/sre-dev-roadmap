@@ -1,0 +1,1402 @@
+import {
+  PROGRESS_LEDGER,
+  getLedgerItem,
+  syncLedgerStatus,
+  syncLedgerUpdated,
+} from './progressLedger';
+
+export { PROGRESS_LEDGER, getLedgerItem };
+
+export type SourceType = 'original' | 'extension' | 'future';
+
+export type LearningDepth = 'Hands-on' | 'Understand' | 'Awareness' | 'Deferred';
+
+export type RoadmapTrack = 'Track A: Original Roadmap' | 'Track B: SRE Dev Extension';
+
+export type ProgressStatus =
+  | 'Completed'
+  | 'In Progress'
+  | 'Needs Review'
+  | 'Not Started'
+  | 'Blocked'
+  | 'Planned';
+
+export type CapabilityLevel =
+  | 'Understand'
+  | 'Implement'
+  | 'Operate'
+  | 'Troubleshoot'
+  | 'Optimize';
+
+export type ActivityStage =
+  | 'Watched'
+  | 'Read'
+  | 'Discussed'
+  | 'Practised with Guidance'
+  | 'Implemented Independently'
+  | 'Tested'
+  | 'Operated'
+  | 'Troubleshot'
+  | 'Demonstrated in a Project';
+
+export const BASELINE_DATE = PROGRESS_LEDGER.last_updated;
+
+export const GOVERNING_STANDARD =
+  'Success is measured not by how many technologies were watched or listed, but by our ability to understand, build, operate, secure, and troubleshoot systems, justify engineering decisions, and prove every claim with reviewable evidence.';
+
+export const ENGINEERING_PRINCIPLE = 'Make it work -> Make it right -> Make it fast';
+
+export const CAREER_SEQUENCE_DIRECTIVE =
+  'Core Engineering (Modules 1-7) -> Employability (Evidence Gates) -> Platform Engineering -> Advanced SRE / Platform Capabilities -> AI Platform Engineering -> AI Infrastructure Architecture';
+
+export interface DimensionStatusItem {
+  dimension: string;
+  whatItMeasures: string;
+  currentState: string;
+  strictRule: string;
+}
+
+export const FIVE_DIMENSION_PROGRESS_MODEL: DimensionStatusItem[] = [
+  {
+    dimension: '1. Roadmap Content Status (Site Only)',
+    whatItMeasures: 'Documentation & tool additions merged into this local Docusaurus clone',
+    currentState: 'P0 Done · P1-A Done (M3-M4, Career/Platform/AI-Era) · P1-B Done (M5-M7, HiveBox P5-7, Capstone, 9-Area Map) · P2 Done (AI Infra Stages A-D & Cloud Sec/FinOps)',
+    strictRule: 'Site completion (P0/P1/P2 Done) proves ONLY that curriculum pages & rubrics exist — it NEVER closes any learning module.',
+  },
+  {
+    dimension: '2. Learning Progress (Track A — Official Original)',
+    whatItMeasures: 'Official Dynamic DevOps Roadmap requirements (Modules 1-7, Official Quizzes, HiveBox Phases 1-7, Official Interviews)',
+    currentState: 'M1: Needs Review · M2: In Progress · M3-M7: Not Started · HiveBox P1: Needs Review (fork=false) · P2: Completed (CLI)',
+    strictRule: 'Measured strictly against official devopsroadmap.io deliverables without attributing Track B extensions as official blockers.',
+  },
+  {
+    dimension: '3. Engineering Readiness (Track B — SRE Dev Standard)',
+    whatItMeasures: 'Practical operational extensions (API/HTTP flow, 6 Python libs, 8 RCA scenarios, CI gitleaks/Trivy, ADRs, SRE drills)',
+    currentState: 'M1 AI Gate: Pending · M2 Operational Proof: In Progress · M3-M7 Extensions: Not Started',
+    strictRule: 'We never lower our internal engineering proof bar: personal job-readiness requires passing BOTH Track A and Track B Essential.',
+  },
+  {
+    dimension: '4. Skill Mastery & Practical Evidence',
+    whatItMeasures: 'Independent execution across Understand -> Implement -> Operate -> Troubleshoot -> Optimize',
+    currentState: 'Verified artifacts only: Git PRs, CI logs, pytest failure runs, RHEL LVM & Docker outputs',
+    strictRule: 'Watching videos or reading tutorials is an input activity, NEVER evidence of Completed mastery.',
+  },
+  {
+    dimension: '5. Production Experience',
+    whatItMeasures: 'Operating live systems with real production users, incidents, SLAs, and business impact',
+    currentState: '0 years (pre-production portfolio & structured labs baseline)',
+    strictRule: 'Explicitly separated from lab projects on every CV, LinkedIn profile, and interview answer.',
+  },
+];
+
+export interface ModuleProgressItem {
+  id: number;
+  title: string;
+  route: string;
+  source: SourceType;
+  status: ProgressStatus;
+  trackBOperationalStatus: ProgressStatus;
+  targetCapability: CapabilityLevel;
+  lastReviewed: string;
+  evidenceSummary: string;
+  caveat: string;
+  nextAction: string;
+}
+
+export const CORE_MODULE_PROGRESS: ModuleProgressItem[] = [
+  {
+    id: 1,
+    title: 'Module 1: Welcome to the DevOps World',
+    route: '/foundations/module-01',
+    source: 'original',
+    status: syncLedgerStatus('module-01', 'Needs Review'),
+    trackBOperationalStatus: syncLedgerStatus('module-01', 'Needs Review'),
+    targetCapability: 'Understand',
+    lastReviewed: syncLedgerUpdated('module-01', BASELINE_DATE),
+    evidenceSummary:
+      'Coursework sections 1.1-1.7 studied and Final Quiz reported 20/20 in learner profile. Covers SDLC, Agile, Change Management, DevSecOps pillars, and T-shaped skills.',
+    caveat:
+      'P0 website update did NOT close Module 1 learning. Kept distinct from HiveBox Phase 1 fork status: Module 1 needs documented review of Module 1 Interview Questions and AI SDLC gate review.',
+    nextAction: 'Document answers for Module 1 Interview Questions and record short AI snippet human-gate critique.',
+  },
+  {
+    id: 2,
+    title: 'Module 2: Basics - DevOps Core',
+    route: '/foundations/module-02',
+    source: 'original',
+    status: syncLedgerStatus('module-02', 'In Progress'),
+    trackBOperationalStatus: syncLedgerStatus('module-02', 'In Progress'),
+    targetCapability: 'Implement',
+    lastReviewed: syncLedgerUpdated('module-02', BASELINE_DATE),
+    evidenceSummary:
+      'Active stage (Code 40%, OS 40%, Containers 20%). Track A: Git/PR workflow complete, RH124 complete, RH134 LVM storage practised, HiveBox Phase 2 CLI completed. Track B: Python libs & 8 RCA scenarios underway.',
+    caveat:
+      'P0 content readiness and HiveBox Phase 2 CLI completion do NOT close Module 2 learning. Python syntax after Literals, Shell labs, 6-lib recall, RCA drills, Quiz, and Interview simulation remain open.',
+    nextAction:
+      'Complete Python DevOps Libraries Checkpoint & 6-Lib Recall Lab, finish Python/Bash/Linux/Docker Track A + B proofs to unlock Gate R0.',
+  },
+  {
+    id: 3,
+    title: 'Module 3: Start - Laying the Base',
+    route: '/foundations/module-03',
+    source: 'original',
+    status: syncLedgerStatus('module-03', 'Not Started'),
+    trackBOperationalStatus: syncLedgerStatus('module-03', 'Not Started'),
+    targetCapability: 'Implement',
+    lastReviewed: syncLedgerUpdated('module-03', BASELINE_DATE),
+    evidenceSummary: 'Not started in learning progress (P1-A updated guidance on FastAPI/pytest, Ruff, gitleaks, Trivy, and ADRs).',
+    caveat: 'Gated behind evidenced closure of Module 2 Track A + Track B Essential.',
+    nextAction: 'Starts only after Gate R0 / Module 2 closure proofs pass.',
+  },
+  {
+    id: 4,
+    title: 'Module 4: Expand - Constructing a Shell',
+    route: '/foundations/module-04',
+    source: 'original',
+    status: syncLedgerStatus('module-04', 'Not Started'),
+    trackBOperationalStatus: syncLedgerStatus('module-04', 'Not Started'),
+    targetCapability: 'Operate',
+    lastReviewed: syncLedgerUpdated('module-04', BASELINE_DATE),
+    evidenceSummary: 'Not started in learning progress (P1-A added Networking bridge, K8s debug drills, Prometheus/Grafana Telemetry, Trivy config, and Cost-Aware rules).',
+    caveat: 'Prior theoretical AWS CLF-C02 exposure does not count as Module 4 cloud networking/Kubernetes completion.',
+    nextAction: 'Queued after Module 3 and HiveBox Phase 3 (Gate R1).',
+  },
+  {
+    id: 5,
+    title: 'Module 5: Transform - Finishing the Structure',
+    route: '/foundations/module-05',
+    source: 'original',
+    status: syncLedgerStatus('module-05', 'Not Started'),
+    trackBOperationalStatus: syncLedgerStatus('module-05', 'Not Started'),
+    targetCapability: 'Operate',
+    lastReviewed: syncLedgerUpdated('module-05', BASELINE_DATE),
+    evidenceSummary: 'Not started in learning progress (P1-B added Terraform remote state/PR plan, AWS Budget teardown, dependency-aware /readyz, Loki+trace_id, ADRs #4-#5).',
+    caveat: 'No verified independent Terraform or Kubernetes integration evidence yet.',
+    nextAction: 'Queued after Gate R2 / Module 4.',
+  },
+  {
+    id: 6,
+    title: 'Module 6: Optimize - Keep Improving',
+    route: '/foundations/module-06',
+    source: 'original',
+    status: syncLedgerStatus('module-06', 'Not Started'),
+    trackBOperationalStatus: syncLedgerStatus('module-06', 'Not Started'),
+    targetCapability: 'Troubleshoot',
+    lastReviewed: syncLedgerUpdated('module-06', BASELINE_DATE),
+    evidenceSummary: 'Not started in learning progress (P1-B added SLIs/SLOs/Error Budgets, Blameless Postmortems, k6 perf, Argo CD+Kyverno+Cosign, DR Backup/Restore, Go/MCP conceptual intro).',
+    caveat: 'Queued after Module 5.',
+    nextAction: 'Queued after Gate R3 / Module 5.',
+  },
+  {
+    id: 7,
+    title: 'Module 7: Capstone Project',
+    route: '/foundations/module-07',
+    source: 'original',
+    status: syncLedgerStatus('module-07', 'Not Started'),
+    trackBOperationalStatus: syncLedgerStatus('module-07', 'Not Started'),
+    targetCapability: 'Optimize',
+    lastReviewed: syncLedgerUpdated('module-07', BASELINE_DATE),
+    evidenceSummary: 'Not started in learning progress (P1-B finalized full 11-deliverable Standalone Platform Capstone spec & Gate R5 pass/fail rubric).',
+    caveat: 'Distinct from HiveBox Phases 1-6; serves as mandatory practical Gate R5 before Post-M7 AI Infrastructure specialization.',
+    nextAction: 'Planned final Core Engineering gate.',
+  },
+];
+
+export interface Module2TopicItem {
+  topic: string;
+  classification: 'Track A: Official Module 2' | 'Track B: Required SRE Dev Practice' | 'Track B: SRE Dev Extension';
+  status: ProgressStatus;
+  activityLevel: ActivityStage[];
+  targetCapability: CapabilityLevel;
+  evidenceOrGap: string;
+}
+
+export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
+  {
+    topic: '2.1 Python Fundamentals (KodeKloud)',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-python-fundamentals', 'In Progress'),
+    activityLevel: ['Watched', 'Read'],
+    targetCapability: 'Implement',
+    evidenceOrGap: 'Paused after Literals; independent syntax exercises on control flow, loops, and functions pending.',
+  },
+  {
+    topic: 'Python DevOps Libraries (venv, pip, json, os, subprocess, requests)',
+    classification: 'Track B: SRE Dev Extension',
+    status: syncLedgerStatus('m2-python-libs-recall', 'In Progress'),
+    activityLevel: ['Watched', 'Discussed', 'Practised with Guidance'],
+    targetCapability: 'Implement',
+    evidenceOrGap:
+      'NON-OFFICIAL Track B requirement. os practised on RHEL; venv/pip/json/subprocess partially covered; requests unconfirmed. Checkpoint + Integrated Recall Lab pending.',
+  },
+  {
+    topic: '2.2 Common Development Tools & 2.3 Git Basics',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-git-basics', 'Completed'),
+    activityLevel: ['Implemented Independently', 'Demonstrated in a Project'],
+    targetCapability: 'Implement',
+    evidenceOrGap: 'VS Code, branching, PR workflow, merge conflicts, rebase basics, and main ruleset evidenced in yossefbelal1/Hivebox.',
+  },
+  {
+    topic: '2.4 Linux Fundamentals (RHEL 9.8 VM)',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-linux-fundamentals', 'In Progress'),
+    activityLevel: ['Practised with Guidance', 'Troubleshot'],
+    targetCapability: 'Operate',
+    evidenceOrGap: 'RH124 complete; RH134 storage/LVM (GPT, XFS, fstab, VG/LV, snapshot) practised, full RH134 check pending.',
+  },
+  {
+    topic: '2.5 Common Linux Tools (Track A) + 8 Network/OS RCA Scenarios (Track B)',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-linux-tools-rca', 'Needs Review'),
+    activityLevel: ['Practised with Guidance'],
+    targetCapability: 'Troubleshoot',
+    evidenceOrGap: 'CLI tools practised with guidance; structured Track A tool recall + independent Track B 8-scenario RCA proof required.',
+  },
+  {
+    topic: '2.6 Bash Scripting Basics (KodeKloud Practical Labs)',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-bash-basics', 'In Progress'),
+    activityLevel: ['Watched', 'Read'],
+    targetCapability: 'Implement',
+    evidenceOrGap: '5 theory chapters read; Shell Scripts for Beginners hands-on labs remaining.',
+  },
+  {
+    topic: 'Bash Health Check Script on RHEL',
+    classification: 'Track B: Required SRE Dev Practice',
+    status: syncLedgerStatus('m2-bash-healthcheck-lab', 'Not Started'),
+    activityLevel: [],
+    targetCapability: 'Operate',
+    evidenceOrGap: 'Personal Track B SRE Dev practice ONLY — explicitly NOT an official requirement of Original Module 2 or HiveBox Phase 2.',
+  },
+  {
+    topic: '2.7 Docker Fundamentals & 2.8 Docker CLI Basics',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-docker-basics', 'Needs Review'),
+    activityLevel: ['Watched', 'Operated'],
+    targetCapability: 'Operate',
+    evidenceOrGap: 'Build/run evidenced in HiveBox Phase 2 (Docker 29.9.3 on RHEL); full lifecycle recall check needed. Docker Compose excluded per official 2.8.',
+  },
+  {
+    topic: 'API/REST/HTTP Foundations & Operational Security Hygiene + Python System Inspector',
+    classification: 'Track B: SRE Dev Extension',
+    status: syncLedgerStatus('m2-api-security-inspector', 'In Progress'),
+    activityLevel: ['Discussed', 'Read'],
+    targetCapability: 'Understand',
+    evidenceOrGap: 'NON-OFFICIAL Track B operational bridge ahead of Python System Inspector mini-project.',
+  },
+  {
+    topic: 'Module 2 Quiz, Official Interview Questions & Gate R0 Simulation',
+    classification: 'Track A: Official Module 2',
+    status: syncLedgerStatus('m2-quiz-interview', 'Not Started'),
+    activityLevel: [],
+    targetCapability: 'Understand',
+    evidenceOrGap: 'Final verification gate before starting Module 3 & HiveBox Phase 3.',
+  },
+];
+
+export const MODULE_2_CLOSURE_SEQUENCE: string[] = [
+  'Complete Python DevOps Libraries Checkpoint (5 questions) [Track B].',
+  'Execute Integrated Recall Lab (venv, pip, json, requests, os, subprocess) logging real gaps [Track B].',
+  'Finish KodeKloud Python Basics after Literals (types, control flow, loops, functions) [Track A].',
+  'Complete KodeKloud Shell Scripts for Beginners practical labs [Track A].',
+  'Build & verify Bash Health Check Script on RHEL VM (Required SRE Dev Practice, non-official) [Track B].',
+  'Pass Official Linux Tools check [Track A] + diagnose 8 Linux/Networking RCA Scenarios independently [Track B].',
+  'Pass Docker CLI Lifecycle Practical Check (create, run, stop, rm; Compose excluded) [Track A].',
+  'Build & test Python System Inspector mini-project (safe API timeout, JSON validation, retries, exit codes) [Track B].',
+  'Pass Module 2 Official Quiz & Interview Questions [Track A].',
+  'Pass Evidence Gate R0 Simulation (Execute + Explain + Troubleshoot) before entering Module 3 [Track A + B].',
+];
+
+export const HIVEBOX_PHASES_BASELINE = [
+  {
+    phase: 'Phase 1: Kickoff & Setup',
+    module: 'Module 1',
+    status: syncLedgerStatus('hivebox-phase-1', 'Needs Review') as ProgressStatus,
+    officialRequirement: 'GitHub fork of official HiveBox repo, Kanban board, PR-only workflow, docs, 3 close senseBox IDs.',
+    recordedEvidence:
+      'Public repo yossefbelal1/Hivebox exists; README, TODO, Project #2 Kanban board, main ruleset, PRs #25/#27, and 3 senseBox IDs verified.',
+    caveat: 'GitHub API reports fork: false (personal repo rather than literal fork). Tracked independently from Module 1 coursework.',
+  },
+  {
+    phase: 'Phase 2: Basics - Containerized CLI',
+    module: 'Module 2',
+    status: syncLedgerStatus('hivebox-phase-2', 'Completed') as ProgressStatus,
+    officialRequirement: 'Git, VS Code, Docker, Semantic Versioning v0.0.1 printer, Dockerfile, build/run test docs via PR.',
+    recordedEvidence:
+      'app.py prints HiveBox App Version: v0.0.1 and exits; Dockerfile (python:3.11-slim); PR #6 merged; verified build 8/8 and container output on RHEL 9.8.',
+    caveat: 'CLI output only — NOT a REST API endpoint yet. Does not close Module 2 on its own.',
+  },
+  {
+    phase: 'Phase 3: Laying the Base (API & CI)',
+    module: 'Module 3',
+    status: syncLedgerStatus('hivebox-phase-3', 'Not Started') as ProgressStatus,
+    officialRequirement: 'openSenseMap integration, GET /version and GET /temperature REST endpoints, unit tests, linters, CI, OpenSSF Scorecard.',
+    recordedEvidence: 'Queued strictly after Module 2 + Gate R0 closure.',
+    caveat: 'Track B adds Configurable Data Freshness (replacing brittle hardcoded 1-hour assumption), failure-path mocking, distinct gitleaks + Trivy CI gates, and ADRs #1-2.',
+  },
+  {
+    phase: 'Phase 4: Expand (Kind K8s & Telemetry)',
+    module: 'Module 4',
+    status: syncLedgerStatus('hivebox-phase-4', 'Not Started') as ProgressStatus,
+    officialRequirement: 'Kind + Ingress-Nginx, /metrics Prometheus endpoint, status logic, integration tests, GHCR CD, K8s manifests.',
+    recordedEvidence: 'Queued after Phase 3.',
+    caveat: 'Track B focuses on Kind + Telemetry & Freshness Grafana Dashboard, Trivy config scan, 3 injected K8s failure drills, and Cost-Aware Checklist.',
+  },
+  {
+    phase: 'Phases 5-7: Valkey/S3, GitOps/SRE & Standalone Capstone',
+    module: 'Modules 5-7',
+    status: 'Not Started' as ProgressStatus,
+    officialRequirement: 'Valkey cache + S3 store + /readyz + Helm/Kustomize + Terraform + Loki + GitOps/Argo CD + independent Capstone repo.',
+    recordedEvidence: 'Future roadmap phases (detailed docs updated in P1-B).',
+    caveat: 'Lean Scope rule rejects Backstage/Go-Operator bloat inside HiveBox; M7 builds a separate Platform/Service Capstone repo.',
+  },
+];
+
+export interface CiSecurityGateSpec {
+  gateName: string;
+  tool: string;
+  category: string;
+  whatItScans: string;
+  ciTrigger: string;
+  passFailRule: string;
+  remediationRule: string;
+  moduleIntroduced: string;
+}
+
+export const CI_SECURITY_GATES: CiSecurityGateSpec[] = [
+  {
+    gateName: '1. Code & Dockerfile Quality Gate',
+    tool: 'Ruff (+ Hadolint)',
+    category: 'Lint & Hygiene',
+    whatItScans: 'Python source/tests syntax, style, unused imports, plus Dockerfile instructions and non-root layer hygiene.',
+    ciTrigger: 'Every Push & Pull Request (fast pre-build check).',
+    passFailRule: 'Exit code 0 required: 0 Ruff lint errors and 0 high-severity Hadolint rule violations. (Pylint kept optional only for upstream compatibility).',
+    remediationRule: 'Fix root formatting/layer issues cleanly; never silence security lint rules inline without justification.',
+    moduleIntroduced: 'Module 3 (Track B)',
+  },
+  {
+    gateName: '2. Secrets Detection Gate',
+    tool: 'gitleaks',
+    category: 'Credentials & Keys',
+    whatItScans: 'Git commit history, PR diffs, and tracked repository files for API tokens, private keys, cloud credentials, and .env secrets.',
+    ciTrigger: 'First security step on every PR & Push (plus optional pre-commit locally).',
+    passFailRule: 'Strict Pass = 0 unapproved secret findings (exit code non-zero blocks PR merge immediately).',
+    remediationRule: 'Revoke/rotate any real credential immediately before rewriting history; synthetic test fixtures require explicit .gitleaksignore rationale.',
+    moduleIntroduced: 'Module 3 (Track B)',
+  },
+  {
+    gateName: '3. Dependency & Filesystem Vulnerability Gate',
+    tool: 'Trivy (trivy fs)',
+    category: 'Supply Chain CVEs (Code)',
+    whatItScans: 'requirements.txt / pyproject.toml dependency manifests and workspace filesystem packages for known CVEs.',
+    ciTrigger: 'Runs in parallel with/after unit tests prior to image push.',
+    passFailRule: 'Fail (exit-code 1) on any fixable CRITICAL CVE (--ignore-unfixed documented); surface HIGH CVEs as warnings in M3 -> fail gate in M6. Export JSON/SARIF.',
+    remediationRule: 'Upgrade vulnerable dependencies to patched versions and pin releases; log explicit expiry if ignoring a non-reachable finding.',
+    moduleIntroduced: 'Module 3 (Track B)',
+  },
+  {
+    gateName: '4. Container Image Vulnerability Gate',
+    tool: 'Trivy (trivy image)',
+    category: 'Supply Chain CVEs (Runtime Image)',
+    whatItScans: 'The complete built Docker image (base OS apt/apk packages, Python site-packages, image user metadata).',
+    ciTrigger: 'Immediately after docker build and strictly BEFORE pushing image to GHCR.',
+    passFailRule: 'Fail (exit-code 1) on fixable CRITICAL vulnerabilities; verify runtime user is non-root and multi-stage excludes build compilers.',
+    remediationRule: 'Switch to maintained slim/distroless base tags, drop unneeded OS packages, rebuild and verify report.',
+    moduleIntroduced: 'Module 3 (Track B)',
+  },
+  {
+    gateName: '5. IaC & Kubernetes Misconfiguration Gate',
+    tool: 'Trivy (trivy config)',
+    category: 'Infrastructure Misconfig',
+    whatItScans: 'Dockerfile, Kubernetes YAML manifests, Helm charts, and Terraform HCL files for privileged pods, hostPath mounts, missing resource limits, public buckets, or 0.0.0.0/0 rules.',
+    ciTrigger: 'On PRs touching k8s/, charts/, or terraform/ (Module 4 onward).',
+    passFailRule: 'Fail build on any CRITICAL or HIGH misconfiguration prior to Kind/cloud apply (consolidates checks without running Terrascan + multiple redundant scanners).',
+    remediationRule: 'Harden securityContext, RBAC, and network boundaries; enforce further at admission time via Kyverno in Module 6.',
+    moduleIntroduced: 'Module 4 (Track B)',
+  },
+];
+
+export interface ModuleExtensionItem {
+  moduleId: 3 | 4;
+  item: string;
+  track: RoadmapTrack;
+  depth: LearningDepth;
+  chosenToolOrConcept: string;
+  whyChosen: string;
+  requiredEvidence: string;
+}
+
+export const MODULES_3_4_SKILL_TABLE: ModuleExtensionItem[] = [
+  {
+    moduleId: 3,
+    item: 'REST API Implementation & Modularity (3.2)',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'FastAPI (over raw HTTP servers)',
+    whyChosen: 'Typed schemas, built-in OpenAPI validation, clean async/sync routes, directly reusable across Platform & AI Serving endpoints.',
+    requiredEvidence: '/version & /temperature running cleanly with env configuration.',
+  },
+  {
+    moduleId: 3,
+    item: 'Unit Testing & External API Failure Simulation (3.4 + Track B)',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'pytest + HTTP mocking (responses / unittest.mock)',
+    whyChosen: 'Proves API handles upstream 500s, timeouts, malformed JSON, and stale sensors without crashing.',
+    requiredEvidence: 'Failing + passing test suite run locally and in GitHub Actions.',
+  },
+  {
+    moduleId: 3,
+    item: 'Code Quality & Container Best Practices (3.5, 3.8)',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'Ruff + Hadolint (Pylint optional compatibility)',
+    whyChosen: 'Ruff replaces slow multi-linter setups in 2026-2027 Python CI while Hadolint enforces multi-stage & non-root Dockerfile hygiene.',
+    requiredEvidence: 'Green lint step on PR plus completed Docker Best Practices checklist.',
+  },
+  {
+    moduleId: 3,
+    item: 'Separated CI Security Gates (gitleaks + Trivy)',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'gitleaks + Trivy (fs & image)',
+    whyChosen: 'Single scanner consolidation (Trivy) + specialized secret history scanner (gitleaks) prevents tool bloat.',
+    requiredEvidence: 'CI artifacts plus one deliberate failure/fix verification per gate.',
+  },
+  {
+    moduleId: 3,
+    item: 'Lightweight Architecture Decision Records (ADRs)',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'Markdown ADRs (#1-2 in docs/adr/)',
+    whyChosen: 'Forces justification of trade-offs (FastAPI choice, Configurable Freshness threshold) before adding tools.',
+    requiredEvidence: '2 short ADRs covering Context -> Options -> Decision -> Trade-offs.',
+  },
+  {
+    moduleId: 3,
+    item: 'AI-Assisted Coding & PR Review Agents (Copilot / Claude Code)',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    chosenToolOrConcept: 'AI Draft + Mandatory CI & Diff Ownership',
+    whyChosen: 'Useful accelerator only AFTER M2 manual syntax mastery; never bypasses pytest, Ruff, gitleaks, or human diff audit.',
+    requiredEvidence: 'Signed PR showing human catch of edge case or security constraint.',
+  },
+  {
+    moduleId: 4,
+    item: 'Cloud & Kubernetes Networking Bridge',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Understand',
+    chosenToolOrConcept: 'CIDR, VPC, Subnets, DNS, TLS, L4/L7 LB, SG vs NACL',
+    whyChosen: 'Fixes original roadmap blind spot where Kubernetes Ingress & Services were introduced without network fundamentals.',
+    requiredEvidence: 'Written end-to-end packet/request trace Client -> DNS -> Ingress -> Service -> Pod.',
+  },
+  {
+    moduleId: 4,
+    item: 'Kubernetes Core & Operational Troubleshooting (4.5 + Track B)',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'Kind + kubectl + Ingress-Nginx',
+    whyChosen: 'Zero-cost reproducible local Kubernetes matching HiveBox Phase 4; probes & requests/limits enforced cleanly.',
+    requiredEvidence: 'Working Deployment/Service/Ingress plus 3 injected failure RCAs (CrashLoop, Bad Selector/Port, Readiness fail).',
+  },
+  {
+    moduleId: 4,
+    item: 'Kubernetes Gateway API Transition',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    chosenToolOrConcept: 'Gateway API (Awareness of Ingress-Nginx succession)',
+    whyChosen: 'Keeps Phase 4 compliant with original Ingress while building 2027 awareness without double-deploying controllers.',
+    requiredEvidence: 'Conceptual comparison note (Ingress vs Gateway API role separation).',
+  },
+  {
+    moduleId: 4,
+    item: 'Observability, Golden Signals & First SLIs (4.6 + Track B)',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'Prometheus + Grafana (+ /metrics Telemetry Dashboard)',
+    whyChosen: 'Appeared across 72%-88% of Platform/AI/Observability market sample; replaces passive reading with live metrics UI.',
+    requiredEvidence: 'Grafana screenshot displaying latency, error rate, and HiveBox freshness age metrics.',
+  },
+  {
+    moduleId: 4,
+    item: 'IaC/Manifest Security Scanning & Cost-Aware Cloud Labs',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'Trivy config (replaces Terrascan) + 6-Point Cost Checklist',
+    whyChosen: 'Prevents surprise AWS bills (NAT Gateways, orphan EBS/LBs) before Terraform provisioning in Module 5.',
+    requiredEvidence: '0 CRITICAL/HIGH misconfigs in Trivy config + filled Cost Checklist on cloud trials.',
+  },
+  {
+    moduleId: 4,
+    item: 'Local AWS Emulation (Floci/LocalStack) & AI Infra Primer',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    chosenToolOrConcept: 'CPU vs GPU concepts & optional Floci awareness',
+    whyChosen: 'Builds mental model for inference latency/throughput WITHOUT pulling GPU clusters or extra emulators into M4 closure.',
+    requiredEvidence: 'Short note contrasting web API bottlenecks vs LLM inference bottlenecks (optional).',
+  },
+];
+
+export interface SkillDistributionItem {
+  skill: string;
+  domain: 'Platform' | 'SRE' | 'AI-Era' | 'AI Infra';
+  stage: 'M1-M2' | 'M3-M4' | 'M5-M6' | 'M7 Capstone' | 'Post-M7 AI Infra';
+  track: RoadmapTrack | 'Post-Core Specialization';
+  depth: LearningDepth;
+  rationale: string;
+}
+
+export const SKILL_DISTRIBUTION_CATALOG: SkillDistributionItem[] = [
+  {
+    skill: 'AI Uncertainty, Prompt Hygiene & Human Approval Gates',
+    domain: 'AI-Era',
+    stage: 'M1-M2',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Understand',
+    rationale: 'Prevents blind copy-pasting of dangerous shell commands or leaked credentials from day 1.',
+  },
+  {
+    skill: 'Operational Linux/Networking RCA (8 Core Failure Scenarios)',
+    domain: 'SRE',
+    stage: 'M1-M2',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: '100% of Cloud Ops and 88.9% of Entry/Assoc postings in our 2026-12-12 sample emphasized incident/troubleshooting.',
+  },
+  {
+    skill: 'CI Security Gates (gitleaks secrets + Trivy fs/image) & ADRs',
+    domain: 'Platform',
+    stage: 'M3-M4',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: 'Two clean focused tools prevent bloat while closing the early security & decision-justification gap.',
+  },
+  {
+    skill: 'AI Coding & Test Generation Agents (Above CI Gate)',
+    domain: 'AI-Era',
+    stage: 'M3-M4',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    rationale: 'Only useful after manual M2 Python mastery; Ruff + pytest + gitleaks validate every drafted diff.',
+  },
+  {
+    skill: 'Prometheus, Grafana, Golden Signals & Initial SLIs',
+    domain: 'SRE',
+    stage: 'M3-M4',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    rationale: 'Bridges abstract 3-pillars reading into real telemetry inside HiveBox Phase 4.',
+  },
+  {
+    skill: 'Gateway API & Local Cloud Emulators (Floci)',
+    domain: 'Platform',
+    stage: 'M3-M4',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    rationale: 'Know migration path and fallback options without complicating Kind + Ingress-Nginx M4 deliverables.',
+  },
+  {
+    skill: 'Terraform Modules + Remote State + Secrets Hygiene + Helm/Kustomize',
+    domain: 'Platform',
+    stage: 'M5-M6',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    rationale: 'Single IaC (Terraform) and packaging stack (Helm/Kustomize) yields maximum 2027 employability.',
+  },
+  {
+    skill: 'OpenTofu, Pulumi & Early Ansible (VM/Host Provisioning)',
+    domain: 'Platform',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    rationale: 'Deferred from mandatory M5 hands-on to stop tool sprawl; Ansible reactivates later for GPU Bare-Metal nodes.',
+  },
+  {
+    skill: 'Argo CD GitOps + Kyverno Policy-as-Code + Multi-Tenancy Guardrails',
+    domain: 'Platform',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: 'Turns DevOps fundamentals into genuine Platform guardrails (RBAC, NetworkPolicy, Kyverno, non-root admission).',
+  },
+  {
+    skill: 'SLIs/SLOs/Error Budgets, Blameless Postmortems & DR Restore Drills',
+    domain: 'SRE',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: 'Closes the biggest omission in original M6 (where only Agile Sprint Retros existed, not production SRE reliability).',
+  },
+  {
+    skill: 'OpenCost / Karpenter / Crossplane / Backstage IDP Portals / Argo Rollouts',
+    domain: 'Platform',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    rationale: 'Zero mandatory lab bloat during Core; chosen optionally in Capstone or early career Platform Engineer expansion.',
+  },
+  {
+    skill: 'Read-Only MCP Diagnostic Helpers & AIOps Summarization',
+    domain: 'AI-Era',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    rationale: 'Deferred until Logs/Metrics/Traces/SLOs/GitOps exist; must enforce least-privilege RBAC and human sign-off.',
+  },
+  {
+    skill: 'Standalone Platform Capstone (Golden Path + Full ADRs + SLO + DR)',
+    domain: 'Platform',
+    stage: 'M7 Capstone',
+    track: 'Track A: Original Roadmap',
+    depth: 'Hands-on',
+    rationale: 'Mandatory Gate R5 closing Core Engineering before any AI Infrastructure Specialization.',
+  },
+  {
+    skill: 'vLLM / Triton Inference, NVIDIA GPU Operator, MIG, DCGM Exporter',
+    domain: 'AI Infra',
+    stage: 'Post-M7 AI Infra',
+    track: 'Post-Core Specialization',
+    depth: 'Deferred',
+    rationale: 'Requires strong Linux, K8s scheduling, Networking, IaC, and Prometheus first (Post-Gate R5 only).',
+  },
+  {
+    skill: 'Distributed AI Fabrics (RDMA, RoCEv2, InfiniBand) & AI Gateways / Token FinOps',
+    domain: 'AI Infra',
+    stage: 'Post-M7 AI Infra',
+    track: 'Post-Core Specialization',
+    depth: 'Deferred',
+    rationale: 'Staff/Architect-tier specialization grounded in Cost/1M Tokens and data sensitivity routing (Stages C-D).',
+  },
+];
+
+export interface HiveBoxPhaseSpec {
+  phase: string;
+  module: string;
+  status: ProgressStatus;
+  scopeStage: 'P0 Baseline' | 'P1-A Detailed' | 'P1-B Completed';
+  matchedSkills: string[];
+  functionalRequirements: string[];
+  acceptanceCriteria: string[];
+  passAndFailureTests: { pass: string; fail: string };
+  reviewableEvidence: string[];
+  excludedTools: string[];
+}
+
+export const HIVEBOX_ENGINEERING_SPECS: HiveBoxPhaseSpec[] = [
+  {
+    phase: 'Phase 1: Kickoff & Repository Governance',
+    module: 'Module 1',
+    status: syncLedgerStatus('hivebox-phase-1', 'Needs Review'),
+    scopeStage: 'P0 Baseline',
+    matchedSkills: ['Git branching & PRs', 'Kanban project planning', 'Markdown technical docs'],
+    functionalRequirements: [
+      'Initialize project repository, README, TODO roadmap, Kanban board, main branch PR protection, and select 3 adjacent openSenseMap senseBox IDs.',
+    ],
+    acceptanceCriteria: [
+      'Direct push to main blocked by ruleset.',
+      'Kanban cards linked to documented PRs.',
+      'Explicit resolution recorded for fork: false vs original repo structure.',
+    ],
+    passAndFailureTests: {
+      pass: 'PR #25 and PR #27 merged cleanly with board trace.',
+      fail: 'Attempting unreviewed direct push to main rejected by branch rules.',
+    },
+    reviewableEvidence: ['yossefbelal1/Hivebox', 'Project #2 Kanban', 'PR #25 & PR #27'],
+    excludedTools: ['Python API code', 'Dockerfiles', 'CI scanners'],
+  },
+  {
+    phase: 'Phase 2: Containerized CLI (v0.0.1)',
+    module: 'Module 2',
+    status: syncLedgerStatus('hivebox-phase-2', 'Completed'),
+    scopeStage: 'P0 Baseline',
+    matchedSkills: ['Basic Python script', 'Semantic Versioning', 'Dockerfile & Docker CLI'],
+    functionalRequirements: [
+      'Containerized CLI prints HiveBox App Version: v0.0.1 cleanly and exits 0.',
+    ],
+    acceptanceCriteria: [
+      'docker build completes cleanly without host contamination.',
+      'Container execution prints expected version string and exits cleanly.',
+    ],
+    passAndFailureTests: {
+      pass: 'docker run --rm hivebox:v0.0.1 outputs v0.0.1 (exit 0) on RHEL 9.8.',
+      fail: 'Verify container clean teardown (--rm) and inspect exit behavior.',
+    },
+    reviewableEvidence: ['PR #6 merged', 'Docker 8/8 build log on RHEL 9.8'],
+    excludedTools: ['FastAPI/Flask', 'Kubernetes', 'Valkey', 'CI security tools'],
+  },
+  {
+    phase: 'Phase 3: Minimal REST API, Configurable Freshness & CI Security Gates',
+    module: 'Module 3',
+    status: syncLedgerStatus('hivebox-phase-3', 'Not Started'),
+    scopeStage: 'P1-A Detailed',
+    matchedSkills: ['Python HTTP requests & error handling', 'FastAPI REST JSON', 'pytest mocking', 'Ruff + Hadolint', 'gitleaks + Trivy (fs/image)', 'Lightweight ADRs'],
+    functionalRequirements: [
+      'Serve GET /version returning deployed app version JSON.',
+      'Serve GET /temperature fetching configured 3 senseBox sensors, calculating average Celsius temperature, and surfacing explicit freshness metadata using a CONFIGURABLE freshness threshold (FRESHNESS_MAX_AGE_SECONDS) rather than a brittle hardcoded 1-hour failure.',
+    ],
+    acceptanceCriteria: [
+      'API never hangs indefinitely (explicit HTTP timeouts set on upstream calls).',
+      'Stale sensors emit freshness_status: "stale" with age metadata clearly rather than faking healthy fresh data.',
+      'GitHub Actions runs separated gates: Ruff+Hadolint, pytest, gitleaks, Trivy fs, Docker build, Trivy image.',
+    ],
+    passAndFailureTests: {
+      pass: 'Mocked 200 responses within freshness window return accurate average + status "fresh".',
+      fail: 'Simulate: (1) upstream timeout/500 -> graceful 502/503, (2) sensor data older than threshold -> flagged stale, (3) malformed JSON -> handled cleanly, (4) deliberate test branch leak caught by gitleaks and fixable CRITICAL CVE caught by Trivy.',
+    },
+    reviewableEvidence: ['Green GitHub Actions run with SARIF/JSON artifacts', 'pytest output (happy + failure cases)', 'ADR #1 (FastAPI & Configurable Freshness) + ADR #2 (gitleaks vs Trivy)'],
+    excludedTools: ['Kubernetes / Kind', 'Valkey', 'MinIO', 'Prometheus/Grafana', 'Terraform'],
+  },
+  {
+    phase: 'Phase 4: Kind Kubernetes Deployment & Telemetry Dashboard MVP',
+    module: 'Module 4',
+    status: syncLedgerStatus('hivebox-phase-4', 'Not Started'),
+    scopeStage: 'P1-A Detailed',
+    matchedSkills: ['Cloud/K8s Networking', 'Kind + kubectl', 'Probes & Requests/Limits', 'Prometheus + Grafana', 'Trivy config', 'GHCR CD'],
+    functionalRequirements: [
+      'Deploy HiveBox API on local Kind cluster with Deployment, Service, Ingress-Nginx, livenessProbe, readinessProbe, and configurable env vars.',
+      'Expose /metrics for Prometheus scraping and add temperature status tiers (<10 Too Cold, 11-36 Good, >37 Too Hot) + Grafana Operational Telemetry & Freshness panel.',
+    ],
+    acceptanceCriteria: [
+      'Application reachable through Ingress without NodePort hacks.',
+      'Pods enforce non-zero CPU/Memory requests and limits.',
+      'Grafana displays request rate, error rate (4xx/5xx), latency, and openSenseMap data freshness state.',
+      'Trivy config reports 0 CRITICAL/HIGH manifest misconfigurations; CD pushes versioned image to GHCR.',
+    ],
+    passAndFailureTests: {
+      pass: 'GET /temperature & /metrics succeed through Ingress and populate Grafana dashboard.',
+      fail: 'Execute and document 3 manual failure injections: (1) CrashLoopBackOff bad env/cmd, (2) broken Service label selector causing Ingress 503, (3) failing readiness probe removing Pod endpoints without dropping cluster.',
+    },
+    reviewableEvidence: ['Kind & K8s manifests + Trivy config scan log', 'Grafana Telemetry screenshot', '3 K8s Failure RCA notes + ADR #3 + Cost-Aware Checklist'],
+    excludedTools: ['Valkey', 'MinIO', 'Argo CD', 'Kyverno', 'Terraform cluster'],
+  },
+  {
+    phase: 'Phase 5: IaC Provisioning, Stateful Cache/Store & Structured Logs',
+    module: 'Module 5',
+    status: syncLedgerStatus('hivebox-phase-5', 'Not Started'),
+    scopeStage: 'P1-B Completed',
+    matchedSkills: ['Terraform Remote State + Plan-in-PR', 'AWS Budget & Cost Teardown', 'Helm + Kustomize', 'Secrets Hygiene', 'Valkey + S3-Compatible Store', 'Grafana Alloy + Loki (trace_id)'],
+    functionalRequirements: [
+      'Provision base cloud VPC, IAM least-privilege roles, and S3 remote state cleanly via modular Terraform with PR plan checks.',
+      'Integrate Valkey cache + S3-compatible store into HiveBox API with dependency-aware GET /readyz (503 if cache/store unreachable or stale >2 cycles) + correlation trace_id across JSON logs.',
+    ],
+    acceptanceCriteria: [
+      'Zero plaintext secrets in Git, Helm values, or container layers.',
+      'Structured JSON logs include trace_id, route, status_code, and dependency latency ingested by Grafana Loki.',
+      'Terraform clean apply + verified safe destroy with AWS Budget Alert enabled.',
+    ],
+    passAndFailureTests: {
+      pass: 'GET /readyz returns 200 OK when Valkey, S3 store, and >=50%+1 senseBoxes respond cleanly.',
+      fail: 'Kill Valkey or break S3 credentials -> verify /readyz immediately returns 503 while /healthz stays separated, trace_id isolates failure in Loki, and clean destroy leaves 0 orphan NAT/LB charges.',
+    },
+    reviewableEvidence: ['Terraform Plan/Apply/Destroy + Budget logs', 'Helm + Kustomize overlays', 'Loki trace_id failure query screenshot', 'ADR #4 & ADR #5'],
+    excludedTools: ['Pulumi + OpenTofu dual-coding', 'Multi-cluster service mesh', 'Custom Go Operators'],
+  },
+  {
+    phase: 'Phase 6: GitOps Delivery, Policy Guardrails, SLOs & DR Drill',
+    module: 'Module 6',
+    status: syncLedgerStatus('hivebox-phase-6', 'Not Started'),
+    scopeStage: 'P1-B Completed',
+    matchedSkills: ['Argo CD Pull GitOps', 'Kyverno Admission Policy', 'NetworkPolicy Soft Multi-Tenancy', 'Cosign + SBOM', 'SLIs/SLOs + k6 Load Test', 'Backup/Restore DR + Blameless Postmortem'],
+    functionalRequirements: [
+      'Transition deployments to Argo CD Pull GitOps managing staging/prod Kustomize overlays declaratively.',
+      'Enforce Supply-Chain controls (Cosign image signing + SBOM + Dependabot), 2-3 Kyverno admission policies, default-deny NetworkPolicy, SLIs/SLOs with burn alerts, k6 load baseline, and 1 timed Backup/Restore drill.',
+    ],
+    acceptanceCriteria: [
+      'Argo CD reverses manual out-of-band kubectl drift automatically or cleanly flags out-of-sync.',
+      'Kyverno rejects privileged or root pods at admission time; NetworkPolicy blocks unintended namespace egress.',
+      'Documented Blameless Postmortem following real injected outage/DR restore measuring actual RTO & RPO.',
+    ],
+    passAndFailureTests: {
+      pass: 'Argo CD sync green + k6 baseline meets p95 latency & 99.x% availability SLO.',
+      fail: '(1) Apply non-compliant root pod -> rejected by Kyverno; (2) Manually edit live deployment -> caught by Argo CD; (3) Corrupt/wipe state -> restore cleanly within measured RTO/RPO + write Postmortem.',
+    },
+    reviewableEvidence: ['Argo CD & Kyverno enforcement logs', 'Cosign verify + SBOM artifact', 'SLO dashboard + k6 report', 'Timed DR Drill + Blameless Postmortem'],
+    excludedTools: ['Full Backstage IDP inside HiveBox', 'Custom Go Kubernetes Operator', 'GPU/LLM serving in HiveBox'],
+  },
+  {
+    phase: 'Phase 7: Graduation Capstone Transition (Standalone Repo Rule)',
+    module: 'Module 7',
+    status: syncLedgerStatus('hivebox-phase-7', 'Not Started'),
+    scopeStage: 'P1-B Completed',
+    matchedSkills: ['End-to-End Platform Architecture', '3-5 ADRs & Threat Model', 'Full GitOps + SRE + Security + FinOps Synthesis'],
+    functionalRequirements: [
+      'Execute Module 7 OUTSIDE HiveBox in a dedicated standalone repository to prove independent architecture & transferability across all 11 capstone deliverables.',
+    ],
+    acceptanceCriteria: [
+      'All 11 Capstone deliverables verified end-to-end (Architecture, ADRs, Terraform, K8s, CI+Argo CD, Supply Chain, SLOs, Chaos/Failure Injection, Backup/DR, k6+FinOps, Presentation).',
+    ],
+    passAndFailureTests: {
+      pass: 'Clean standalone reproduction from zero to observed SLOs via IaC + GitOps.',
+      fail: 'Pass live fault-injection, Kyverno security audit, and DR recovery using own written Runbooks under review.',
+    },
+    reviewableEvidence: ['Standalone Module 7 Capstone Repo', 'Passed Gate R5 Rubric -> Unlocks Post-M7 AI Infrastructure'],
+    excludedTools: ['HiveBox codebase dependency (must be standalone)'],
+  },
+];
+
+export interface EvidenceGateItem {
+  gateId: 'Gate R0' | 'Gate R1' | 'Gate R2' | 'Gate R3' | 'Gate R4' | 'Gate R5';
+  title: string;
+  targetRoles: string[];
+  applicationWindow: string;
+  executeCheck: string;
+  explainCheck: string;
+  troubleshootCheck: string;
+  requiredArtifacts: string[];
+}
+
+export const EVIDENCE_GATES_CAREER: EvidenceGateItem[] = [
+  {
+    gateId: 'Gate R0',
+    title: 'Foundation Operations & CLI/Script Hygiene',
+    targetRoles: ['Junior Linux Administrator', 'Cloud Operations Trainee', 'IT / DevOps Intern'],
+    applicationWindow: 'ATS CV v0.5 & GitHub Portfolio Setup',
+    executeCheck: 'Write safe Bash & Python operational scripts using venv, env vars, subprocess list args, explicit HTTP timeouts, and exit codes + run Docker CLI lifecycle.',
+    explainCheck: 'Walk through a Client -> DNS -> TCP/TLS -> HTTP -> JSON failure path and explain Linux permissions/LVM mounts without memorizing flags.',
+    troubleshootCheck: 'Independently diagnose and fix all 8 Linux/Network RCA scenarios (systemd, high CPU/RAM, 100% disk/inodes, DNS failure, port ss/firewall, DB unreachable, permission denied, bash exit codes).',
+    requiredArtifacts: ['Python System Inspector repo with error tests', 'HiveBox Phase 2 CLI v0.0.1', '8 documented RCA diagnostic walkthroughs', 'ATS CV v0.5'],
+  },
+  {
+    gateId: 'Gate R1',
+    title: 'Software Delivery, API Reliability & CI Security Gates',
+    targetRoles: ['Junior DevOps Engineer', 'Build & Release Support Engineer'],
+    applicationWindow: 'Launch Weekly Targeted Job Applications (Egypt / MENA / Selected Remote)',
+    executeCheck: 'Build multi-stage non-root FastAPI service, unit-test failure paths with mocks, run GitHub Actions with Ruff, Hadolint, gitleaks, and Trivy fs/image.',
+    explainCheck: 'Differentiate gitleaks (git secrets) vs Trivy (CVEs) vs linting; justify ADR decisions and configurable sensor freshness logic.',
+    troubleshootCheck: 'Intentionally break and recover (a) upstream 503/timeout handling in pytest, (b) secret commit blocked by gitleaks, and (c) CRITICAL CVE image failure caught by Trivy.',
+    requiredArtifacts: ['HiveBox Phase 3 repo with green CI artifacts', 'ADR #1 & ADR #2', 'ATS CV v1.0', 'Live Job Tracker + 20-JD Local Market Audit'],
+  },
+  {
+    gateId: 'Gate R2',
+    title: 'Cloud Networking, Kubernetes Operations & Telemetry',
+    targetRoles: ['Junior / Associate DevOps Engineer', 'Cloud Support Engineer', 'Cloud Operations Engineer'],
+    applicationWindow: 'Peak Junior / Early-Career Interview Push (2027 Core Target)',
+    executeCheck: 'Deploy containerized API on Kind with Ingress, Probes, Resource Limits, GHCR CD, Trivy config scan, and live Prometheus/Grafana dashboard.',
+    explainCheck: 'Trace ingress traffic from browser to Pod endpoints; explain Cloud VPC/CIDR/SG vs NACL and Golden Signals latency/error telemetry.',
+    troubleshootCheck: 'Inject, isolate via kubectl logs/describe/events, and resolve 3 real K8s failures (CrashLoopBackOff, broken Service/Ingress routing, OOM/probe timeout).',
+    requiredArtifacts: ['HiveBox Phase 4 Kind + Grafana Telemetry UI', '3 K8s failure RCA reports', 'Cost-Aware Lab Checklist', 'Interview Gap-Closure log'],
+  },
+  {
+    gateId: 'Gate R3',
+    title: 'Cloud Infrastructure Automation & Stateful Dependencies',
+    targetRoles: ['DevOps Engineer', 'Cloud Infrastructure Engineer'],
+    applicationWindow: 'Upgrade Target Roles to Cloud Infrastructure & Mid-Junior DevOps',
+    executeCheck: 'Provision & safely destroy AWS Core VPC/IAM/S3 via Terraform Remote State + Plan-in-PR; operate Valkey + S3 + Helm/Kustomize without plaintext secrets.',
+    explainCheck: 'Explain Terraform state locking/drift, IAM Least Privilege, Budget Alerts, secret injection boundaries, and /readyz vs /healthz.',
+    troubleshootCheck: 'Trace a cascading dependency outage across API -> Valkey -> external source using Loki structured logs + trace_id correlation.',
+    requiredArtifacts: ['HiveBox Phase 5 + Terraform Plan/Destroy cost proof', 'Secrets hygiene verification', 'ATS CV v2.0'],
+  },
+  {
+    gateId: 'Gate R4',
+    title: 'Platform Engineering Guardrails & SRE Operations',
+    targetRoles: ['Associate Platform Engineer', 'SRE-Informed DevOps Engineer'],
+    applicationWindow: 'Enter Platform Engineering Track & Global EMEA/Worldwide Remote Pools',
+    executeCheck: 'Manage declarative deployments via Argo CD GitOps; enforce Kyverno admission policies, NetworkPolicies, Cosign signing, SLIs/SLOs, and k6 baseline.',
+    explainCheck: 'Explain Pull GitOps vs Push CI, Error Budget freeze rules, Soft Multi-Tenancy, Kubernetes FinOps right-sizing, and Read-Only MCP boundaries.',
+    troubleshootCheck: 'Execute a real Backup/Restore DR drill measuring actual RTO/RPO, reverse manual cluster drift via GitOps, and author a Blameless Postmortem.',
+    requiredArtifacts: ['HiveBox Phase 6 Argo CD + Kyverno + Postmortem report', 'DR Restore Verification log', 'FinOps optimization sheet'],
+  },
+  {
+    gateId: 'Gate R5',
+    title: 'Core Platform Complete (Capstone Defense & Unlock to AI Infra)',
+    targetRoles: ['Platform Engineer', 'Infrastructure Engineer -> Unlock to Senior Platform / AI Platform'],
+    applicationWindow: 'Platform Engineer Portfolio Complete; Unlocks Optional Post-M7 AI Infra Stages A-D',
+    executeCheck: 'Deliver an independent repository outside HiveBox combining Terraform + CI Security Gates + GitOps + Policy-as-Code + Telemetry/SLO + DR + FinOps.',
+    explainCheck: 'Defend architectural trade-offs across 3-5 ADRs, threat model, failure domains, and monthly cloud cost drivers under questioning.',
+    troubleshootCheck: 'Pass simulated security admission test + live service degradation recovery following own documented Runbooks.',
+    requiredArtifacts: ['Independent Module 7 Capstone Repo', '3-5 ADRs + Threat Model + FinOps Sheet', 'ATS CV v3.0', 'Official Unlock to AI Infrastructure Track'],
+  },
+];
+
+export const MARKET_RESEARCH_SNAPSHOT_2026_12_12 = {
+  pulledDate: '2026-12-12',
+  classification:
+    'Purposive, non-probability exploratory market sample — NOT a statistically representative census of Egypt or global tech markets.',
+  rawPooled: 707,
+  archivedRawRecords: 665,
+  rawJobSpySavedBatches: 442,
+  archivedPublicRemoteRows: 223,
+  sessionOnlyNonArchivedRecords: 67,
+  sessionOnlyCleanHits: 6,
+  cleanDedupedDomainRows: 171,
+  preservedUrlAuditedCleanRows: 166,
+  preservedUrlWithDescriptions: 150,
+  fullDescriptionsAnalyzed: 155,
+  baytEmptyDescriptionRowsExcluded: 16,
+  excludedNoiseAndDuplicates: 536,
+  denominatorReconciliation:
+    'Archived reproducible inputs = 665 (442 JobSpy raw + 223 WWR/RemoteOK preserved) -> 166 URL-unique clean rows. Session-only non-archived = 67 transient RemoteOK ?tag=... RAM rows (6 clean hits) -> 166 - 1 (DigitalOcean duplicate URL) + 6 = 171 session clean rows; 171 - 16 (0-char Bayt cards) = 155 analyzed JDs.',
+  boardsSucceeded: ['Indeed (multi-country)', 'Bayt (Egypt/UAE)', 'RemoteOK API', 'WeWorkRemotely DevOps RSS'],
+  rateLimitNote: 'Anonymous LinkedIn batch scraping hit HTTP 429 during multi-board automation; verified company career references were cross-checked via web search.',
+  manifestPath: 'static/research/2026-12-12/research_manifest_2026-12-12.json',
+  archiveUrlBase: '/research/2026-12-12/',
+  eligibilityBreakdown166: [
+    { bucket: 'Egypt Local / Hybrid / Remote-in-Egypt', count: 25, examples: 'Thndr DevOps, Henkel Platform (IDP & K8s), SDG Group vLLM/LiteLLM, Capgemini, Vodafone VOIS, PwC Cloud Intern, DXC, Powerprozesse (100% Remote)' },
+    { bucket: 'Gulf Benchmarks (UAE / Saudi Arabia — Non-Egypt)', count: 14, examples: 'Squadio MLOps (Riyadh), Avanade AIOps/LLMOps (Dubai), BlackStone AI Platform (Dubai), +1 Sharjah UAE DevOps role' },
+    { bucket: 'Verified Worldwide Remote (Egypt-Eligible)', count: 1, examples: 'Jibble Group — Site Reliability Engineer (DevOps), explicit Headquarters: Worldwide' },
+    { bucket: 'EMEA Remote (Requires EOR / Contractor Entity Check)', count: 2, examples: 'Abnormal — Enterprise Platform Engineer, EMEA; Ping Identity — Sr. Director SRE (verify EOR/B2B eligibility; 3 UK-city EMEA roles counted under On-site/Hybrid Outside Egypt)' },
+    { bucket: 'EMEA Title/Tag Residency-Locked Trap (Excluded)', count: 1, examples: 'Keeper Security — Senior DevOps Engineer, EMEA tagged Anywhere in RSS while line 3 requires permanent Ireland residency' },
+    { bucket: 'Explicitly Country/Region-Restricted Remote (US / UK / EU — Excluded)', count: 39, examples: 'Explicit Remote, US / Remote, UK / Remote, DE / USA Only / UK Only restrictions excluding Egypt' },
+    { bucket: 'On-site / Hybrid Outside Egypt (US / UK / DE / India Cities — Excluded)', count: 58, examples: 'Explicit city-bound roles outside Egypt (e.g., London, Berlin, Austin, Santa Clara, India)' },
+    { bucket: 'Unclassified / Region-Unspecified Remote (Excluded conservatively)', count: 26, examples: '24 WWR "Anywhere in the World" RSS items without explicit Worldwide HQ + 2 "Europe" entries lacking country/EOR details' },
+  ],
+  withinSampleDirectionalSignals: [
+    { group: 'Non-Senior DevOps (n=48 within n=155 analyzed JDs)', findings: 'CI/CD 85.4%, Security/IAM/Secrets 85.4%, Observability 79.2%, Terraform 77.1%, Troubleshooting/SRE 66.7%, Python 62.5%, Git 60.4%, AWS 56.2%, Networking 56.2%, K8s 54.2%, Docker 52.1% vs IDP/Crossplane/Backstage 2.1% and GPU/vLLM 2.1%.' },
+    { group: 'Entry / Junior / Assoc / Cloud Ops (n=9 small-sample caveat)', findings: '88.9% (8/9) stressed Troubleshooting/Incident, 77.8% Monitoring/Logging, 66.7% Python & Security, 55.6% Bash/CI-CD/Terraform; explicit Junior/Assoc titles were only 4.7% (8/171) of domain hits.' },
+    { group: 'Platform Engineering (n=29 within n=155 analyzed JDs)', findings: 'Security/IAM/Secrets surged to 96.6%, GitOps/Argo CD rose to 37.9%, Go reached 44.8%, and IDP/Self-Service reached 31.0%.' },
+    { group: 'AI Platform / MLOps Infra (n=24 within n=155 analyzed JDs)', findings: 'K8s 87.5%, Observability 87.5%, AI Tooling/LLMOps/Agents 79.2%, Python 70.8%, GPU/vLLM/Inference 45.8%, FinOps 20.8%.' },
+  ],
+  mandatoryRule: 'Treat these percentages strictly as directional prioritization signals within the 2026-12-12 purposive snapshot. Refresh against 20-30 live postings when entering Gate R1/R2 job applications.',
+};
+
+export interface EffortBreakdownItem {
+  module: string;
+  studyHours: string;
+  labsHours: string;
+  projectHours: string;
+  debugQuizHours: string;
+  reviewAdrHours: string;
+  totalBand: string;
+}
+
+export const EFFORT_HOURS_BREAKDOWN: EffortBreakdownItem[] = [
+  { module: 'M1 Remaining (Track A+B)', studyHours: '1-2h', labsHours: '1-2h', projectHours: '1-2h', debugQuizHours: '1h', reviewAdrHours: '2-3h', totalBand: '6-10h' },
+  { module: 'M2 Remaining (Track A+B)', studyHours: '10-14h', labsHours: '14-22h', projectHours: '10-15h', debugQuizHours: '4-6h', reviewAdrHours: '6-8h', totalBand: '44-65h' },
+  { module: 'M3 (+ HiveBox Phase 3)', studyHours: '8-12h', labsHours: '12-16h', projectHours: '12-18h', debugQuizHours: '5-8h', reviewAdrHours: '5-8h', totalBand: '42-62h' },
+  { module: 'M4 (+ HiveBox Phase 4)', studyHours: '14-20h', labsHours: '20-28h', projectHours: '16-24h', debugQuizHours: '8-12h', reviewAdrHours: '7-10h', totalBand: '65-94h' },
+  { module: 'M5 (+ HiveBox Phase 5)', studyHours: '14-20h', labsHours: '24-34h', projectHours: '20-30h', debugQuizHours: '8-12h', reviewAdrHours: '8-12h', totalBand: '74-108h' },
+  { module: 'M6 (+ HiveBox Phase 6)', studyHours: '14-20h', labsHours: '22-30h', projectHours: '18-26h', debugQuizHours: '8-12h', reviewAdrHours: '7-10h', totalBand: '69-98h' },
+  { module: 'M7 (Standalone Capstone)', studyHours: '6-10h', labsHours: '12-16h', projectHours: '24-38h', debugQuizHours: '8-12h', reviewAdrHours: '8-12h', totalBand: '58-88h' },
+];
+
+export const FOUNDATIONAL_GAPS_MATRIX = [
+  { foundation: 'HTTP, DNS, TCP/IP request path', placement: 'Module 1 recap / Module 2 Track B', depth: 'Understand & troubleshoot client-to-server flows' },
+  { foundation: 'JSON and REST APIs', placement: 'Module 2 Track B -> Module 3', depth: 'Hands-on parsing, schema checks, timeouts, error status codes' },
+  { foundation: 'Python operational libraries (requests, subprocess, os, json, venv, pip)', placement: 'Module 2 Track B', depth: 'Hands-on safe execution without shell injection' },
+  { foundation: 'Linux processes/services/signals/permissions & 8 RCA drills', placement: 'Module 2 Track A + B', depth: 'Hands-on operation & independent failure diagnosis on RHEL' },
+  { foundation: 'Day-1 Operational Security (secrets, permissions, root safety)', placement: 'Module 2 Track B -> deeper CI in M3', depth: 'Zero secrets in Git; line-by-line review of AI shell commands' },
+  { foundation: 'CI Security Gates (gitleaks + Trivy fs/image/config)', placement: 'Module 3-4 Track B', depth: 'Hands-on separated secret vs CVE vs IaC misconfig failure gates' },
+  { foundation: 'Cloud & Kubernetes Networking Bridge (VPC/CIDR/DNS/TLS/LB/Ingress)', placement: 'Module 4 Track B', depth: 'Understand & trace packet flow before deploying to Kind' },
+  { foundation: 'Observability Telemetry (Prometheus/Grafana -> Loki + trace_id -> SLOs)', placement: 'Module 4 -> Module 6', depth: 'Hands-on Golden Signals first; full distributed OTel awareness in M5-6' },
+  { foundation: 'Cost-Aware Labs & FinOps Awareness', placement: 'Checklist M4 -> Terraform/K8s M5-6', depth: 'Track created resources, teardown steps, Budget Alerts, requests/limits' },
+  { foundation: 'Lightweight ADRs (Trade-offs & Decisions)', placement: 'Module 3 -> Module 7', depth: 'Document Context -> Options -> Decision -> Risks across projects' },
+];
+
+export const CAPABILITY_LEVELS: { level: CapabilityLevel; meaning: string; evidenceRequired: string }[] = [
+  { level: 'Understand', meaning: 'Explain concept, trade-offs, and why it exists', evidenceRequired: 'Clear explanation in own words without memorizing scripts' },
+  { level: 'Implement', meaning: 'Build and configure correctly', evidenceRequired: 'Independent script/manifest or reviewed PR with understanding' },
+  { level: 'Operate', meaning: 'Run, inspect, and observe in realistic environment', evidenceRequired: 'Working service/container with logs, health checks, and clean outputs' },
+  { level: 'Troubleshoot', meaning: 'Reproduce failure, inspect signals, and isolate root cause', evidenceRequired: 'Captured error/logs, RCA reasoning, and verified fix' },
+  { level: 'Optimize', meaning: 'Improve reliability, security, speed, or cost via measurement', evidenceRequired: 'Before/after measurements and documented ADR trade-off' },
+];
+
+export const OUT_OF_SCOPE_FOR_FOUNDATION = [
+  'GPU cluster scheduling, MIG, or CUDA / RDMA networking (Post-Gate R5 Specialization)',
+  'Model training, fine-tuning, or vLLM / Triton serving (Post-Gate R5 Specialization)',
+  'Heavy Internal Developer Portal servers (Backstage) or Crossplane control planes during Core M2-M5',
+  'Building custom Kubernetes Operators in Go or maintaining multi-cluster meshes during Core',
+  'Docker Compose as a Module 2 closure requirement (explicitly excluded by Official 2.8)',
+  'Delaying initial DevOps job readiness until finishing AI Infrastructure specialization',
+];
+
+
+export type EngineeringDepthCode = 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'L6';
+export type SequencePlacementTag =
+  | 'Learn Now'
+  | 'Introduce Conceptually'
+  | 'Learn After Core'
+  | 'Specialize Later';
+
+export interface EngineeringDepthScaleItem {
+  code: EngineeringDepthCode;
+  label: string;
+  definition: string;
+  proofBar: string;
+  antiConfusionRule: string;
+}
+
+export const ENGINEERING_DEPTH_SCALE: EngineeringDepthScaleItem[] = [
+  {
+    code: 'L1',
+    label: 'L1 Awareness',
+    definition: 'Understand what a technology or problem is, why it exists, and when NOT to adopt it.',
+    proofBar: 'Concise conceptual trade-off explanation without claiming implementation skill.',
+    antiConfusionRule: 'Mentioning Backstage or eBPF in a JD never requires building one during Core M2-M5.',
+  },
+  {
+    code: 'L2',
+    label: 'L2 Working Knowledge',
+    definition: 'Use documented flags, existing configs, and templates safely inside guided tasks.',
+    proofBar: 'Valid CLI/config execution while explaining side effects and failure signals.',
+    antiConfusionRule: 'Copying Helm charts or Terraform snippets does NOT prove Operational competence.',
+  },
+  {
+    code: 'L3',
+    label: 'L3 Hands-on',
+    definition: 'Build, configure, automate, and test components independently from scratch.',
+    proofBar: 'Reproducible PR/repo with automated pass + failure path tests (`pytest`, `Trivy`, `Plan`).',
+    antiConfusionRule: 'Must work reproducibly outside personal laptop hacks.',
+  },
+  {
+    code: 'L4',
+    label: 'L4 Operational',
+    definition: 'Run, inspect telemetry, inject faults, and troubleshoot under realistic failure conditions.',
+    proofBar: 'Reproduce outage -> isolate root cause from logs/metrics/events -> verify fix + RCA.',
+    antiConfusionRule: 'Minimum bar for employability (`Gate R0-R2`) across Linux, Networking, APIs & K8s.',
+  },
+  {
+    code: 'L5',
+    label: 'L5 Advanced',
+    definition: 'Optimize latency/cost/throughput, harden supply-chain security, and scale multi-workload platforms.',
+    proofBar: 'Quantified before/after latency/cost benchmarks + signed artifacts + policy/DR drills.',
+    antiConfusionRule: 'Target bar closing Core (`M6-M7`) and entering Senior Platform / SRE roles.',
+  },
+  {
+    code: 'L6',
+    label: 'L6 Architecture',
+    definition: 'Design multi-system infrastructure under reliability, security, and financial constraints; justify trade-offs.',
+    proofBar: 'Written ADRs/RFCs, threat models, blast-radius isolation, and unit-economics models.',
+    antiConfusionRule: 'Top 1% Staff / Principal / AI Infrastructure Architect standard.',
+  },
+];
+
+export interface TopTierCompetencyItem {
+  id: number;
+  area: string;
+  placementTag: SequencePlacementTag;
+  whyItMatters: string;
+  whenToLearn: string;
+  prerequisites: string;
+  expectedDepth: string;
+  practicalEvidence: string;
+  careerRelevance: string;
+}
+
+export const TOP_TIER_COMPETENCY_MAP: TopTierCompetencyItem[] = [
+  {
+    id: 1,
+    area: '1. Linux Internals & Systems Engineering',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Every container, Kubernetes node, and GPU host runs Linux; 90%+ of real outages show up as OS, disk, process, signal, or cgroup failures.',
+    whenToLearn: 'Core L4 in M2 -> deeper cgroups/perf/eBPF awareness in M6 and L5 Post-M7.',
+    prerequisites: 'Terminal & RHEL administration (`M2` 2.4-2.6).',
+    expectedDepth: 'L4 Operational (Core M2-M6) -> L5-L6 Advanced Internals (Post-M7).',
+    practicalEvidence: '8 solved OS/Network RCA drills + k6/perf saturation & cgroup throttling diagnostic note.',
+    careerRelevance: 'Essential across Junior Linux/Cloud Ops through Staff AI Kernel/Host tuning.',
+  },
+  {
+    id: 2,
+    area: '2. Networking & Distributed Systems',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Bridges OS CLI to cloud VPCs, Kubernetes Ingress/DNS, TLS failures, retries/backpressure, and multi-region failover.',
+    whenToLearn: 'HTTP/DNS in M2 -> Cloud/K8s Networking Bridge in M4 -> Distributed failure modes in M5-M7 -> RDMA Post-M7.',
+    prerequisites: 'Linux sockets (`ss/dig`), HTTP/REST fundamentals.',
+    expectedDepth: 'L4 Operational (`M2-M4`) -> L5-L6 Multi-Region/Distributed (`M6-Post-M7`).',
+    practicalEvidence: 'Client->DNS->TLS->Ingress->Service->Pod trace + Valkey dependency failure/recovery simulation.',
+    careerRelevance: 'Top blocker separating real SRE/Platform engineers from script copiers (75% in SRE JDs).',
+  },
+  {
+    id: 3,
+    area: '3. Cloud & Infrastructure Architecture',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Standardizes reproducible VPC, IAM, remote state, multi-environment promotion, and blast-radius isolation.',
+    whenToLearn: 'Cost checklist M4 -> Terraform/AWS VPC & IAM in M5 -> Multi-env & Capstone M6-M7.',
+    prerequisites: 'Networking Bridge (`M4`) + Git/CI gates (`M3`).',
+    expectedDepth: 'L4-L5 Advanced (`M5-M7`) -> L6 Landing Zones & Self-Service (`Post-M7`).',
+    practicalEvidence: 'Modular Terraform Plan-in-PR + AWS S3 remote state + verified Cost-Aware teardown + ADRs #4-#5.',
+    careerRelevance: 'Core hiring signal in 76%-84% of Platform & DevOps postings.',
+  },
+  {
+    id: 4,
+    area: '4. Advanced Kubernetes & Platform Engineering',
+    placementTag: 'Introduce Conceptually',
+    whyItMatters: 'Elevates single-app deployments into governed multi-tenant Golden Paths without drowning in premature Backstage/Crossplane bloat.',
+    whenToLearn: 'Core Kind/Probes/Ingress M4 -> Helm/Kustomize M5 -> Argo CD/Kyverno/Multi-Tenancy M6 -> IDP/Crossplane after M7.',
+    prerequisites: 'Docker (`M3`), Cloud Networking (`M4`), Terraform (`M5`).',
+    expectedDepth: 'L4 Operational (`M4-M5`) -> L5 Platform Guardrails (`M6-M7`) -> L6 IDP/Operators (`Post-M7`).',
+    practicalEvidence: '3 Kind failure RCAs (`M4`) + Argo CD drift recovery & Kyverno policy rejection (`M6`) + M7 Golden Path repo.',
+    careerRelevance: 'Platform Staff+ JDs show 70.3% K8s + 23.4% IDP/Crossplane vs ~2% at entry DevOps.',
+  },
+  {
+    id: 5,
+    area: '5. SRE, Observability, SLOs & Incident Mgmt',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Top #1 SRE competency (94.2% in sample); turns reactive alerting into measurable error budgets, fast RCA, and proven recovery.',
+    whenToLearn: 'Golden Signals M4 -> Loki+trace_id M5 -> SLIs/SLOs/Error Budgets/DR/Postmortems M6 -> OTel depth Post-M7.',
+    prerequisites: 'API endpoints (`M3`), containerized service (`M4`).',
+    expectedDepth: 'L4 (`M4-M5`) -> L5 SRE Operations (`M6-M7`) -> L6 Distributed OTel (`Post-M7`).',
+    practicalEvidence: 'Live Grafana freshness/latency panel + timed Backup/Restore DR drill + Blameless Postmortem.',
+    careerRelevance: 'Separates resilient SREs (`Canonical/Grafana/Procore` tier) from firefighting ops.',
+  },
+  {
+    id: 6,
+    area: '6. Security Engineering & Supply Chain Security',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Highest cross-market signal (84%-90% DevOps/Platform; 57.8% Staff+); secures secrets, images, IaC, and AI-assisted PRs deterministically.',
+    whenToLearn: 'Day-1 secrets/permissions M2 -> gitleaks + Trivy M3-M4 -> Cosign + SBOM + Kyverno + Threat Model M6-M7.',
+    prerequisites: 'Git hygiene (`M2`), CI pipelines (`M3`).',
+    expectedDepth: 'L4 Operational (`M3-M4`) -> L5 Supply Chain (`M6-M7`) -> L6 Zero-Trust (`Post-M7`).',
+    practicalEvidence: 'Deliberate leak caught by gitleaks, CRITICAL CVE caught by Trivy, privileged pod blocked by Kyverno, signed OCI artifacts.',
+    careerRelevance: 'Mandatory gate across enterprise Cairo, Gulf, EMEA, and global Platform teams.',
+  },
+  {
+    id: 7,
+    area: '7. Python & Go for Infrastructure Engineering',
+    placementTag: 'Learn After Core',
+    whyItMatters: 'Python (`56-70%`) powers automation & AI control planes; Go (`51.6%` Staff+ / `50%` SRE) builds real K8s controllers, CLIs, and exporters.',
+    whenToLearn: 'Python `L3-L4` in M2-M3; Go **introduced conceptually M6** and built **Hands-on Post-M7** so Go never blocks first-job speed.',
+    prerequisites: 'Python libraries/APIs (`M2-M3`) + K8s API/controllers understanding (`M6-M7`).',
+    expectedDepth: 'Python L4 (`M2-M5`) -> L5 (`Post-M7`); Go L1-L2 (`M6`) -> L4-L5 (`Post-M7`).',
+    practicalEvidence: 'Tested Python Inspector & FastAPI service (`M2-M3`) + Post-M7 Go CLI/Prometheus exporter or minimal controller.',
+    careerRelevance: 'The decisive technical barrier separating Top 1% Staff builders from YAML-only DevOps.',
+  },
+  {
+    id: 8,
+    area: '8. Performance Engineering & Cost Optimization',
+    placementTag: 'Learn Now',
+    whyItMatters: 'Links architecture to latency SLAs (`p95/p99`) and cloud/GPU unit economics (`$/req`, `$/1M tokens`) without runaway cloud bills.',
+    whenToLearn: 'Cost-Aware Checklist M4 -> Terraform FinOps M5 -> k6 saturation + K8s limits M6 -> Token/GPU FinOps Post-M7.',
+    prerequisites: 'Metrics/monitoring (`M4`) + Cloud/K8s provisioning (`M5`).',
+    expectedDepth: 'L3-L4 Cost Hygiene (`M4-M5`) -> L5 Performance & Right-Sizing (`M6-M7`) -> L6 Unit Economics (`Post-M7`).',
+    practicalEvidence: 'AWS Budget Alert + clean teardown log (`M4-M5`) + k6 before/after bottleneck fix + Monthly FinOps Sheet (`M6-M7`).',
+    careerRelevance: 'Appears in 25.0% of AI Infra elite postings & critical for Cloud Architect credibility.',
+  },
+  {
+    id: 9,
+    area: '9. AI/ML Infra, GPU Workloads & Model Serving',
+    placementTag: 'Specialize Later',
+    whyItMatters: 'Top-tier specialization (`vLLM`, `Triton`, `MIG/DCGM`, `LiteLLM` routing, `RDMA`) built squarely atop solid Linux, K8s, Networking, and FinOps.',
+    whenToLearn: 'Safe AI SDLC review (`M1-M4`) + Read-only MCP (`M6`) -> **Formal Stages A-D ONLY after Gate R5 / Module 7 Capstone**.',
+    prerequisites: 'Completed Core (`M1-M7`) + Capstone (`Gate R5`) + solid Python/Go & K8s Telemetry.',
+    expectedDepth: 'L1-L2 Bounded AI Use (`Core`) -> L5-L6 AI Infrastructure Specialization (`Post-M7`).',
+    practicalEvidence: 'Post-M7 served LLM benchmark (TTFT, throughput, VRAM/DCGM dashboard, LiteLLM cost/latency routing & failover).',
+    careerRelevance: 'Directly aligns with Cairo/Dubai/Global AI Platform Engineer -> AI Infrastructure Architect track.',
+  },
+];
+
+export interface CareerDifferentiationItem {
+  tier: string;
+  depthRange: string;
+  coreIdentity: string;
+  mandatoryProofArtifacts: string[];
+  whatSeparatesFromBelow: string;
+}
+
+export const CAREER_DIFFERENTIATION_MATRIX: CareerDifferentiationItem[] = [
+  {
+    tier: '1. Average Engineer',
+    depthRange: 'L1 – L2',
+    coreIdentity: 'Follows tutorials and AI prompts; treats tools as disconnected checklists.',
+    mandatoryProofArtifacts: ['Course completion notes without automated tests or failure handling'],
+    whatSeparatesFromBelow: 'Entry awareness only; fails when DNS breaks, pods loop, or AI output hides a bug.',
+  },
+  {
+    tier: '2. Strong Engineer (Gate R0–R2 Target)',
+    depthRange: 'L3 – L4',
+    coreIdentity: 'Builds clean APIs, containers, and K8s deployments; diagnoses Linux/Net/K8s failures independently.',
+    mandatoryProofArtifacts: ['Python System Inspector', 'HiveBox Phase 3-4 CI/Telemetry', '8 OS/Net + 3 K8s RCAs', 'ADRs #1-#3'],
+    whatSeparatesFromBelow: 'Proves Execute + Explain + Troubleshoot under injected failures rather than passive video checklists.',
+  },
+  {
+    tier: '3. Senior Engineer (Gate R4–R5 Target)',
+    depthRange: 'L4 – L5',
+    coreIdentity: 'Owns IaC modules, pull GitOps, supply-chain security, SLOs, DR drills, and FinOps end-to-end.',
+    mandatoryProofArtifacts: ['Standalone Module 7 Capstone Repo', 'Cosign + Kyverno admission proofs', 'Timed DR Restore + Blameless Postmortem', 'FinOps Sheet'],
+    whatSeparatesFromBelow: 'Enforces deterministic guardrails, recovers real state drift/data loss within RTO/RPO, and quantifies cost.',
+  },
+  {
+    tier: '4. Staff / Principal Engineer (Market B Top 1%)',
+    depthRange: 'L5 – L6',
+    coreIdentity: 'Multi-team multiplier: builds Golden Path abstractions in Go/Python, masters Linux/K8s internals & systemic reliability.',
+    mandatoryProofArtifacts: ['Custom Go CLI/K8s Controller or Exporter', 'k6/eBPF tail-latency profiling case study', 'Cross-team Architecture RFCs', 'Zero-trust org standards'],
+    whatSeparatesFromBelow: '51.6% of Staff+ roles require Go/Rust/C++ + 46.9% explicit Architecture trade-offs beyond YAML operations.',
+  },
+  {
+    tier: '5. Top-Tier Architect (Platform / AI Infra)',
+    depthRange: 'L6 Architecture',
+    coreIdentity: 'Designs multi-region platforms and GPU/LLM inference clusters balancing latency, reliability, security, and token/cloud unit economics.',
+    mandatoryProofArtifacts: ['Production-grade AI Serving Platform (`vLLM` + `LiteLLM` + `DCGM` + `MIG`)', 'Threat Model & Failover Matrix', 'Cost/1M-Tokens Capacity Model'],
+    whatSeparatesFromBelow: 'Architects complete distributed compute + inference systems grounded in hard physics, OS/network limits, and financial ROI.',
+  },
+];
+
+export interface MarketMobilityTrackItem {
+  market: string;
+  observed60dCount: string;
+  roleSplit: string;
+  visaAndArrangement: string;
+  flightAndFrequentVisitReality: string;
+  compensationAndNetNotes: string;
+  strategicVerdict: string;
+}
+
+export const THREE_MARKET_MOBILITY_MATRIX: MarketMobilityTrackItem[] = [
+  {
+    market: 'Market 1: Egypt-Based (Local / Hybrid / Remote-in-Egypt)',
+    observed60dCount: '50 Verified Eligible (out of 50)',
+    roleSplit: 'Platform: 9 · SRE: 8 · DevOps: 33',
+    visaAndArrangement: 'Zero visa friction; Cairo/Alexandria hybrid or 100% Remote-Egypt (`Powerprozesse`, `FullStack`, `Canonical`, `Henkel`, `SDG Group`, `Thndr`).',
+    flightAndFrequentVisitReality: 'Maximum family proximity (same timezone UTC+2; domestic travel only).',
+    compensationAndNetNotes: 'Salaries Not Listed in 50/50 scraped postings; lowest living baseline allowing rapid technical savings/runway while passing R0-R5.',
+    strategicVerdict: 'Eligible — Primary launchpad for Gates R0-R2 without relocation delays.',
+  },
+  {
+    market: 'Market 2: Global Remote (Work from Egypt Worldwide)',
+    observed60dCount: '1 Eligible + 1 EMEA w/ cond. (38 Unverified · 6 Ineligible)',
+    roleSplit: 'Total 46 -> Platform: 10 · SRE: 20 · DevOps: 16',
+    visaAndArrangement: 'Global EOR (`Remote.com/Deel`) or B2B contractor (`Jibble Group Worldwide HQ` Eligible; `Abnormal EMEA` EOR check). No relocation required.',
+    flightAndFrequentVisitReality: 'Ideal for family proximity (live in Egypt year-round while earning cross-border income; optional occasional travel).',
+    compensationAndNetNotes: 'World remote benchmarks (`USD` / `GBP` / `EUR`) offer top purchasing-power arbitrage in Egypt; verify exact net contractor tax compliance.',
+    strategicVerdict: 'Eligible / Conditions — Highest ROI once Platform/SRE seniority (`Gate R4-R5+`) is proven.',
+  },
+  {
+    market: 'Market 3A: Relocation — Gulf (UAE / KSA / GCC)',
+    observed60dCount: '14 Eligible w/ cond. · 1 Unverified (out of 15)',
+    roleSplit: 'High DevOps / Cloud / AI Platform enterprise & consultancy demand (`DICETEK`, `Tungsten`, `Devsinc`, `Codvo.ai`)',
+    visaAndArrangement: 'On-site/Hybrid; employer-sponsored resident work visas are standard market practice, though silent in scraped JDs (confirm package explicitly).',
+    flightAndFrequentVisitReality: 'Best International Frequent-Visit Score: ~2.5–3.5h direct high-frequency flights to Cairo/Alexandria — monthly or long-weekend visits practical.',
+    compensationAndNetNotes: '0% personal income tax; salaries Not Listed in scraped JDs (validate housing cost vs net savings + annual flight allowance).',
+    strategicVerdict: 'Eligible with conditions — Strongest physical relocation balance for frequent Egypt family visits.',
+  },
+  {
+    market: 'Market 3B: Relocation — Europe & UK',
+    observed60dCount: '37 Eligible w/ cond. · 4 Ineligible · 3 Unverified (out of 44)',
+    roleSplit: 'Strong SRE & Platform depth (`Grafana Labs`, `GitLab`, `Dataiku`, `Ledgy`)',
+    visaAndArrangement: 'Requires Skilled Worker / EU Blue Card visa sponsorship confirmation + confirming hybrid work-from-abroad days.',
+    flightAndFrequentVisitReality: 'Moderate Frequent-Visit Score: ~3.5–5.5h direct flights to Egypt; practical every 1–2 months IF hybrid/remote-abroad days allow.',
+    compensationAndNetNotes: 'Disclosed sample gross bands: UK DevOps `GBP 60k–75k/yr`, UK Sr SRE `GBP 94.5k–113.4k/yr`, DE DevOps `EUR 40k–97k/yr` (before ~30–45% tax/rent estimates).',
+    strategicVerdict: 'Eligible with conditions — Strong career growth; negotiate explicit visa & annual remote-from-Egypt allowance.',
+  },
+  {
+    market: 'Market 3C: Relocation — North America & East Asia (US / CA / APAC)',
+    observed60dCount: '66 Eligible w/ cond. · 8 Ineligible · 13+ Unverified',
+    roleSplit: 'Dominated by Senior/Staff/Principal SRE, Platform & AI Infra',
+    visaAndArrangement: 'Strict visa barriers (`H-1B/L-1/O-1`); clearance/US-Person roles (`8+`) explicitly Ineligible.',
+    flightAndFrequentVisitReality: 'Low Frequent-Visit Feasibility: ~11–14h+ long-haul flights, expensive tickets & jet lag make monthly/bi-monthly Egypt trips impractical.',
+    compensationAndNetNotes: 'Highest gross bands (`USD 115k–314k/yr`, e.g. `GitLab`, `Google`, `Ethos`), offset by high local taxes/housing/flights.',
+    strategicVerdict: 'Eligible with conditions — Prioritize Market 2 Global Remote roles with these orgs before physical relocation.',
+  },
+];
+
+export interface AiInfraStageItem {
+  stage: string;
+  title: string;
+  prerequisites: string;
+  coreTechnologies: string[];
+  engineeringFocus: string;
+  measurableArtifact: string;
+}
+
+export const AI_INFRA_SPECIALIZATION_STAGES: AiInfraStageItem[] = [
+  {
+    stage: 'Stage A',
+    title: 'GPU Systems, Linux Kernel & Driver Foundations',
+    prerequisites: 'Passed Gate R5 (M7 Capstone) + L4-L5 Linux (`cgroups`, containers, systemd)',
+    coreTechnologies: ['NVIDIA Drivers & CUDA Toolkit', 'NVIDIA Container Toolkit', 'Kubernetes GPU Operator', 'nvidia-smi & Device Plugins'],
+    engineeringFocus: 'Understand host-to-container GPU passthrough, VRAM sizing, PCIe vs NVLink topology, and thermal/OOM failure modes.',
+    measurableArtifact: 'Reproducible GPU container runtime diagnostic lab + node driver/runtime failure recovery playbook.',
+  },
+  {
+    stage: 'Stage B',
+    title: 'Production Model Serving & Inference Engines',
+    prerequisites: 'Stage A + L4 Python/FastAPI + Prometheus telemetry (`M4-M5`)',
+    coreTechnologies: ['vLLM', 'Triton Inference Server', 'PagedAttention / KV-Cache', 'Continuous Batching & Quantization'],
+    engineeringFocus: 'Optimize Time-To-First-Token (TTFT), Inter-Token Latency (TPOT), throughput (`tokens/sec`), and graceful queue backpressure.',
+    measurableArtifact: 'Live benchmark comparing batching/quantization profiles with latency histograms (`p50/p95/p99`) & load-shedding tests.',
+  },
+  {
+    stage: 'Stage C',
+    title: 'GPU Scheduling, Multi-Tenancy, DCGM & High-Perf Networking',
+    prerequisites: 'Stage B + L5 Kubernetes & Networking (`M4-M6`)',
+    coreTechnologies: ['MIG (Multi-Instance GPU)', 'Dynamic Resource Allocation (DRA)', 'NVIDIA DCGM Exporter + Grafana', 'RDMA / RoCEv2 / InfiniBand Concepts'],
+    engineeringFocus: 'Prevent idle GPU waste via MIG partitioning, track SM occupancy & ECC memory errors in DCGM, and diagnose tail-latency jitter.',
+    measurableArtifact: 'Kubernetes multi-model GPU allocation demo with live DCGM Grafana alerts + MIG contention troubleshooting report.',
+  },
+  {
+    stage: 'Stage D',
+    title: 'Enterprise AI Gateways, Token FinOps & Security Architecture',
+    prerequisites: 'Stages A-C + Security/Supply Chain (`M6`) + ADRs',
+    coreTechnologies: ['LiteLLM / AI Gateway Routing', 'Cost per 1M Tokens FinOps', 'Fallback & Multi-Provider Routing', 'Data Sensitivity & Prompt/Tool Sandboxing'],
+    engineeringFocus: 'Route workloads across self-hosted open models and external APIs driven by latency SLA, cost/1M tokens, PII boundaries, and circuit-breakers.',
+    measurableArtifact: 'Full AI Platform Capstone Extension (`vLLM` + `LiteLLM` + `DCGM` + `Cost/1M-token dashboard` + Security Threat Model & ADRs).',
+  },
+];
+
+export interface CloudSecFinOpsItem {
+  pillar: 'Cloud Security' | 'Supply Chain' | 'Kubernetes Guardrails' | 'FinOps & Cost Control';
+  stageIntroduced: string;
+  controlsAndTools: string;
+  failureOrAbusePrevented: string;
+  verificationGate: string;
+}
+
+export const CLOUD_SECURITY_FINOPS_MATRIX: CloudSecFinOpsItem[] = [
+  {
+    pillar: 'Cloud Security',
+    stageIntroduced: 'M4 Networking -> M5 AWS IAM/VPC',
+    controlsAndTools: 'Least-privilege IAM roles, OIDC federated CI auth (zero long-lived AWS keys in GitHub), private subnets, explicit SG/NACL rules.',
+    failureOrAbusePrevented: 'Credential exfiltration, wide `0.0.0.0/0` admin exposure, lateral blast radius across cloud accounts.',
+    verificationGate: '`Trivy config` + IAM policy dry-run + 0 static AWS keys.',
+  },
+  {
+    pillar: 'Supply Chain',
+    stageIntroduced: 'M3 CI -> M6 Release',
+    controlsAndTools: 'Separated `gitleaks` (git history) + `Trivy fs/image` (CVEs) + `SBOM` + keyless `Cosign` OCI signatures + `Dependabot` + pinned SHAs.',
+    failureOrAbusePrevented: 'Committed API keys, vulnerable base images, tampered container tags, mutable action hijacking.',
+    verificationGate: 'Failing secret/CVE test PRs blocked; signed images verified cleanly pre-deploy.',
+  },
+  {
+    pillar: 'Kubernetes Guardrails',
+    stageIntroduced: 'M4 Probes/Limits -> M6 Kyverno',
+    controlsAndTools: '`non-root` containers, read-only rootfs, dropped capabilities, `ResourceQuota`, `LimitRange`, `NetworkPolicy` default-deny, `Kyverno` policies.',
+    failureOrAbusePrevented: 'Privileged container escapes, noisy-neighbor OOM storms, unrestricted cross-namespace sniffing.',
+    verificationGate: 'Kyverno rejects privileged test Pod; NetworkPolicy blocks unauthorized cross-ns curl.',
+  },
+  {
+    pillar: 'FinOps & Cost Control',
+    stageIntroduced: 'M4 Checklist -> M5 Terraform -> M6 K8s -> Post-M7 GPU',
+    controlsAndTools: 'Pre-lab resource inventory, AWS Budget Alerts (`$1/$5/$10`), verified `terraform destroy`, K8s `requests/limits` right-sizing, Spot/GPU utilization.',
+    failureOrAbusePrevented: 'Silent orphan NAT Gateways (`~$32/mo` each), idle Load Balancers, over-provisioned K8s/GPU nodes.',
+    verificationGate: 'Filled Cost-Aware Checklist + Budget Alert proof + before/after monthly cost & CPU/RAM optimization sheet.',
+  },
+];
+
+export interface SprintClosureItem {
+  phase: 'P0' | 'P1-A' | 'P1-B' | 'P2';
+  deliverable: string;
+  websiteStatus: 'Completed';
+  learnerStatusNote: string;
+  evidenceAnchor: string;
+}
+
+export const SPRINT_CLOSURE_INVENTORY: SprintClosureItem[] = [
+  {
+    phase: 'P0',
+    deliverable: '5-Dimension Progress Ledger, Baseline Separation, M1 AI Gate & M2 Operational Foundations',
+    websiteStatus: 'Completed',
+    learnerStatusNote: 'M1 Needs Review · M2 In Progress · HiveBox P1 Needs Review / P2 Completed (CLI)',
+    evidenceAnchor: '/sre-dev + /foundations/module-01..02',
+  },
+  {
+    phase: 'P1-A',
+    deliverable: 'Modules 3–4 Extensions, HiveBox P1–P4 Specs, Career Evidence Gates (R0–R5) & Market Archive',
+    websiteStatus: 'Completed',
+    learnerStatusNote: 'M3-M4 Not Started (locked behind Gate R0 closure)',
+    evidenceAnchor: '/foundations/module-03..04 + /sre-dev/career-readiness',
+  },
+  {
+    phase: 'P1-B',
+    deliverable: 'Modules 5–7 Extensions, HiveBox P5–P7 Blueprint, M7 Standalone Capstone, 6-Depth L1-L6, 9-Area Competency Map & 3-Market Mobility',
+    websiteStatus: 'Completed',
+    learnerStatusNote: 'M5-M7 Not Started (locked sequentially after M4 / Gate R2)',
+    evidenceAnchor: '/foundations/module-05..07 + /projects/hivebox + /sre-dev/platform-and-sre',
+  },
+  {
+    phase: 'P2',
+    deliverable: 'Post-M7 AI Infrastructure Track (Stages A–D), Cloud Security & FinOps Matrix & Final Sprint Verification',
+    websiteStatus: 'Completed',
+    learnerStatusNote: 'Post-M7 Deferred — unlocks ONLY after passing Gate R5 (Module 7 Capstone)',
+    evidenceAnchor: '/sre-dev/ai-infrastructure + /sre-dev/cloud-security-finops',
+  },
+];

@@ -440,3 +440,425 @@ Quiz component
   padding: 0.1rem 0.4rem !important;
   font-size: 1rem;
 }
+
+/* ==================== SRE Dev Track Styles ==================== */
+.sre-home-strip {
+  padding: 2rem 0;
+  background-color: var(--ifm-background-surface-color, #f8faf6);
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.sre-home-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.sre-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sre-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sre-banner-standard {
+  border-left: 4px solid var(--ifm-color-primary);
+  background-color: var(--ifm-background-surface-color, #f7f9f5);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme='dark'] .sre-banner-standard {
+  background-color: #242922;
+}
+
+.sre-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.sre-grid-4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .sre-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sre-split-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.sre-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background-color: var(--ifm-card-background-color, var(--ifm-background-color));
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.sre-card-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 0.35rem;
+}
+
+.sre-card-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.sre-card-note {
+  font-size: 0.88rem;
+  margin: 0.6rem 0 0;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.sre-badge-row,
+.sre-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.sre-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sre-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sre-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.sre-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.sre-table-wrap .sre-table {
+  display: table;
+  margin-bottom: 0;
+}
+
+.sre-table th,
+.sre-table td {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  vertical-align: top;
+}
+
+.sre-caveat {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.sre-compact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sre-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sre-mini-meta {
+  font-size: 0.84rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-top: 0.25rem;
+}
+
+.sre-ordered-list {
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+
+.sre-badge,
+.sre-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sre-badge--original {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #a5d6a7;
+}
+
+.sre-badge--extension {
+  background: #e3f2fd;
+  color: #0d47a1;
+  border: 1px solid #90caf9;
+}
+
+.sre-badge--future {
+  background: #f3e5f5;
+  color: #4a148c;
+  border: 1px solid #ce93d8;
+}
+
+.sre-status--completed {
+  background: #e6f4ea;
+  color: #137333;
+  border: 1px solid #a8dab5;
+}
+
+.sre-status--progress {
+  background: #fef7e0;
+  color: #8a5300;
+  border: 1px solid #f6d372;
+}
+
+.sre-status--review {
+  background: #fff0e6;
+  color: #a14200;
+  border: 1px solid #f5b990;
+}
+
+.sre-status--notstarted {
+  background: #f1f3f4;
+  color: #3c4043;
+  border: 1px solid #dadce0;
+}
+
+.sre-status--blocked {
+  background: #fce8e6;
+  color: #a50e0e;
+  border: 1px solid #f6aea9;
+}
+
+.sre-status--planned {
+  background: #ede7f6;
+  color: #4527a0;
+  border: 1px solid #d1c4e9;
+}
+
+.sre-diagram-card {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  background-color: var(--ifm-background-surface-color, #fafcf8);
+  text-align: center;
+}
+
+.sre-diagram-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.65rem;
+}
+
+.sre-depth--handson {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #81c784;
+}
+
+.sre-depth--understand {
+  background: #e3f2fd;
+  color: #0d47a1;
+  border: 1px solid #90caf9;
+}
+
+.sre-depth--awareness {
+  background: #fff8e1;
+  color: #7c4d00;
+  border: 1px solid #ffd54f;
+}
+
+.sre-depth--deferred {
+  background: #f3e5f5;
+  color: #4a148c;
+  border: 1px solid #ce93d8;
+}
+
+.sre-gates-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sre-gate-card .sre-badge,
+.sre-banner-standard code,
+.sre-comp-card code {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.sre-comp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 100%;
+  border-top: 3px solid var(--ifm-color-primary);
+}
+
+.sre-comp-card .sre-list-head {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+@media (min-width: 900px) {
+  .sre-gates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-theme='dark'] .sre-card {
+  background-color: #1e2226;
+  border-color: #363b42;
+}
+
+[data-theme='dark'] .sre-diagram-card {
+  background-color: #1e2226;
+  border-color: #363b42;
+}
+
+.sre-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  background-color: var(--ifm-background-surface-color);
+  margin-bottom: 1rem;
+}
+
+.sre-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.8rem;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sre-tab:hover {
+  text-decoration: none;
+  background-color: var(--ifm-color-emphasis-100);
+  border-color: var(--ifm-color-emphasis-300);
+}
+
+.sre-tab--active {
+  background-color: var(--ifm-color-primary);
+  color: #ffffff !important;
+  border-color: var(--ifm-color-primary);
+}
+
+.sre-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.sre-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background-color: var(--ifm-color-emphasis-200);
+  overflow: hidden;
+}
+
+.sre-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ifm-color-primary), #15803d);
+  transition: width 0.25s ease;
+}
+
+.sre-progress-fill--active {
+  background: linear-gradient(90deg, #2563eb, #0284c7);
+}
+
+.sre-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+[data-theme='dark'] .sre-tabs {
+  background-color: #1e2226;
+  border-color: #363b42;
+}
+
+[data-theme='dark'] .sre-tab--active {
+  color: #111827 !important;
+}
