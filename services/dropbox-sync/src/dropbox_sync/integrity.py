@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 from dropbox_sync.config import DEFAULT_FOLDER_PREFIX, normalize_folder_prefix
 from dropbox_sync.db import SyncStore
-from dropbox_sync.dropbox_client import DropboxClient
+from dropbox_sync.dropbox_client import DropboxClient, DropboxNotFoundError
 from dropbox_sync.models import (
     DropboxEntry,
     IncidentType,
@@ -127,6 +127,7 @@ def _make_incident(
     expected_content_hash: str | None = None,
     observed_content_hash: str | None = None,
     severity: str = "critical",
+    epoch: str | None = None,
 ) -> IntegrityIncident:
     alert_json = _build_alert_payload(
         incident_type=incident_type,
@@ -141,7 +142,13 @@ def _make_incident(
         details=details,
         timestamp=now,
     )
+    incident_key = (
+        f"{incident_type}:{path_lower}:{related_path_lower or ''}:"
+        f"{file_id or ''}:{expected_rev or ''}:{observed_rev or ''}:"
+        f"{observed_content_hash or ''}:{epoch or ''}"
+    )
     return IntegrityIncident(
+        incident_key=incident_key,
         incident_type=incident_type,
         severity="critical" if severity == "critical" else "high",
         path_lower=path_lower,
@@ -281,14 +288,19 @@ async def process_entries(
     existing_by_path: dict[str, TrackedFile] = {
         item.path_lower: item for item in store.list_tracked_files()
     }
-    existing_by_file_id: dict[str, TrackedFile] = {
-        item.file_id: item for item in existing_by_path.values() if item.file_id
-    }
+    existing_by_file_id: dict[str, TrackedFile] = {}
+    for item in existing_by_path.values():
+        if not item.file_id:
+            continue
+        prev = existing_by_file_id.get(item.file_id)
+        if prev is None or (prev.status != "active" and item.status == "active"):
+            existing_by_file_id[item.file_id] = item
 
     pending_inserts: dict[str, TrackedFile] = {}
     pending_updates: dict[str, TrackedFile] = {}
     processing_events: list[ProcessingEvent] = []
     incidents: list[IntegrityIncident] = []
+    seen_incident_keys: set[str] = set()
     accepted_events: list[SanitizedProgressEvent] = []
     rejected_paths: list[str] = []
     unchanged_count = 0
@@ -305,6 +317,33 @@ async def process_entries(
             or pending_inserts.get(path_lower)
             or existing_by_path.get(path_lower)
         )
+
+    def _record_incident(inc: IntegrityIncident) -> None:
+        if inc.incident_key in seen_incident_keys:
+            return
+        if store.has_incident_key(inc.incident_key):
+            return
+        seen_incident_keys.add(inc.incident_key)
+        incidents.append(inc)
+
+    def _drop_tentative_acceptance(path_lower: str) -> None:
+        accepted_events[:] = [ev for ev in accepted_events if ev.source_path.lower() != path_lower]
+        processing_events[:] = [
+            ev
+            for ev in processing_events
+            if not (ev.path_lower == path_lower and ev.event_type == "progress_update")
+        ]
+
+    def _quarantine_tracked(path_lower: str, base_record: TrackedFile) -> None:
+        _drop_tentative_acceptance(path_lower)
+        quarantined_row = base_record.model_copy(
+            update={"status": "quarantined", "last_seen_at": now}
+        )
+        if path_lower in existing_by_path:
+            pending_updates[path_lower] = quarantined_row
+        else:
+            pending_inserts[path_lower] = quarantined_row
+            pending_updates.pop(path_lower, None)
 
     for entry in file_entries:
         path_lower = entry.path_lower
@@ -327,6 +366,20 @@ async def process_entries(
             rejected_paths.append(path_lower)
             continue
 
+        # 0. Idempotent check: already-quarantined exact file version at this path.
+        existing_at_path = _current_tracked(path_lower)
+        if (
+            existing_at_path is not None
+            and existing_at_path.status == "quarantined"
+            and _same_file_version(existing_at_path, entry)
+        ):
+            unchanged_count += 1
+            if path_lower in existing_by_path:
+                pending_updates[path_lower] = existing_at_path.model_copy(
+                    update={"last_seen_at": now}
+                )
+            continue
+
         # 1. Check rename first: same file_id appearing at a different path.
         existing_for_id = existing_by_file_id.get(entry.file_id) if entry.file_id else None
         if existing_for_id is not None and existing_for_id.path_lower != path_lower:
@@ -345,17 +398,19 @@ async def process_entries(
                 observed_content_hash=entry.content_hash,
                 details=(f"Historical tracked file moved/renamed from {old_path} to {path_lower}."),
                 now=now,
+                epoch=(
+                    existing_for_id.rebaselined_at.isoformat()
+                    if existing_for_id.rebaselined_at
+                    else existing_for_id.baseline_established_at.isoformat()
+                ),
             )
-            incidents.append(inc)
+            _record_incident(inc)
             logger.warning(
                 "Detected historical file rename; quarantining",
                 extra={"path_lower": old_path, "related_path_lower": path_lower},
             )
 
-            quarantined_old = existing_for_id.model_copy(
-                update={"status": "quarantined", "last_seen_at": now}
-            )
-            pending_updates[old_path] = quarantined_old
+            _quarantine_tracked(old_path, existing_for_id)
 
             quarantined_new = TrackedFile(
                 path_lower=path_lower,
@@ -368,10 +423,7 @@ async def process_entries(
                 baseline_established_at=existing_for_id.baseline_established_at,
                 last_seen_at=now,
             )
-            if path_lower in existing_by_path:
-                pending_updates[path_lower] = quarantined_new
-            else:
-                pending_inserts[path_lower] = quarantined_new
+            _quarantine_tracked(path_lower, quarantined_new)
 
             processing_events.append(
                 ProcessingEvent(
@@ -411,11 +463,14 @@ async def process_entries(
                         f"expected {existing.file_id}, observed {entry.file_id}."
                     ),
                     now=now,
+                    epoch=(
+                        existing.rebaselined_at.isoformat()
+                        if existing.rebaselined_at
+                        else existing.baseline_established_at.isoformat()
+                    ),
                 )
-                incidents.append(inc)
-                pending_updates[path_lower] = existing.model_copy(
-                    update={"status": "quarantined", "last_seen_at": now}
-                )
+                _record_incident(inc)
+                _quarantine_tracked(path_lower, existing)
                 processing_events.append(
                     ProcessingEvent(
                         job_id=job_id,
@@ -456,15 +511,18 @@ async def process_entries(
                     f"(expected rev={existing.rev}, observed rev={entry.rev})."
                 ),
                 now=now,
+                epoch=(
+                    existing.rebaselined_at.isoformat()
+                    if existing.rebaselined_at
+                    else existing.baseline_established_at.isoformat()
+                ),
             )
-            incidents.append(inc)
+            _record_incident(inc)
             logger.warning(
                 "Detected historical file modification; quarantining",
                 extra={"path_lower": path_lower, "incident_type": incident_type},
             )
-            pending_updates[path_lower] = existing.model_copy(
-                update={"status": "quarantined", "last_seen_at": now}
-            )
+            _quarantine_tracked(path_lower, existing)
             processing_events.append(
                 ProcessingEvent(
                     job_id=job_id,
@@ -481,7 +539,28 @@ async def process_entries(
             continue
 
         # 3. Genuinely new file under approved prefix -> download, validate, discard body.
-        raw_bytes = await client.download_file(entry.path_lower)
+        try:
+            raw_bytes = await client.download_file(entry.path_lower)
+        except DropboxNotFoundError:
+            rejected_paths.append(path_lower)
+            processing_events.append(
+                ProcessingEvent(
+                    job_id=job_id,
+                    event_type="rejected_update",
+                    path_lower=path_lower,
+                    file_id=entry.file_id,
+                    rev=entry.rev,
+                    content_hash=entry.content_hash,
+                    status="rejected",
+                    error_code="missing_during_download",
+                    created_at=now,
+                )
+            )
+            logger.warning(
+                "File disappeared on Dropbox before download completed during sync",
+                extra={"path_lower": path_lower},
+            )
+            continue
         try:
             validated = validate_progress_markdown(
                 entry.path_display,
@@ -565,15 +644,18 @@ async def process_entries(
             expected_content_hash=existing.content_hash,
             details=f"Historical tracked file deleted at {path_lower}.",
             now=now,
+            epoch=(
+                existing.rebaselined_at.isoformat()
+                if existing.rebaselined_at
+                else existing.baseline_established_at.isoformat()
+            ),
         )
-        incidents.append(inc)
+        _record_incident(inc)
         logger.warning(
             "Detected historical file deletion; quarantining",
             extra={"path_lower": path_lower},
         )
-        pending_updates[path_lower] = existing.model_copy(
-            update={"status": "quarantined", "last_seen_at": now}
-        )
+        _quarantine_tracked(path_lower, existing)
         processing_events.append(
             ProcessingEvent(
                 job_id=job_id,
@@ -607,11 +689,14 @@ async def process_entries(
                     f"Historical active file {path_lower} missing during cursor recovery scan."
                 ),
                 now=now,
+                epoch=(
+                    existing.rebaselined_at.isoformat()
+                    if existing.rebaselined_at
+                    else existing.baseline_established_at.isoformat()
+                ),
             )
-            incidents.append(inc)
-            pending_updates[path_lower] = existing.model_copy(
-                update={"status": "quarantined", "last_seen_at": now}
-            )
+            _record_incident(inc)
+            _quarantine_tracked(path_lower, existing)
             processing_events.append(
                 ProcessingEvent(
                     job_id=job_id,

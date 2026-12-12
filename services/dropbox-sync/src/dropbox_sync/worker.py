@@ -174,13 +174,8 @@ class SyncWorker:
             )
         cursor = self._store.get_cursor()
         if cursor is None:
-            page = await self._client.list_folder(
-                self._settings.dropbox_api_folder_path,
-                recursive=True,
-                include_deleted=True,
-            )
-        else:
-            page = await self._client.list_folder_continue(cursor)
+            return await self._recover_invalid_cursor(job)
+        page = await self._client.list_folder_continue(cursor)
 
         last_result = await process_entries(
             page.entries,

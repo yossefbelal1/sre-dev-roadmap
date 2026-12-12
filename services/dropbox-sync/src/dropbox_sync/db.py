@@ -143,8 +143,16 @@ CREATE TABLE IF NOT EXISTS rebaseline_audit (
 );
 """
 
+_MIGRATION_V2_SQL = """
+ALTER TABLE integrity_incidents ADD COLUMN incident_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_integrity_incidents_key
+    ON integrity_incidents(incident_key)
+    WHERE incident_key IS NOT NULL;
+"""
+
 _MIGRATIONS: tuple[tuple[int, str, str], ...] = (
     (1, "initial_dropbox_sync_schema", _MIGRATION_V1_SQL),
+    (2, "add_incident_key_idempotency", _MIGRATION_V2_SQL),
 )
 
 
@@ -330,6 +338,7 @@ class SyncStore:
     def _row_to_incident(self, row: sqlite3.Row) -> IntegrityIncident:
         return IntegrityIncident(
             id=int(row["id"]),
+            incident_key=str(row["incident_key"]) if row["incident_key"] is not None else "",
             incident_type=str(row["incident_type"]),  # type: ignore[arg-type]
             severity=str(row["severity"]),  # type: ignore[arg-type]
             path_lower=str(row["path_lower"]),
@@ -635,6 +644,17 @@ class SyncStore:
             ).fetchall()
             return [self._row_to_incident(r) for r in rows]
 
+    def has_incident_key(self, incident_key: str) -> bool:
+        """Return whether an incident with this deterministic key is already stored."""
+        if not incident_key:
+            return False
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT 1 FROM integrity_incidents WHERE incident_key = ? LIMIT 1;",
+                (incident_key,),
+            ).fetchone()
+            return row is not None
+
     def list_rebaseline_audits(self) -> list[dict[str, Any]]:
         """List explicit manual rebaseline audit records."""
         with self._lock:
@@ -807,14 +827,15 @@ class SyncStore:
             for inc in incidents:
                 conn.execute(
                     """
-                    INSERT INTO integrity_incidents (
-                        incident_type, severity, path_lower, related_path_lower, file_id,
-                        expected_rev, observed_rev, expected_content_hash,
+                    INSERT OR IGNORE INTO integrity_incidents (
+                        incident_key, incident_type, severity, path_lower, related_path_lower,
+                        file_id, expected_rev, observed_rev, expected_content_hash,
                         observed_content_hash, details, quarantined,
                         alert_payload_json, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                     """,
                     (
+                        inc.incident_key,
                         inc.incident_type,
                         inc.severity,
                         inc.path_lower,

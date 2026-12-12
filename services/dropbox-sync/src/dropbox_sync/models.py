@@ -116,6 +116,7 @@ class IntegrityIncident(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: int | None = None
+    incident_key: str = ""
     incident_type: IncidentType
     severity: IncidentSeverity = "critical"
     path_lower: str
@@ -129,6 +130,18 @@ class IntegrityIncident(BaseModel):
     quarantined: bool = True
     alert_payload_json: str
     created_at: datetime
+
+    @model_validator(mode="after")
+    def _ensure_incident_key(self) -> IntegrityIncident:
+        if not self.incident_key:
+            default_key = (
+                f"{self.incident_type}:{self.path_lower}:"
+                f"{self.related_path_lower or ''}:{self.file_id or ''}:"
+                f"{self.expected_rev or ''}:{self.observed_rev or ''}:"
+                f"{self.observed_content_hash or ''}"
+            )
+            object.__setattr__(self, "incident_key", default_key)
+        return self
 
 
 class SanitizedProgressEvent(BaseModel):

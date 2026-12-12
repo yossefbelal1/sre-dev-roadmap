@@ -30,9 +30,11 @@ def test_sqlite_wal_pragmas_and_idempotent_migrations(
     assert int(foreign_keys) == 1
 
     migrations_first = sync_store.get_applied_migrations()
-    assert len(migrations_first) == 1
-    assert migrations_first[0][0] == 1
-    assert migrations_first[0][1] == "initial_dropbox_sync_schema"
+    assert len(migrations_first) == 2
+    assert [(m[0], m[1]) for m in migrations_first] == [
+        (1, "initial_dropbox_sync_schema"),
+        (2, "add_incident_key_idempotency"),
+    ]
 
     # Re-opening a second SyncStore against the same SQLite DB must be idempotent.
     second_store = SyncStore(
