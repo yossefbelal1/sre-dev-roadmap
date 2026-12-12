@@ -136,12 +136,16 @@ def validate_document(data: Any) -> None:
         "notes",
         "last_updated",
     }
+    opt_item_keys = {"subtopic_coverage"}
 
     for idx, item in enumerate(items):
         if not isinstance(item, dict):
             raise ProgressValidationError(f"items[{idx}] must be an object.")
-        if set(item.keys()) != req_item_keys:
-            raise ProgressValidationError(f"items[{idx}] keys mismatch: {sorted(item.keys())}")
+        keys = set(item.keys())
+        missing_item = req_item_keys - keys
+        extra_item = keys - (req_item_keys | opt_item_keys)
+        if missing_item or extra_item:
+            raise ProgressValidationError(f"items[{idx}] keys mismatch: {sorted(keys)}")
         item_id = item["id"]
         if not isinstance(item_id, str) or not ID_PATTERN.match(item_id):
             raise ProgressValidationError(f"Invalid item id: {item_id!r}")
@@ -193,6 +197,26 @@ def validate_document(data: Any) -> None:
         comp_date = item["completion_date"]
         if comp_date is not None and (not isinstance(comp_date, str) or not DATE_PATTERN.match(comp_date)):
             raise ProgressValidationError(f"{item_id}: completion_date must be YYYY-MM-DD or null.")
+
+        sub_cov = item.get("subtopic_coverage")
+        if sub_cov is not None:
+            if not isinstance(sub_cov, dict) or set(sub_cov.keys()) != {"checked", "total"}:
+                raise ProgressValidationError(
+                    f"{item_id}: subtopic_coverage must contain integer keys checked and total."
+                )
+            checked, total = sub_cov["checked"], sub_cov["total"]
+            if (
+                not isinstance(checked, int)
+                or isinstance(checked, bool)
+                or not isinstance(total, int)
+                or isinstance(total, bool)
+                or total <= 0
+                or checked < 0
+                or checked > total
+            ):
+                raise ProgressValidationError(
+                    f"{item_id}: invalid subtopic_coverage bounds {sub_cov!r}."
+                )
 
         if item["status"] == "Completed" and comp_date is None:
             raise ProgressValidationError(f"{item_id}: Completed status requires completion_date.")
@@ -251,8 +275,9 @@ def validate_document(data: Any) -> None:
 
 
 def _iter_module_component_ids(spec: dict[str, Any]) -> list[str]:
+    """Return Original Roadmap closure gate IDs (Track B extensions are tracked separately)."""
     ids: list[str] = []
-    for key in ("official_sections", "extension_sections", "practical_labs"):
+    for key in ("official_sections", "practical_labs"):
         vals = spec.get(key, [])
         if isinstance(vals, list):
             ids.extend(str(v) for v in vals)

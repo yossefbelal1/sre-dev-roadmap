@@ -164,13 +164,13 @@ export const SreDevDashboard: React.FC = () => {
         <div className="sre-card">
           <div className="sre-card-label">Active Stage: Module 2</div>
           <div className="sre-card-value">
-            {metrics.module2Summary.completed}/{metrics.module2Summary.total} Official Sections
+            {metrics.module2Summary.completed}/{metrics.module2Summary.total} Reviewed · {metrics.module2Breakdown.subtopicCoverage.checked}/{metrics.module2Breakdown.subtopicCoverage.total} Subtopics
           </div>
           <ProgressBarCard
             label="Module 2 Sections"
             strictPct={metrics.module2Summary.strictPct}
-            weightedPct={metrics.module2Summary.strictPct}
-            detail="Supporting Checkpoint: Python DevOps Libraries -> Recall Lab"
+            weightedPct={metrics.module2Summary.studiedPct}
+            detail="Next Step: Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab"
           />
           <div className="sre-card-links">
             <Link className="button button--sm button--secondary" to="/foundations/module-02">
@@ -191,7 +191,7 @@ export const SreDevDashboard: React.FC = () => {
             label="HiveBox"
             strictPct={metrics.hiveboxSummary.strictPct}
             weightedPct={metrics.hiveboxSummary.weightedPct}
-            detail="Phase 1 Fork Needs Review · Phase 2 CLI v0.0.1 Completed"
+            detail="Phase 1 Completed (fork governance: Needs Review) · Phase 2 CLI v0.0.1 Completed"
           />
           <div className="sre-card-links">
             <Link className="button button--sm button--secondary" to="/sre-dev/hivebox">

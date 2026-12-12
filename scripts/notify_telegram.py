@@ -160,14 +160,33 @@ def _find_current_module(
     return modules[0] if modules else None
 
 
-def _short_module_label(mod: dict[str, Any], sections_summary: dict[str, int]) -> str:
+def _summarize_subtopic_coverage(sections: list[dict[str, Any]]) -> tuple[int, int]:
+    checked = 0
+    total = 0
+    for sec in sections:
+        cov = sec.get("subtopic_coverage")
+        if isinstance(cov, dict) and isinstance(cov.get("checked"), int) and isinstance(cov.get("total"), int):
+            checked += cov["checked"]
+            total += cov["total"]
+    return checked, total
+
+
+def _short_module_label(
+    mod: dict[str, Any],
+    sections_summary: dict[str, int],
+    sections: list[dict[str, Any]] | None = None,
+) -> str:
     mod_id = str(mod.get("id", ""))
     mod_num = _module_number(mod_id)
     prefix = f"M{mod_num}" if mod_num is not None else mod_id
-    return (
-        f"{prefix}: {mod.get('status', 'Unknown')} "
-        f"({sections_summary['completed']}/{sections_summary['total']} sections)"
-    )
+    detail = f"{sections_summary['completed']}/{sections_summary['total']} sections"
+    if sections_summary["studied"] > sections_summary["completed"]:
+        detail = f"{sections_summary['completed']}/{sections_summary['total']} reviewed, {sections_summary['studied']}/{sections_summary['total']} studied"
+    if sections:
+        cov_checked, cov_total = _summarize_subtopic_coverage(sections)
+        if cov_total > 0:
+            detail = f"{detail}, {cov_checked}/{cov_total} subtopics"
+    return f"{prefix}: {mod.get('status', 'Unknown')} ({detail})"
 
 
 def _latest_confirmed_achievement(data: dict[str, Any]) -> str:
@@ -218,7 +237,13 @@ def _next_recommended_step(
     cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
     cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
 
-    # Priority 1: Studied / Quiz Completed sections waiting for 5Q quiz or answer review
+    # Priority 1: Active supporting practical recall lab / checkpoint (e.g. Python DevOps Libraries Recall Lab)
+    for it in items:
+        if it.get("category") in {"supporting", "topic", "lab"} and it.get("status") == "In Progress":
+            if cur_num is None or _module_number(str(it.get("id", ""))) in (None, cur_num):
+                return f"{it.get('title')} ({it.get('status')})"
+
+    # Priority 2: Quiz Completed / Studied sections waiting for 5Q quiz or answer review
     for it in cur_sections:
         if it.get("status") == "Quiz Completed":
             return f"Review 5-question quiz answers for {it.get('title')}"
@@ -226,15 +251,10 @@ def _next_recommended_step(
         if it.get("status") == "Studied":
             return f"Complete 5-question quiz for {it.get('title')}"
 
-    # Priority 2: Active In Progress official Section in current module
+    # Priority 3: Active In Progress official Section in current module
     for it in cur_sections:
         if it.get("status") == "In Progress":
             return f"{it.get('title')} (Official Section - In Progress)"
-
-    # Priority 3: Active supporting recall checkpoint or practical lab
-    for it in items:
-        if it.get("category") in {"supporting", "topic", "lab"} and it.get("status") == "In Progress":
-            return f"{it.get('title')} ({it.get('status')})"
 
     # Priority 4: Remaining official Needs Review / Not Started sections in current module
     for preferred in ("Needs Review", "Not Started"):
@@ -344,6 +364,13 @@ def build_progress_dashboard_message(
         )
 
         if current_mod_summary is not None:
+            cov_checked, cov_total = _summarize_subtopic_coverage(cur_sections)
+            subtopic_note = f"; {cov_checked}/{cov_total} subtopics checked" if cov_total > 0 else ""
+            studied_note = (
+                f"; {current_mod_summary['studied']}/{current_mod_summary['total']} studied"
+                if current_mod_summary["studied"] > current_mod_summary["completed"]
+                else ""
+            )
             stage_pct_line = (
                 f"• Current Learning Stage ({_esc(stage_label)}): "
                 f"<b>{current_mod_summary['strict_pct']}%</b> official sections "
@@ -352,7 +379,7 @@ def build_progress_dashboard_message(
             mod_pct_line = (
                 f"• Current Module ({_esc(current_mod_label)}): "
                 f"<b>{current_mod_summary['strict_pct']}%</b> "
-                f"({current_mod_summary['completed']}/{current_mod_summary['total']} sections)"
+                f"({current_mod_summary['completed']}/{current_mod_summary['total']} sections{studied_note}{subtopic_note})"
             )
         else:
             stage_pct_line = f"• Current Learning Stage ({_esc(stage_label)}): Data unavailable"
@@ -376,7 +403,7 @@ def build_progress_dashboard_message(
             m_num = _module_number(str(m.get("id", "")))
             m_secs = _get_module_sections(items, m_num) if m_num is not None else []
             m_sum = summarize_group(m_secs)
-            mod_lines.append(f"• {_esc(_short_module_label(m, m_sum))}")
+            mod_lines.append(f"• {_esc(_short_module_label(m, m_sum, m_secs))}")
         if not mod_lines:
             mod_lines = ["• Module statuses unavailable"]
 

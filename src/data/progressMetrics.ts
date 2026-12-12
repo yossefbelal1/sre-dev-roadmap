@@ -22,6 +22,12 @@ export interface CategoryProgressSummary {
   weightedPct: number;
 }
 
+export interface SubtopicCoverageSummary {
+  checked: number;
+  total: number;
+  pct: number;
+}
+
 export interface ModuleProgressBreakdown {
   moduleNum: number;
   moduleId: string;
@@ -30,6 +36,7 @@ export interface ModuleProgressBreakdown {
   status: LedgerStatus;
   sections: ProgressLedgerItem[];
   sectionSummary: CategoryProgressSummary;
+  subtopicCoverage: SubtopicCoverageSummary;
   extensionSections: ProgressLedgerItem[];
   extensionSummary: CategoryProgressSummary;
   quizItem: ProgressLedgerItem | undefined;
@@ -156,11 +163,26 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
     : getLedgerItem(`hivebox-phase-${moduleNum}`);
 
   const sectionsDone = sections.every((s) => !s.applicable || isSectionMastered(s));
-  const extensionsDone = extensionSections.every((s) => !s.applicable || isSectionMastered(s));
   const quizDone = !quizItem || !quizItem.applicable || quizItem.status === 'Completed';
   const interviewDone = !interviewItem || !interviewItem.applicable || interviewItem.status === 'Completed';
   const labsDone = practicalLabs.every((l) => !l.applicable || l.status === 'Completed');
   const hiveboxDone = !hiveboxItem || !hiveboxItem.applicable || hiveboxItem.status === 'Completed';
+
+  const subtopicTotals = sections.reduce(
+    (acc, sec) => {
+      if (sec.subtopic_coverage) {
+        acc.checked += sec.subtopic_coverage.checked;
+        acc.total += sec.subtopic_coverage.total;
+      }
+      return acc;
+    },
+    { checked: 0, total: 0 },
+  );
+  const subtopicCoverage: SubtopicCoverageSummary = {
+    checked: subtopicTotals.checked,
+    total: subtopicTotals.total,
+    pct: subtopicTotals.total > 0 ? Math.round((subtopicTotals.checked / subtopicTotals.total) * 100) : 0,
+  };
 
   return {
     moduleNum,
@@ -170,6 +192,7 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
     status: moduleItem?.status ?? 'Not Started',
     sections,
     sectionSummary,
+    subtopicCoverage,
     extensionSections,
     extensionSummary,
     quizItem,
@@ -177,10 +200,10 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
     practicalLabs,
     hiveboxItem,
     governanceNote: hiveboxItem?.governance_note ?? null,
+    // Track B extension sections stay strictly independent of Original Roadmap module closure gates.
     allGatesCompleted:
       sections.length > 0 &&
       sectionsDone &&
-      extensionsDone &&
       quizDone &&
       interviewDone &&
       labsDone &&

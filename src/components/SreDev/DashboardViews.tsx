@@ -88,7 +88,7 @@ export const LearningProgressView: React.FC = () => {
             label="Module 2"
             strictPct={metrics.module2Summary.strictPct}
             weightedPct={metrics.module2Summary.studiedPct}
-            detail={`Studied: ${metrics.module2Summary.studied}/${metrics.module2Summary.total} · In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview}`}
+            detail={`Studied: ${metrics.module2Summary.studied}/${metrics.module2Summary.total} · Subtopics: ${metrics.module2Breakdown.subtopicCoverage.checked}/${metrics.module2Breakdown.subtopicCoverage.total} · In Progress: ${metrics.module2Summary.inProgress}`}
           />
         </div>
 
@@ -104,10 +104,10 @@ export const LearningProgressView: React.FC = () => {
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Next Study Milestone</div>
-          <div className="sre-card-value">Module 2 Study &amp; 5Q Quizzes</div>
+          <div className="sre-card-label">Exact Next Study Milestone</div>
+          <div className="sre-card-value">Python Libs Integrated Recall Lab</div>
           <p className="sre-card-note">
-            Active checkpoint: Module 2 → Python DevOps Libraries → Practical Recall Lab. Complete M2 official &amp; extension sections + 5Q quizzes + Interview + Labs to close Module 2.
+            Active checkpoint: Module 2 → Python DevOps Libraries Integrated Practical Recall Lab (theoretical coursework already Completed). Then finish 5Q section reviews + Quiz + Interview to close Module 2.
           </p>
         </div>
       </div>
@@ -277,11 +277,11 @@ export const HiveBoxDashboardView: React.FC = () => {
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Phase 1 Audit Status</div>
-          <div className="sre-card-value">Governance Verified</div>
-          <StatusBadge status="Needs Review" />
+          <div className="sre-card-label">Phase 1 Completion &amp; Governance</div>
+          <div className="sre-card-value">Phase 1 {metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.status ?? 'Completed'}</div>
+          <StatusBadge status={metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.status ?? 'Completed'} />
           <p className="sre-card-note">
-            PRs #25/#27, Kanban board &amp; branch protection exist; flagged Needs Review due to <code>fork: false</code> check.
+            PRs #25/#27, Kanban board &amp; branch protection completed. Separate Governance Note ({metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.governance_note?.status ?? 'Needs Review'}): <code>fork: false</code>.
           </p>
         </div>
 

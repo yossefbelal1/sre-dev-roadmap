@@ -18,6 +18,7 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
   const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
   const {
     sectionSummary,
+    subtopicCoverage,
     extensionSummary,
     status,
     quizItem,
@@ -44,7 +45,12 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
             Workflow: <strong>Study → 5Q Quiz → Review → Interview → Practical Lab → HiveBox</strong>.
             Official percentage counts reviewed/completed official Sections ({moduleNum}.1–{moduleNum}.
             {sectionSummary.total}) separately from SRE Dev Extension ({extensionSummary.completed}/
-            {extensionSummary.total}). No external URLs are needed to confirm study progress.
+            {extensionSummary.total}).
+            {subtopicCoverage.total > 0 && (
+              <>
+                {' '}Subtopic Coverage (<strong>{subtopicCoverage.checked}/{subtopicCoverage.total}</strong> checked) reflects studied tracker checkboxes only — not independent review or mastery.
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -70,10 +76,16 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
         </div>
 
         <div className="rm-subbox">
-          <h3>Module Learning Workflow</h3>
+          <h3>Module Learning Workflow &amp; Gates</h3>
           <ul className="rm-gates-list">
+            {subtopicCoverage.total > 0 && (
+              <li>
+                <span>0. Subtopic Tracker Coverage ({subtopicCoverage.checked}/{subtopicCoverage.total})</span>
+                <StatusBadge status="Studied" />
+              </li>
+            )}
             <li>
-              <span>1. Official Sections Reviewed ({sectionSummary.completed}/{sectionSummary.total})</span>
+              <span>1. Official Sections Reviewed ({sectionSummary.completed}/{sectionSummary.total} Reviewed · {sectionSummary.studied}/{sectionSummary.total} Studied)</span>
               <StatusBadge
                 status={
                   sectionSummary.completed === sectionSummary.total && sectionSummary.total > 0
@@ -85,16 +97,18 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
               />
             </li>
             <li>
-              <span>2. SRE Dev Extension Sections ({extensionSummary.completed}/{extensionSummary.total})</span>
+              <span>2. SRE Dev Extension Track B — Independent ({extensionSummary.completed}/{extensionSummary.total})</span>
               <StatusBadge
                 status={
                   extensionSummary.total === 0
                     ? 'Not Applicable'
                     : extensionSummary.completed === extensionSummary.total
                       ? 'Reviewed'
-                      : extensionSummary.studied > 0 || extensionSummary.inProgress > 0
-                        ? 'In Progress'
-                        : 'Not Started'
+                      : extensionSummary.needsReview > 0
+                        ? 'Needs Review'
+                        : extensionSummary.studied > 0 || extensionSummary.inProgress > 0
+                          ? 'In Progress'
+                          : 'Not Started'
                 }
               />
             </li>
@@ -139,8 +153,7 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
           )}
           {!allGatesCompleted && (
             <div className="rm-gate-warning">
-              Module stays <strong>{status}</strong> until every applicable workflow stage above is
-              reviewed/completed.
+              Original Module stays <strong>{status}</strong> until Official Sections, Quiz, Interview, Practical Labs, and HiveBox gates are closed. Track B Extension sections remain tracked independently.
             </div>
           )}
         </div>
@@ -256,6 +269,11 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
             <span className={`rm-stage-pill ${item?.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
               {item?.study_stages?.reviewed ? '✓' : '○'} 3. Reviewed
             </span>
+            {item?.subtopic_coverage && (
+              <span className="rm-stage-pill rm-stage-pill--done">
+                ✓ Subtopics: {item.subtopic_coverage.checked}/{item.subtopic_coverage.total}
+              </span>
+            )}
           </div>
           {item?.notes && <span className="rm-sec-note">{item.notes}</span>}
         </div>
@@ -338,6 +356,7 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
 }) => {
   const [open, setOpen] = useState<boolean>(defaultOpen);
   const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
+  const m2Coursework = moduleNum === 2 ? getLedgerItem('m2-python-libs-coursework') : undefined;
   const m2Checkpoint = moduleNum === 2 ? getLedgerItem('m2-python-libs-recall') : undefined;
 
   return (
@@ -357,20 +376,29 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
           <span className="rm-supporting-checkpoint">
             Extension: {breakdown.extensionSummary.completed}/{breakdown.extensionSummary.total} Reviewed ·{' '}
             Labs: {breakdown.practicalLabs.filter((l) => l.status === 'Completed').length}/{breakdown.practicalLabs.length}
-            {m2Checkpoint ? ` · Active: ${m2Checkpoint.status}` : ''}
+            {m2Checkpoint ? ` · Next: ${m2Checkpoint.status}` : ''}
           </span>
         </div>
       </button>
       <div className={`rm-sec-body ${open ? '' : 'rm-sec-body--collapsed'}`}>
         <p className="rm-supporting-disclaimer">
           Each SRE Dev Extension section follows the same{' '}
-          <strong>Study → 5-Question Quiz → Review</strong> cycle before Module completion, while its
-          percentages stay cleanly separated from the 51 official Sections.{' '}
+          <strong>Study → 5-Question Quiz → Review</strong> cycle while keeping Track B percentages and
+          requirements cleanly separated from the 51 official Sections.{' '}
           <Link to="/sre-dev/next-actions">View full study queue →</Link>
         </p>
 
-        {(breakdown.extensionSections.length > 0 || breakdown.practicalLabs.length > 0) && (
+        {(breakdown.extensionSections.length > 0 || breakdown.practicalLabs.length > 0 || m2Coursework) && (
           <div className="rm-ext-tracker">
+            {m2Coursework && (
+              <div className="rm-ext-row rm-ext-row--lab">
+                <div>
+                  <span className="rm-lab-kicker">Theoretical Coursework</span>
+                  <strong>{m2Coursework.title}</strong>
+                </div>
+                <StatusBadge status={m2Coursework.status} />
+              </div>
+            )}
             {breakdown.extensionSections.map((ext) => (
               <div key={ext.id} className="rm-ext-row">
                 <div>

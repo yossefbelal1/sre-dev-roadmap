@@ -97,9 +97,9 @@ export const RoadmapOverview: React.FC = () => {
 
         {activeSupporting && (
           <div className="rm-checkpoint-strip">
-            <span className="rm-checkpoint-label">Supporting Activity Checkpoint:</span>
+            <span className="rm-checkpoint-label">Exact Next Learning Step:</span>
             <span>
-              Module 2 → Python DevOps Libraries → Checkpoint &amp; Practical Recall Lab
+              {activeSupporting.title}
             </span>
             <StatusBadge status={activeSupporting.status} />
           </div>
@@ -136,9 +136,15 @@ export const RoadmapOverview: React.FC = () => {
                   />
                 </div>
                 <div className="rm-progress-subrow">
-                  <span>Studied: {bd.sectionSummary.studied}/{bd.sectionSummary.total}</span>
                   <span>
-                    Extension Sections: {bd.extensionSummary.completed}/{bd.extensionSummary.total}
+                    Studied: {bd.sectionSummary.studied}/{bd.sectionSummary.total}
+                    {bd.subtopicCoverage.total > 0
+                      ? ` · Subtopics: ${bd.subtopicCoverage.checked}/${bd.subtopicCoverage.total}`
+                      : ''}
+                  </span>
+                  <span>
+                    Track B Extension: {bd.extensionSummary.completed}/{bd.extensionSummary.total}
+                    {bd.extensionSummary.needsReview > 0 ? ` (${bd.extensionSummary.needsReview} Needs Review)` : ''}
                   </span>
                 </div>
               </div>

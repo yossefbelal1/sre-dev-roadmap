@@ -36,6 +36,11 @@ export interface GovernanceNote {
   note: string;
 }
 
+export interface SubtopicCoverage {
+  checked: number;
+  total: number;
+}
+
 export interface ProgressLedgerItem {
   id: string;
   category: LedgerCategory;
@@ -45,6 +50,7 @@ export interface ProgressLedgerItem {
   applicable: boolean;
   status: LedgerStatus;
   study_stages: StudyStages | null;
+  subtopic_coverage?: SubtopicCoverage | null;
   evidence_urls: string[];
   governance_note: GovernanceNote | null;
   completion_date: string | null;
