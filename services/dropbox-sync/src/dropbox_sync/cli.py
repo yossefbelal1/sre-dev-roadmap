@@ -108,6 +108,7 @@ async def run_preflight(
     return {
         "command": "preflight",
         "account_scope_status": account_scope_status,
+        "oauth_refresh_enabled": settings.dropbox_oauth_refresh_enabled,
         "account_id": account_info.get("account_id", "") if account_info else "",
         "account_display_name": account_info.get("display_name", "") if account_info else "",
         "folder_prefix": settings.dropbox_folder_prefix,
@@ -137,7 +138,12 @@ async def _run_command(
         settings.db_path,
         folder_prefix=settings.dropbox_folder_prefix,
     )
-    resolved_client: DropboxClient = client or HttpxDropboxClient(settings.dropbox_access_token)
+    resolved_client: DropboxClient = client or HttpxDropboxClient(
+        settings.dropbox_access_token,
+        app_key=settings.dropbox_app_key,
+        app_secret=settings.dropbox_app_secret,
+        refresh_token=settings.dropbox_refresh_token,
+    )
     try:
         if args.command == "preflight":
             return await run_preflight(resolved_client, resolved_store, settings)

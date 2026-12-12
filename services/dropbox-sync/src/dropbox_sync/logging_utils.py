@@ -16,12 +16,16 @@ _SENSITIVE_FIELD_NAMES = frozenset(
         "authorization",
         "x-dropbox-signature",
         "x_dropbox_signature",
+        "dropbox_app_key",
         "dropbox_app_secret",
+        "dropbox_refresh_token",
         "dropbox_access_token",
         "dropbox_rebaseline_secret",
+        "refresh_token",
         "access_token",
         "app_secret",
         "rebaseline_secret",
+        "github_token",
         "bearer",
         "token",
         "secret",
@@ -49,8 +53,10 @@ _SCRUB_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
     (
         re.compile(
-            r"(?i)((?:dropbox_app_secret|dropbox_access_token|dropbox_rebaseline_secret|"
-            r"app_secret|access_token|rebaseline_secret|client_secret)\s*[:=]\s*['\"]?)([^'\"\s,;]+)"
+            r"(?i)((?:dropbox_app_key|dropbox_app_secret|dropbox_refresh_token|"
+            r"dropbox_access_token|dropbox_rebaseline_secret|github_token|"
+            r"app_secret|refresh_token|access_token|rebaseline_secret|client_secret)"
+            r"\s*[:=]\s*['\"]?)([^'\"\s,;]+)"
         ),
         rf"\1{REDACTED}",
     ),

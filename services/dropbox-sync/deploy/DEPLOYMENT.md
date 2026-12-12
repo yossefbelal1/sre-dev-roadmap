@@ -12,8 +12,10 @@ Prepare these values before provisioning `/etc/dropbox-sync/dropbox-sync.env` (d
 
 | Variable | Source | Required For | Notes |
 | --- | --- | --- | --- |
-| `DROPBOX_APP_SECRET` | Dropbox App Console -> Settings -> **App secret** | Webhook HMAC-SHA256 verification (`X-Dropbox-Signature`) + CLI admin setup | Kept secret on VPS only |
-| `DROPBOX_ACCESS_TOKEN` | Dropbox App Console -> Settings -> Generated access token (or OAuth2 flow) | Dropbox API calls (`/2/files/list_folder`, `/continue`, `/download`) | **Important:** Dropbox short-lived tokens (`sl.*`) expire in ~4 hours (see Section 6 for OAuth refresh requirement in E2E) |
+| `DROPBOX_APP_KEY` | Dropbox App Console -> Settings -> **App key** | OAuth2 refresh-token exchange (`/oauth2/token`) | Required with `DROPBOX_REFRESH_TOKEN` |
+| `DROPBOX_APP_SECRET` | Dropbox App Console -> Settings -> **App secret** | Webhook HMAC-SHA256 verification (`X-Dropbox-Signature`) + OAuth2 refresh Basic Auth | Kept secret on VPS only |
+| `DROPBOX_REFRESH_TOKEN` | Dropbox OAuth2 authorization code exchange (`token_access_type=offline`) | Automatic Access Token renewal (proactive before expiry & reactive on `401`) | Never expires on 4h timer; stored in VPS env (`0640`) |
+| `DROPBOX_ACCESS_TOKEN` | *(Optional)* empty in OAuth refresh mode | Legacy static/bootstrap fallback only | Leave empty when `DROPBOX_REFRESH_TOKEN` is configured |
 | `DROPBOX_REBASELINE_SECRET` | Generate locally: `openssl rand -hex 32` (>= 32 chars) | Authorizing CLI `dropbox-sync rebaseline` only | Stored in root/service env file; never exposed over HTTP |
 | `DROPBOX_FOLDER_PREFIX` | Fixed config (`Documents/Progress Updates/`) | Strict scope enforcement | Default matches approved folder |
 | `DROPBOX_DB_PATH` | VPS state path (`/var/lib/dropbox-sync/dropbox_sync.sqlite3`) | SQLite WAL persistence | Owned by `dropboxsync:dropboxsync` |
@@ -174,12 +176,10 @@ sudo journalctl -u dropbox-sync.service -n 50 --no-pager
 
 ---
 
-## 6. Implemented E2E Integration & Remaining Unattended-Ops Note
+## 6. Implemented E2E Integration
 
-Implemented in Milestone 2:
-1. **Transactional Outbox (`github_outbox`)**: Accepted `progress_update` events atomically enqueue into `github_outbox` (`event_key` unique) and dispatch `workflow_dispatch` to `.github/workflows/update-progress.yml` via `GITHUB_TOKEN` without workflow polling on the VPS.
-2. **Strict `Completed` Validation Alignment**: `validator.py` and `scripts/update_progress.py` both require `evidence_url` (`https://`) and explicit `confirm_completed: true` when `status == "Completed"` (non-`Completed` statuses keep `evidence_url` optional).
-3. **Telegram Notifications (`scripts/notify_telegram.py`)**: Triggered directly in GitHub Actions (`if: always()`) on both workflow success and failure using GitHub Repository Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
-
-Remaining limitation for >4h unattended uptime:
-- **Dropbox OAuth2 Refresh Token Support**: Currently `HttpxDropboxClient` uses static `DROPBOX_ACCESS_TOKEN` (~4h expiry for short-lived Dropbox tokens). An initial <4h smoke test works with a generated token; long-lived unattended uptime requires adding `DROPBOX_REFRESH_TOKEN` refresh exchange later.
+Implemented and active on `main`:
+1. **Dropbox OAuth2 Refresh Token Lifecycle (`dropbox_client.py`)**: Uses `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, and `DROPBOX_REFRESH_TOKEN` against `/oauth2/token` (`grant_type=refresh_token`) with an `asyncio.Lock` to renew short-lived access tokens automatically before expiry and on `401`, surviving service restarts with empty `DROPBOX_ACCESS_TOKEN`.
+2. **Transactional Outbox (`github_outbox`)**: Accepted `progress_update` events atomically enqueue into `github_outbox` (`event_key` unique) and dispatch `workflow_dispatch` to `.github/workflows/update-progress.yml` via `GITHUB_TOKEN` without workflow polling on the VPS.
+3. **Strict `Completed` Validation Alignment**: `validator.py` and `scripts/update_progress.py` both require `evidence_url` (`https://`) and explicit `confirm_completed: true` when `status == "Completed"` (non-`Completed` statuses keep `evidence_url` optional).
+4. **Telegram Notifications (`scripts/notify_telegram.py`)**: Triggered directly in GitHub Actions (`if: always()`) on both workflow success and failure using GitHub Repository Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).

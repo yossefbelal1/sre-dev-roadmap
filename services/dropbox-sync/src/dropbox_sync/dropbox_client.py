@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any, Protocol, runtime_checkable
 
@@ -127,28 +130,141 @@ def _parse_retry_after(response: httpx.Response) -> float | None:
 
 
 class HttpxDropboxClient:
-    """Async Dropbox API v2 client backed by httpx.AsyncClient."""
+    """Async Dropbox API v2 client with automatic OAuth2 refresh-token renewal."""
 
     def __init__(
         self,
-        access_token: str,
+        access_token: str = "",
         *,
+        app_key: str = "",
+        app_secret: str = "",
+        refresh_token: str = "",
         http_client: httpx.AsyncClient | None = None,
         timeout_seconds: float = 30.0,
+        clock: Callable[[], float] | None = None,
+        expiry_leeway_seconds: float = 60.0,
     ) -> None:
         self._access_token = access_token.strip()
+        self._app_key = app_key.strip()
+        self._app_secret = app_secret.strip()
+        self._refresh_token = refresh_token.strip()
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=timeout_seconds)
+        self._clock = clock or time.monotonic
+        self._expiry_leeway_seconds = max(0.0, expiry_leeway_seconds)
+        self._token_expires_at: float | None = None
+        self._refresh_lock = asyncio.Lock()
+
+    @property
+    def has_refresh_credentials(self) -> bool:
+        """Return whether OAuth2 refresh credentials are configured."""
+        return bool(self._app_key and self._app_secret and self._refresh_token)
 
     async def aclose(self) -> None:
         """Close the underlying httpx client if owned by this instance."""
         if self._owns_client:
             await self._client.aclose()
 
-    def _auth_headers(self) -> dict[str, str]:
-        if not self._access_token:
-            raise DropboxAuthError("DROPBOX_ACCESS_TOKEN is not configured.")
-        return {"Authorization": f"Bearer {self._access_token}"}
+    def _is_token_expiring_soon(self) -> bool:
+        if self._token_expires_at is None:
+            return False
+        return self._clock() >= (self._token_expires_at - self._expiry_leeway_seconds)
+
+    async def _ensure_access_token(self) -> str:
+        if not self.has_refresh_credentials:
+            if not self._access_token:
+                raise DropboxAuthError(
+                    "Dropbox credentials not configured "
+                    "(set DROPBOX_REFRESH_TOKEN + APP_KEY/SECRET or DROPBOX_ACCESS_TOKEN)."
+                )
+            return self._access_token
+
+        if self._access_token and not self._is_token_expiring_soon():
+            return self._access_token
+
+        return await self._refresh_access_token(failed_token=self._access_token)
+
+    async def _refresh_access_token(self, *, failed_token: str | None = None) -> str:
+        if not self.has_refresh_credentials:
+            raise DropboxAuthError("Dropbox OAuth refresh credentials are not configured.")
+
+        async with self._refresh_lock:
+            # Double-checked lock: reuse token if another coroutine refreshed it concurrently.
+            if (
+                self._access_token
+                and failed_token is not None
+                and self._access_token != failed_token
+                and not self._is_token_expiring_soon()
+            ):
+                return self._access_token
+
+            try:
+                response = await self._client.post(
+                    f"{DROPBOX_API_BASE}/oauth2/token",
+                    auth=(self._app_key, self._app_secret),
+                    data={
+                        "grant_type": "refresh_token",
+                        "refresh_token": self._refresh_token,
+                    },
+                )
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                raise DropboxTransientError(
+                    "Network error refreshing Dropbox access token."
+                ) from exc
+
+            status = response.status_code
+            if status == 429 or status >= 500:
+                raise DropboxTransientError(
+                    f"Dropbox OAuth token refresh temporary failure (status={status}).",
+                    retry_after=_parse_retry_after(response),
+                )
+            if status in {400, 401, 403}:
+                self._access_token = ""
+                self._token_expires_at = None
+                err_code = ""
+                try:
+                    err_payload = response.json()
+                    if isinstance(err_payload, dict) and err_payload.get("error"):
+                        err_code = str(err_payload["error"])
+                except ValueError:
+                    pass
+                detail = f", error={err_code}" if err_code else ""
+                raise DropboxAuthError(
+                    f"Dropbox OAuth token refresh rejected (status={status}{detail})."
+                )
+            if not (200 <= status < 300):
+                raise DropboxError(
+                    f"Dropbox OAuth token refresh unexpected failure (status={status})."
+                )
+
+            try:
+                token_data = response.json()
+            except ValueError as exc:
+                raise DropboxAuthError(
+                    "Dropbox OAuth token refresh returned invalid JSON."
+                ) from exc
+
+            new_token = (
+                str(token_data.get("access_token", "")).strip()
+                if isinstance(token_data, dict)
+                else ""
+            )
+            if not new_token:
+                raise DropboxAuthError("Dropbox OAuth token refresh response missing access_token.")
+
+            raw_expires = (
+                token_data.get("expires_in", 14400) if isinstance(token_data, dict) else 14400
+            )
+            try:
+                expires_in = float(raw_expires)
+                if expires_in <= 0:
+                    expires_in = 14400.0
+            except (TypeError, ValueError):
+                expires_in = 14400.0
+
+            self._access_token = new_token
+            self._token_expires_at = self._clock() + expires_in
+            return self._access_token
 
     def _raise_for_response(self, response: httpx.Response, *, endpoint: str) -> None:
         status = response.status_code
@@ -185,8 +301,9 @@ class HttpxDropboxClient:
         raise DropboxError(f"Dropbox API request failed at {endpoint} (status={status}).")
 
     async def _post_rpc(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+        token_used = await self._ensure_access_token()
         headers = {
-            **self._auth_headers(),
+            "Authorization": f"Bearer {token_used}",
             "Content-Type": "application/json",
         }
         try:
@@ -195,6 +312,14 @@ class HttpxDropboxClient:
                 headers=headers,
                 json=body,
             )
+            if response.status_code == 401 and self.has_refresh_credentials:
+                refreshed = await self._refresh_access_token(failed_token=token_used)
+                headers["Authorization"] = f"Bearer {refreshed}"
+                response = await self._client.post(
+                    f"{DROPBOX_API_BASE}{path}",
+                    headers=headers,
+                    json=body,
+                )
         except (httpx.TimeoutException, httpx.TransportError) as exc:
             raise DropboxTransientError(f"Network error calling Dropbox {path}.") from exc
 
@@ -251,8 +376,9 @@ class HttpxDropboxClient:
         normalized_path = _normalize_dropbox_api_path(path)
         if not normalized_path:
             raise DropboxNotFoundError("Cannot download empty Dropbox path.")
+        token_used = await self._ensure_access_token()
         headers = {
-            **self._auth_headers(),
+            "Authorization": f"Bearer {token_used}",
             "Dropbox-API-Arg": json.dumps({"path": normalized_path}, ensure_ascii=True),
         }
         try:
@@ -260,6 +386,13 @@ class HttpxDropboxClient:
                 f"{DROPBOX_CONTENT_BASE}/2/files/download",
                 headers=headers,
             )
+            if response.status_code == 401 and self.has_refresh_credentials:
+                refreshed = await self._refresh_access_token(failed_token=token_used)
+                headers["Authorization"] = f"Bearer {refreshed}"
+                response = await self._client.post(
+                    f"{DROPBOX_CONTENT_BASE}/2/files/download",
+                    headers=headers,
+                )
         except (httpx.TimeoutException, httpx.TransportError) as exc:
             raise DropboxTransientError("Network error downloading Dropbox file.") from exc
 

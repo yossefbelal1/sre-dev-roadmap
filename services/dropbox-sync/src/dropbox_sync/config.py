@@ -58,7 +58,9 @@ def _parse_positive_float(raw: str, name: str) -> float:
 class SyncSettings:
     """Validated settings loaded from environment variables."""
 
+    dropbox_app_key: str = ""
     dropbox_app_secret: str = ""
+    dropbox_refresh_token: str = ""
     dropbox_access_token: str = ""
     dropbox_folder_prefix: str = DEFAULT_FOLDER_PREFIX
     dropbox_db_path: str = DEFAULT_DB_PATH
@@ -86,6 +88,10 @@ class SyncSettings:
         if level not in _VALID_LOG_LEVELS:
             raise ValueError(f"Unsupported LOG_LEVEL: {self.log_level!r}")
         object.__setattr__(self, "log_level", level)
+        if self.dropbox_refresh_token and (not self.dropbox_app_key or not self.dropbox_app_secret):
+            raise ValueError(
+                "DROPBOX_REFRESH_TOKEN requires both DROPBOX_APP_KEY and DROPBOX_APP_SECRET."
+            )
 
     @property
     def dropbox_api_folder_path(self) -> str:
@@ -101,6 +107,15 @@ class SyncSettings:
         return Path(self.dropbox_db_path)
 
     @property
+    def dropbox_oauth_refresh_enabled(self) -> bool:
+        """Return whether OAuth2 refresh-token renewal is configured."""
+        return bool(
+            self.dropbox_app_key.strip()
+            and self.dropbox_app_secret.strip()
+            and self.dropbox_refresh_token.strip()
+        )
+
+    @property
     def github_dispatch_enabled(self) -> bool:
         """Return whether outbound GitHub workflow_dispatch forwarding is configured."""
         return bool(self.github_token.strip() and self.github_repository.strip())
@@ -111,6 +126,7 @@ class SyncSettings:
             secret
             for secret in (
                 self.dropbox_app_secret,
+                self.dropbox_refresh_token,
                 self.dropbox_access_token,
                 self.dropbox_rebaseline_secret,
                 self.github_token,
@@ -128,15 +144,20 @@ class SyncSettings:
         """Load and validate settings from environment variables."""
         source = os.environ if env is None else env
 
+        app_key = source.get("DROPBOX_APP_KEY", "").strip()
         app_secret = source.get("DROPBOX_APP_SECRET", "").strip()
+        refresh_token = source.get("DROPBOX_REFRESH_TOKEN", "").strip()
         access_token = source.get("DROPBOX_ACCESS_TOKEN", "").strip()
         rebaseline_secret = source.get("DROPBOX_REBASELINE_SECRET", "").strip()
 
         if require_secrets:
             if not app_secret:
                 raise ValueError("DROPBOX_APP_SECRET is required.")
-            if not access_token:
-                raise ValueError("DROPBOX_ACCESS_TOKEN is required.")
+            if not access_token and not (app_key and refresh_token):
+                raise ValueError(
+                    "Either DROPBOX_ACCESS_TOKEN or "
+                    "(DROPBOX_APP_KEY and DROPBOX_REFRESH_TOKEN) is required."
+                )
 
         folder_prefix = normalize_folder_prefix(
             source.get("DROPBOX_FOLDER_PREFIX", DEFAULT_FOLDER_PREFIX)
@@ -174,7 +195,9 @@ class SyncSettings:
         )
 
         return cls(
+            dropbox_app_key=app_key,
             dropbox_app_secret=app_secret,
+            dropbox_refresh_token=refresh_token,
             dropbox_access_token=access_token,
             dropbox_folder_prefix=folder_prefix,
             dropbox_db_path=db_path,

@@ -40,7 +40,10 @@ def create_app(
 
     owns_client = client is None
     resolved_client: DropboxClient = client or HttpxDropboxClient(
-        resolved_settings.dropbox_access_token
+        resolved_settings.dropbox_access_token,
+        app_key=resolved_settings.dropbox_app_key,
+        app_secret=resolved_settings.dropbox_app_secret,
+        refresh_token=resolved_settings.dropbox_refresh_token,
     )
 
     owns_dispatcher = dispatcher is None and resolved_settings.github_dispatch_enabled
