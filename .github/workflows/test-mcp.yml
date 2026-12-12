@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,5 +36,8 @@ jobs:
           MCP_LOGIN_PASSPHRASE: local-test-passphrase-which-is-at-least-24
         run: python -m pytest -q integrations/mcp/test_server.py
       - name: Check whitespace and patch integrity
-        run: git diff --check HEAD^ HEAD
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: git diff --check "$BASE_SHA" "$HEAD_SHA"
 
