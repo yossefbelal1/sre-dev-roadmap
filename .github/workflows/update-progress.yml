@@ -110,7 +110,7 @@ jobs:
           test -f build/sre-dev/index.html
 
       - name: Commit & push validated progress.json
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         env:
           INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
           INPUT_STATUS: ${{ github.event.inputs.status }}
@@ -127,16 +127,16 @@ jobs:
           git push origin HEAD:main
 
       - name: Configure GitHub Pages
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./build
 
       - name: Deploy updated site to GitHub Pages
         id: deployment
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         uses: actions/deploy-pages@v4

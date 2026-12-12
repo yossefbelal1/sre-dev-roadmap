@@ -1,43 +1,67 @@
 openapi: 3.1.0
 info:
   title: SRE Dev Roadmap Progress Controller
-  version: 1.0.0
+  version: 1.1.0
   description: >
-    Allows ChatGPT (via Custom GPT Actions) to read sanitized public learning
-    progress from static/data/progress.json, dispatch validated updates to
-    GitHub Actions (which commits progress.json and deploys GitHub Pages), and
-    verify workflow execution status.
+    Enables ChatGPT Custom GPT Actions to inspect sanitized public progress in
+    yossefbelal1/sre-dev-roadmap, dispatch validated progress updates via
+    GitHub Actions workflow_dispatch (which commits progress.json and deploys
+    GitHub Pages), and verify workflow run outcomes.
 servers:
   - url: https://api.github.com
 paths:
   /repos/yossefbelal1/sre-dev-roadmap/contents/static/data/progress.json:
     get:
       operationId: getCurrentProgress
-      summary: Read current sanitized progress.json from main
+      x-openai-isConsequential: false
+      summary: Read current sanitized progress.json metadata and Base64 content from main
+      description: >
+        Returns the GitHub Contents API object for static/data/progress.json on main.
+        The content field contains Base64-encoded JSON matching static/data/progress.json.
       parameters:
         - name: ref
           in: query
           required: false
+          description: Git branch or ref to read from
           schema:
             type: string
             default: main
-        - name: Accept
-          in: header
-          required: true
-          schema:
-            type: string
-            default: application/vnd.github.raw+json
       responses:
         "200":
-          description: Sanitized progress JSON payload
+          description: GitHub file metadata and Base64-encoded progress.json payload
           content:
             application/json:
               schema:
                 type: object
+                properties:
+                  name:
+                    type: string
+                  path:
+                    type: string
+                  sha:
+                    type: string
+                  size:
+                    type: integer
+                  download_url:
+                    type: string
+                  encoding:
+                    type: string
+                  content:
+                    type: string
+                    description: Base64-encoded JSON content of static/data/progress.json
+        "401":
+          description: Unauthorized — verify Bearer PAT in ChatGPT Action settings
+        "404":
+          description: File or repository not found
   /repos/yossefbelal1/sre-dev-roadmap/actions/workflows/update-progress.yml/dispatches:
     post:
       operationId: dispatchProgressUpdate
+      x-openai-isConsequential: true
       summary: Trigger Update Learning Progress & Redeploy workflow on main
+      description: >
+        Dispatches GitHub Actions workflow update-progress.yml. Enforces strict
+        transition rules, privacy checks, https:// evidence URLs for Completed
+        items, and explicit confirm_completed=true before committing and deploying.
       requestBody:
         required: true
         content:
@@ -63,7 +87,7 @@ paths:
                   properties:
                     item_id:
                       type: string
-                      description: Exact ID from static/data/progress.json (e.g., module-02, m2-python-fundamentals, hivebox-phase-3, gate-r0)
+                      description: Exact ID from static/data/progress.json (e.g., module-01, module-02, m2-python-fundamentals, hivebox-phase-3, gate-r0)
                     status:
                       type: string
                       enum:
@@ -75,25 +99,35 @@ paths:
                     evidence_url:
                       type: string
                       default: ""
-                      description: Valid public https:// URL proving milestone (mandatory for Completed)
+                      description: Valid public https:// URL proving milestone (mandatory for Completed; never localhost)
                     notes:
                       type: string
                       description: Sanitized technical summary (NO secrets, local paths, emails, financial/health/family info, or Master Profile references)
                     confirm_completed:
                       type: boolean
                       default: false
-                      description: Set true ONLY after explicit user confirmation and verified https evidence_url
+                      description: Must be true ONLY after explicit user confirmation and verified https evidence_url
                     dry_run:
                       type: boolean
                       default: false
-                      description: Set true only when testing validation without modifying progress.json
+                      description: When true, runs schema/transition/privacy validation and build without committing or deploying
       responses:
         "204":
           description: Workflow dispatch accepted by GitHub Actions
-  /repos/yossefbelal1/sre-dev-roadmap/actions/runs:
+        "401":
+          description: Unauthorized — check Bearer PAT in ChatGPT Action settings
+        "403":
+          description: Forbidden — ensure Fine-Grained PAT has Actions Read and Write permission on yossefbelal1/sre-dev-roadmap
+        "422":
+          description: Invalid workflow inputs or branch ref
+  /repos/yossefbelal1/sre-dev-roadmap/actions/workflows/update-progress.yml/runs:
     get:
       operationId: listRecentWorkflowRuns
-      summary: Check recent GitHub Actions workflow runs for status verification
+      x-openai-isConsequential: false
+      summary: List recent runs of Update Learning Progress & Redeploy workflow
+      description: >
+        Inspects the latest runs of update-progress.yml on main so ChatGPT can verify
+        whether the dispatched validation, build, and deployment succeeded.
       parameters:
         - name: branch
           in: query
@@ -107,13 +141,39 @@ paths:
           schema:
             type: integer
             default: 5
+            minimum: 1
+            maximum: 20
       responses:
         "200":
-          description: Recent workflow runs
+          description: Recent runs of update-progress.yml
           content:
             application/json:
               schema:
                 type: object
+                properties:
+                  total_count:
+                    type: integer
+                  workflow_runs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        status:
+                          type: string
+                        conclusion:
+                          type:
+                            - string
+                            - "null"
+                        html_url:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
 components:
   securitySchemes:
     bearerAuth:

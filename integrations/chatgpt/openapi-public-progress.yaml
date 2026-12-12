@@ -1,0 +1,82 @@
+openapi: 3.1.0
+info:
+  title: SRE Dev Public Progress Reader
+  version: 1.0.0
+  description: >
+    Optional unauthenticated helper Action that reads the decoded public
+    progress.json directly from the live GitHub Pages site.
+servers:
+  - url: https://yossefbelal1.github.io/sre-dev-roadmap
+paths:
+  /data/progress.json:
+    get:
+      operationId: getLivePublicProgress
+      x-openai-isConsequential: false
+      summary: Read decoded public progress.json from live GitHub Pages
+      responses:
+        "200":
+          description: Live decoded JSON progress ledger
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schema_version:
+                    type: string
+                  project:
+                    type: string
+                  last_updated:
+                    type: string
+                  experience_summary:
+                    type: object
+                    properties:
+                      learning_stage:
+                        type: string
+                      practical_implementation:
+                        type: string
+                      operational_experience_years:
+                        type: number
+                      separation_note:
+                        type: string
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        category:
+                          type: string
+                        title:
+                          type: string
+                        status:
+                          type: string
+                        evidence_urls:
+                          type: array
+                          items:
+                            type: string
+                        completion_date:
+                          type:
+                            - string
+                            - "null"
+                        notes:
+                          type: string
+                  history:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        entry_id:
+                          type: string
+                        timestamp:
+                          type: string
+                        item_id:
+                          type: string
+                        previous_status:
+                          type:
+                            - string
+                            - "null"
+                        new_status:
+                          type: string
+                        notes:
+                          type: string
