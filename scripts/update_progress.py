@@ -33,7 +33,18 @@ ALLOWED_STATUSES = (
     "Needs Review",
     "Blocked",
 )
-ALLOWED_CATEGORIES = ("module", "topic", "lab", "hivebox", "capstone", "gate")
+ALLOWED_CATEGORIES = (
+    "module",
+    "section",
+    "quiz",
+    "interview",
+    "hivebox",
+    "supporting",
+    "capstone",
+    "gate",
+    "topic",
+    "lab",
+)
 ALLOWED_TRACKS = (
     "Track A: Original Roadmap",
     "Track B: SRE Dev Extension",
@@ -207,6 +218,59 @@ def validate_document(data: Any) -> None:
     privacy_errors = privacy_guard.check_progress_payload(json.dumps(data), origin="progress_document")
     if privacy_errors:
         raise ProgressValidationError("; ".join(privacy_errors))
+
+    items_by_id = {str(it["id"]): it for it in items}
+    validate_module_completion_gates(items_by_id)
+
+
+def validate_module_completion_gates(items_by_id: dict[str, dict[str, Any]], target_module_id: str | None = None) -> None:
+    """Enforce that a Module can be Completed only after Sections, Quiz, Interview, and HiveBox gates pass."""
+    for mod_num in range(1, 8):
+        mod_id = f"module-0{mod_num}"
+        if target_module_id is not None and mod_id != target_module_id:
+            continue
+        mod_item = items_by_id.get(mod_id)
+        if mod_item is None or mod_item.get("status") != "Completed":
+            continue
+
+        missing_gates: list[str] = []
+        sec_prefix = f"sec-{mod_num}-"
+        mod_sections = [
+            it
+            for iid, it in items_by_id.items()
+            if iid.startswith(sec_prefix) and it.get("category") == "section"
+        ]
+        if not mod_sections:
+            missing_gates.append(f"no official sections defined for {mod_id}")
+        else:
+            incomplete_secs = [
+                str(s["id"]) for s in sorted(mod_sections, key=lambda x: str(x["id"])) if s.get("status") != "Completed"
+            ]
+            if incomplete_secs:
+                missing_gates.append(f"incomplete sections ({', '.join(incomplete_secs)})")
+
+        if mod_num <= 6:
+            quiz_item = items_by_id.get(f"quiz-m{mod_num}")
+            if quiz_item is None or quiz_item.get("status") != "Completed":
+                missing_gates.append(f"quiz-m{mod_num} not Completed")
+
+        interview_item = items_by_id.get(f"interview-m{mod_num}")
+        if interview_item is None or interview_item.get("status") != "Completed":
+            missing_gates.append(f"interview-m{mod_num} not Completed")
+
+        hivebox_item = items_by_id.get(f"hivebox-phase-{mod_num}")
+        if hivebox_item is None or hivebox_item.get("status") != "Completed":
+            missing_gates.append(f"hivebox-phase-{mod_num} not Completed")
+
+        if mod_num == 7:
+            capstone_item = items_by_id.get("capstone-module-7")
+            if capstone_item is not None and capstone_item.get("status") != "Completed":
+                missing_gates.append("capstone-module-7 not Completed")
+
+        if missing_gates:
+            raise ProgressValidationError(
+                f"Cannot mark {mod_id} Completed until required gates are Completed: {'; '.join(missing_gates)}."
+            )
 
 
 def validate_transition(previous_status: str, new_status: str) -> None:

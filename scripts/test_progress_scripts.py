@@ -245,7 +245,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         # 1. Success -> Educational Progress Dashboard (HTML escaped, exact progress.json metrics)
         msg = notify_telegram.build_telegram_message(
             job_status="success",
-            item_id="m2-python-fundamentals",
+            item_id="sec-2-1",
             status="In Progress",
             evidence_url=f"https://github.com/yossefbelal1/Hivebox/pull/1?t={token}",
             dry_run=False,
@@ -254,14 +254,17 @@ class ProgressGovernanceTests(unittest.TestCase):
             progress_data=self.base_doc,
         )
         self.assertIn("<b>SRE Dev Progress Update</b>", msg)
-        self.assertIn("Module 2: Basics - DevOps Core -&gt; Track A: Original Roadmap -&gt; 2.1 Python Fundamentals (KodeKloud)", msg)
-        # Verified Dashboard math from static/data/progress.json + progressMetrics.ts:
-        self.assertIn("<b>33%</b> coverage (<b>10%</b> verified, 1/10 closed)", msg)
-        self.assertIn("<b>12%</b> coverage (<b>0%</b> verified, 0/7 closed)", msg)
-        self.assertIn("All 31 items: <b>18%</b> coverage (<b>6%</b> verified)", msg)
-        self.assertIn("M1: Needs Review", msg)
-        self.assertIn("M2: In Progress", msg)
-        self.assertIn("M7: Not Started", msg)
+        self.assertIn(
+            "Module 2: Basics - DevOps Core -&gt; 2.1 Code - Python Fundamentals -&gt; Python DevOps Libraries (os, json, subprocess, requests, venv, pip) — Checkpoint &amp; Practical Recall Lab",
+            msg,
+        )
+        # Strict official-Section math from static/data/progress.json (no fractional weights):
+        self.assertIn("<b>25%</b> official sections (2/8, In Progress)", msg)
+        self.assertIn("<b>25%</b> (2/8 sections)", msg)
+        self.assertIn("<b>18%</b> (9/51 official sections)", msg)
+        self.assertIn("M1: Needs Review (7/7 sections)", msg)
+        self.assertIn("M2: In Progress (2/8 sections)", msg)
+        self.assertIn("M7: Not Started (0/4 sections)", msg)
         self.assertIn("HiveBox Phase 2: Containerized CLI (v0.0.1)", msg)
         self.assertIn("<b>Next Recommended Step:</b>", msg)
         self.assertIn("not video completion alone", msg)
@@ -288,7 +291,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         unsafe_doc["experience_summary"]["learning_stage"] = "<script>alert(1)</script> & Stage"
         escaped_msg = notify_telegram.build_telegram_message(
             job_status="success",
-            item_id="m2-python-fundamentals",
+            item_id="sec-2-1",
             status="In Progress",
             evidence_url="",
             dry_run=False,
@@ -372,6 +375,106 @@ class ProgressGovernanceTests(unittest.TestCase):
         sent_body = json.loads(req_obj.data.decode("utf-8"))  # type: ignore[attr-defined]
         self.assertEqual(sent_body["parse_mode"], "HTML")
         self.assertTrue(sent_body["disable_web_page_preview"])
+
+    def test_official_section_counts_and_strict_progress_math(self) -> None:
+        items = self.base_doc["items"]
+        expected_counts = {1: 7, 2: 8, 3: 8, 4: 8, 5: 8, 6: 8, 7: 4}
+        all_sections = [it for it in items if it.get("category") == "section"]
+        self.assertEqual(len(all_sections), 51)
+        for mod_num, expected_total in expected_counts.items():
+            mod_secs = notify_telegram._get_module_sections(items, mod_num)
+            self.assertEqual(len(mod_secs), expected_total, f"Module {mod_num} section count mismatch")
+        m1_sum = notify_telegram.summarize_group(notify_telegram._get_module_sections(items, 1))
+        m2_sum = notify_telegram.summarize_group(notify_telegram._get_module_sections(items, 2))
+        overall_sum = notify_telegram.summarize_group(all_sections)
+        self.assertEqual((m1_sum["completed"], m1_sum["total"], m1_sum["strict_pct"]), (7, 7, 100))
+        self.assertEqual((m2_sum["completed"], m2_sum["total"], m2_sum["strict_pct"]), (2, 8, 25))
+        self.assertEqual((overall_sum["completed"], overall_sum["total"], overall_sum["strict_pct"]), (9, 51, 18))
+
+        # Completing a supporting activity must NOT change official section percentages
+        mutated = copy.deepcopy(self.base_doc)
+        for it in mutated["items"]:
+            if it["category"] == "supporting":
+                it["status"] = "Completed"
+        self.assertEqual(
+            notify_telegram.summarize_group(notify_telegram._get_module_sections(mutated["items"], 2))["strict_pct"],
+            25,
+        )
+        self.assertEqual(
+            notify_telegram.summarize_group([it for it in mutated["items"] if it["category"] == "section"])["strict_pct"],
+            18,
+        )
+
+    def test_module_completion_gate_enforced(self) -> None:
+        # Module 1 has all 7 Sections + Quiz Completed, but interview-m1 and hivebox-phase-1 are Needs Review.
+        with self.assertRaises(update_progress.ProgressValidationError):
+            update_progress.apply_update(
+                self.base_doc,
+                item_id="module-01",
+                status="Completed",
+                evidence_url="https://github.com/yossefbelal1/Hivebox",
+                notes="Attempt closing module-01 while interview and HiveBox Phase 1 remain Needs Review.",
+                confirm_completed=True,
+                actor="tester",
+                run_id="301",
+                source="workflow_dispatch",
+                now_utc=self.now,
+            )
+
+        # Module 2 has incomplete official Sections, Quiz, and Interview.
+        with self.assertRaises(update_progress.ProgressValidationError):
+            update_progress.apply_update(
+                self.base_doc,
+                item_id="module-02",
+                status="Completed",
+                evidence_url="https://github.com/yossefbelal1/Hivebox/pull/6",
+                notes="Attempt closing module-02 before Sections and Quiz pass.",
+                confirm_completed=True,
+                actor="tester",
+                run_id="302",
+                source="workflow_dispatch",
+                now_utc=self.now,
+            )
+
+        # Once all gates for Module 1 pass, module-01 -> Completed must succeed.
+        doc = update_progress.apply_update(
+            self.base_doc,
+            item_id="interview-m1",
+            status="Completed",
+            evidence_url="https://github.com/yossefbelal1/sre-dev-roadmap",
+            notes="Verified Module 1 Interview Questions responses.",
+            confirm_completed=True,
+            actor="tester",
+            run_id="303",
+            source="workflow_dispatch",
+            now_utc=self.now,
+        )
+        doc = update_progress.apply_update(
+            doc,
+            item_id="hivebox-phase-1",
+            status="Completed",
+            evidence_url="https://github.com/yossefbelal1/Hivebox",
+            notes="Verified HiveBox Phase 1 setup.",
+            confirm_completed=True,
+            actor="tester",
+            run_id="304",
+            source="workflow_dispatch",
+            now_utc=self.now,
+        )
+        final_doc = update_progress.apply_update(
+            doc,
+            item_id="module-01",
+            status="Completed",
+            evidence_url="https://github.com/yossefbelal1/Hivebox",
+            notes="All Module 1 gates verified.",
+            confirm_completed=True,
+            actor="tester",
+            run_id="305",
+            source="workflow_dispatch",
+            now_utc=self.now,
+        )
+        m1 = next(i for i in final_doc["items"] if i["id"] == "module-01")
+        self.assertEqual(m1["status"], "Completed")
 
 
 if __name__ == "__main__":

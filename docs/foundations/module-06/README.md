@@ -37,6 +37,12 @@ import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-06-quiz.json';
 import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -45,19 +51,17 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
     src={require('./module-06-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-- Conduct Agile retrospectives to analyze the improvement areas.
-- Optimize code performance and secure the software supply chain.
-- Implement a multi-environment architecture with a log aggregation system for observability.
-- Set up end-to-end release automation and explored continuous deployment with GitOps and Argo CD.
-- Implement the progressive hands-on project, HiveBox phase 6.
+<ModuleOverviewPanel
+  moduleNum={6}
+  focusAreasText="Planning, Code, Infrastructure, Containers, CI, CD & GitOps"
+  objectives={["Run Agile retrospectives, optimize performance, and harden software supply chain security.", "Implement multi-environment architecture, Kubernetes Operators, release automation, and Argo CD GitOps.", "Deliver HiveBox Phase 6 production-grade delivery and reliability."]}
+/>
 
-:::tip Focus areas
-[Planning](/tags/planning) (12.5%), [Code](/tags/code) (12.5%), [Infrastructure](/tags/infrastructure) (12.5%), [Containers](/tags/containers) (12.5%), [Continuous Integration](/tags/continuous-integration) (12.5%), [Continuous Delivery](/tags/continuous-delivery) (12.5%), [Continuous Deployment](/tags/continuous-deployment) (25%)
-:::
+<SectionAccordion sectionId="sec-6-1" anchorId="61-planning---agile-retrospective" title="6.1 Planning - Agile Retrospective" defaultOpen={false}>
 
-## 6.1 Planning - Agile Retrospective
+## 6.1 Planning - Agile Retrospective {#61-planning---agile-retrospective}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/planning.png"></img>
 
@@ -79,7 +83,11 @@ Finally, remember that retro is not only about bad things. It's also time to cel
 
 - [Sprint Retrospective: How to Hold an Effective Meeting - Atlassian](https://www.atlassian.com/team-playbook/plays/retrospective)
 
-## 6.2 Code - Performance Optimization
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-2" anchorId="62-code---performance-optimization" title="6.2 Code - Performance Optimization" defaultOpen={false}>
+
+## 6.2 Code - Performance Optimization {#62-code---performance-optimization}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/code.png"></img>
 
@@ -102,7 +110,11 @@ Finally, remember that retro is not only about bad things. It's also time to cel
 - [Optimizing Performance: Tips for Speeding Up Your Applications - SkillReactor](https://www.skillreactor.io/blog/optimizing-performance-tips-for-speeding-up-your-applications/)
 - [Programming Optimization - Codecademy](https://www.codecademy.com/resources/docs/general/programming-optimization)
 
-## 6.3 Continuous Integration - Software Supply Chain Security
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-3" anchorId="63-continuous-integration---software-supply-chain-security" title="6.3 Continuous Integration - Software Supply Chain Security" defaultOpen={false}>
+
+## 6.3 Continuous Integration - Software Supply Chain Security {#63-continuous-integration---software-supply-chain-security}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/continuous-integration.png"></img>
 
@@ -139,7 +151,11 @@ In general, adopt `Shift Left Security` so you run security checks early in the 
 - [What is software supply chain security? - Red Hat](https://www.redhat.com/en/topics/security/what-is-software-supply-chain-security)
 - [The Complete Guide to Software Supply Chain Security - FOSSA](https://fossa.com/learn/software-supply-chain-security)
 
-## 6.4 Infrastructure - Multi-environment Architecture
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-4" anchorId="64-infrastructure---multi-environment-architecture" title="6.4 Infrastructure - Multi-environment Architecture" defaultOpen={false}>
+
+## 6.4 Infrastructure - Multi-environment Architecture {#64-infrastructure---multi-environment-architecture}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/infrastructure.png"></img>
 
@@ -173,7 +189,11 @@ Multi-environment setup is not a trivial topic, but like anything else, doing it
 - [How to Manage Multiple Terraform Environments Efficiently - Spacelift](https://spacelift.io/blog/terraform-environments)
 - [Multi-tenancy - Kubernetes](https://kubernetes.io/docs/concepts/security/multi-tenancy/)
 
-## 6.5 Containers - Kubernetes Operators
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-5" anchorId="65-containers---kubernetes-operators" title="6.5 Containers - Kubernetes Operators" defaultOpen={false}>
+
+## 6.5 Containers - Kubernetes Operators {#65-containers---kubernetes-operators}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/containers.png"></img>
 
@@ -216,7 +236,11 @@ Multi-environment setup is not a trivial topic, but like anything else, doing it
 - [Operator pattern - Kubernetes Docs](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/)
 - [Operator Capability Levels - Operator SDK](https://sdk.operatorframework.io/docs/overview/operator-capabilities/)
 
-## 6.6 Continuous Delivery - End-to-End Release Automation
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-6" anchorId="66-continuous-delivery---end-to-end-release-automation" title="6.6 Continuous Delivery - End-to-End Release Automation" defaultOpen={false}>
+
+## 6.6 Continuous Delivery - End-to-End Release Automation {#66-continuous-delivery---end-to-end-release-automation}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/continuous-delivery.png"></img>
 
@@ -247,7 +271,11 @@ Multi-environment setup is not a trivial topic, but like anything else, doing it
 - [Building an Efficient Release Management Process - Split](https://www.split.io/blog/building-an-efficient-release-management-process/)
 - [Helm chart keyless signing with Sigstore/Cosign - Ahmed AbouZaid](https://tech.aabouzaid.com/2023/08/helm-chart-keyless-signing-with-sigstore-cosign.html)
 
-## 6.7 Continuous Deployment - Introduction and Solutions in the Market
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-7" anchorId="67-continuous-deployment---introduction-and-solutions-in-the-market" title="6.7 Continuous Deployment - Introduction and Solutions in the Market" defaultOpen={false}>
+
+## 6.7 Continuous Deployment - Introduction and Solutions in the Market {#67-continuous-deployment---introduction-and-solutions-in-the-market}
 
 ### Audience {#67-audience}
 
@@ -275,7 +303,11 @@ Multi-environment setup is not a trivial topic, but like anything else, doing it
 - [Continuous integration vs. delivery vs. deployment - Atlassian](https://www.atlassian.com/continuous-delivery/principles/continuous-integration-vs-delivery-vs-deployment)
 - [Continuous Delivery vs Continuous Deployment: Core Differences - BrowserStack](https://www.browserstack.com/guide/continuous-delivery-vs-continuous-deployment)
 
-## 6.8 Continuous Deployment - GitOps and Argo CD Essentials
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-6-8" anchorId="68-continuous-deployment---gitops-and-argo-cd-essentials" title="6.8 Continuous Deployment - GitOps and Argo CD Essentials" defaultOpen={false}>
+
+## 6.8 Continuous Deployment - GitOps and Argo CD Essentials {#68-continuous-deployment---gitops-and-argo-cd-essentials}
 
 <p align="center">
   <img class="section-cover-image" title="Reconciliation loop" alt="Reconciliation loop" border="0" width="90%" src="/img/reconciliation-loop.png"/>
@@ -314,19 +346,51 @@ Don't mix between "Argo CD" and other [Argo projects](https://argoproj.github.io
 - [GitOps Continuous Deployment for cloud native applications - GitOps.tech](https://www.gitops.tech/)
 - [Argo CD Best Practices - Argo CD Docs](https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/)
 
-## Quiz
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="quiz"
+  gateId="quiz-m6"
+  anchorId="quiz"
+  title="Module 6 Quiz"
+  subtitle="Complete and pass the Module Quiz after finishing all official Sections (6.1–6.8)."
+>
+
+## Module 6 Quiz {#quiz}
 
 <Quiz data={QuizData}/>
 
-## Hands-on
+</ModuleGateSection>
 
-Follow the instructions in the [HiveBox project phase 6](../../projects/hivebox#phase-6).
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m6"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
 
-## Interview Questions
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 6](../../interview/common-questions#module-6).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-6"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 6"
+  subtitle="Explicit confirmation with project evidence/review is required — never auto-completed from GitHub issues or tasks."
+>
+
+## Hands-on — HiveBox Phase 6 {#hands-on}
+
+Follow the instructions in the [HiveBox project phase 6](../../projects/hivebox#phase-6).
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={6} title="Module 6 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Track — Production Reliability, GitOps Guardrails & Conceptual Scale {#sre-dev-m6}
 
@@ -351,3 +415,5 @@ Review the interview questions related to [Module 6](../../interview/common-ques
 2. **Policy & Network Isolation Test:** Submit a privileged container without `runAsNonRoot` (`Kyverno` rejects cleanly) and verify cross-namespace egress block (`NetworkPolicy`).
 3. **Backup & Restore Recovery:** Corrupt/delete S3 or stateful store data in lab -> execute documented restore runbook -> verify data integrity & publish Blameless Postmortem.
 4. **Employability Output (`Gate R4`):** Qualifies for `Associate Platform Engineer` & `SRE-Informed DevOps Engineer` interviews globally (Egypt, Gulf, EMEA/Global Remote) via [Career Readiness Gates](/sre-dev/career-readiness).
+
+</SupportingActivitiesDrawer>

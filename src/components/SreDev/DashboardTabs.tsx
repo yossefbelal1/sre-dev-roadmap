@@ -43,19 +43,18 @@ export interface ProgressBarProps {
 export const ProgressBarCard: React.FC<ProgressBarProps> = ({
   label,
   strictPct,
-  weightedPct,
   detail,
 }) => {
   return (
     <div className="sre-progress-wrap">
       <div className="sre-progress-meta">
-        <span><strong>{label}:</strong> Verified {strictPct}%</span>
-        <span>Active Coverage: {weightedPct}%</span>
+        <span><strong>{label}:</strong> {strictPct}%</span>
+        <span>Verified Sections / Items</span>
       </div>
       <div className="sre-progress-track" aria-label={`${label} progress`}>
         <div
           className={`sre-progress-fill ${strictPct > 0 ? '' : 'sre-progress-fill--active'}`}
-          style={{ width: `${Math.max(strictPct > 0 ? strictPct : weightedPct, 3)}%` }}
+          style={{ width: `${Math.max(strictPct, strictPct > 0 ? 4 : 0)}%` }}
         />
       </div>
       <div className="sre-mini-meta">{detail}</div>

@@ -7,7 +7,17 @@ export type LedgerStatus =
   | 'Needs Review'
   | 'Blocked';
 
-export type LedgerCategory = 'module' | 'topic' | 'lab' | 'hivebox' | 'capstone' | 'gate';
+export type LedgerCategory =
+  | 'module'
+  | 'section'
+  | 'quiz'
+  | 'interview'
+  | 'hivebox'
+  | 'supporting'
+  | 'capstone'
+  | 'gate'
+  | 'topic'
+  | 'lab';
 
 export type ExperienceScope = 'learning' | 'practical_implementation' | 'operational_experience';
 
@@ -65,9 +75,16 @@ export function getLedgerItem(id: string): ProgressLedgerItem | undefined {
   return ITEM_MAP.get(id);
 }
 
+export function getModuleSections(moduleNum: number): ProgressLedgerItem[] {
+  const prefix = `sec-${moduleNum}-`;
+  return PROGRESS_LEDGER.items.filter(
+    (item) => item.category === 'section' && item.id.startsWith(prefix),
+  );
+}
+
 export function syncLedgerStatus<T extends LedgerStatus | 'Planned'>(id: string, fallback: T): T {
   const found = ITEM_MAP.get(id);
-  return (found ? (found.status as T) : fallback);
+  return found ? (found.status as T) : fallback;
 }
 
 export function syncLedgerUpdated(id: string, fallback: string): string {

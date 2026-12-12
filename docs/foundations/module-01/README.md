@@ -34,6 +34,12 @@ import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-01-quiz.json';
 import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 import {AiSdlcGateDiagram} from '@site/src/components/SreDev/Diagrams';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -42,17 +48,17 @@ import {AiSdlcGateDiagram} from '@site/src/components/SreDev/Diagrams';
     src={require('./module-01-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-- Introduction to the DevOps paradigm and the focus areas.
-- Relationship between DevOps, DevSecOps, and Agile in light of the Software Development Life Cycle (SDLC).
-- Implement the progressive hands-on project, HiveBox phase 1.
+<ModuleOverviewPanel
+  moduleNum={1}
+  focusAreasText="Software Production (50%), DevOps Methodology (50%)"
+  objectives={["Introduction to the DevOps paradigm and key focus areas.", "Relationship between DevOps, DevSecOps, and Agile across the SDLC.", "Implement the progressive hands-on project, HiveBox Phase 1."]}
+/>
 
-:::tip Focus areas
-[Software Production](/tags/software-production) (50%), [DevOps Methodology](/tags/dev-ops-methodology) (50%)
-:::
+<SectionAccordion sectionId="sec-1-1" anchorId="11-foreword---what-and-why-devops" title="1.1 Foreword - What and Why DevOps?" defaultOpen={false}>
 
-## 1.1 Foreword - What and Why DevOps?
+## 1.1 Foreword - What and Why DevOps? {#11-foreword---what-and-why-devops}
 
 <img title="DevOps Methodology Pillars" alt="DevOps Methodology Pillars" class="img-right" align="right" width="40%" src="/img/devops-methodology-pillars.png"></img>
 
@@ -82,7 +88,11 @@ Some topics in this module may seem new or theoretical, but don't worry! Keep re
 - [State of DevOps Report 2023](https://services.google.com/fh/files/misc/2023_final_report_sodr.pdf): A detailed report about DevOps in 2023 by DevOps Research and Assessment (DORA) which covers many aspects of DevOps in real-world like organizational performance, team performance, and employee well-being. You don't really need to read the whole report as a fresh DevOps engineer, but it's good to understand all aspects of DevOps! It's not just about technology!
 - [DevOps is not just a culture, and it is also a role - Ahmed AbouZaid](https://tech.aabouzaid.com/2020/05/devops-is-not-just-a-culture-and-it-is-also-a-role.html): A blog post explains why "DevOps is a culture, not a role" became actually a cliché, and it doesn't stand in front of the reality.
 
-## 1.2 Software Production - Software Development Life Cycle
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-2" anchorId="12-software-production---software-development-life-cycle" title="1.2 Software Production - Software Development Life Cycle" defaultOpen={false}>
+
+## 1.2 Software Production - Software Development Life Cycle {#12-software-production---software-development-life-cycle}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/software-production.png"></img>
 
@@ -105,7 +115,11 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [The Software Development Life Cycle (SDLC) - The Product Manager](https://theproductmanager.com/topics/software-development-life-cycle/): A great resource that covers the main phases and common models of SDLC.
 - [Introduction to Software Product Management - Coursera](https://www.coursera.org/learn/introduction-to-software-product-management?specialization=product-management): A course that covers the foundation of software production.
 
-## 1.3 Software Production - Agile Software Development
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-3" anchorId="13-software-production---agile-software-development" title="1.3 Software Production - Agile Software Development" defaultOpen={false}>
+
+## 1.3 Software Production - Agile Software Development {#13-software-production---agile-software-development}
 
 <p align="center">
   <img class="section-cover-image" title="Different Types of Quality Models" alt="Shif-Left and Shfit-Right Quality Models" border="0" width="90%" src="/img/quality-models.png"/>
@@ -132,7 +146,11 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [Is the Agile Manifesto still a thing? - Atlassian](https://www.atlassian.com/agile/manifesto): This post covers how Agile evolved over time and the changes that happened since the release of the Agile Manifesto (originally published in February 2001).
 - [Shift left vs Shift right: When to use which? - BrowserStack](https://www.browserstack.com/guide/shift-left-vs-shift-right)
 
-## 1.4 Software Production - Change Management and Golden Triangle
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-4" anchorId="14-software-production---change-management-and-golden-triangle" title="1.4 Software Production - Change Management and Golden Triangle" defaultOpen={false}>
+
+## 1.4 Software Production - Change Management and Golden Triangle {#14-software-production---change-management-and-golden-triangle}
 
 ### Audience {#14-audience}
 
@@ -155,7 +173,11 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [10 tips for effective change management in Agile - TechTarget](https://www.techtarget.com/searchsoftwarequality/tip/Six-tips-for-successful-change-management-in-an-Agile-environment): Some essential topics to cover when doing a change.
 - [DevOps, J-Curve, and change management - Ahmed AbouZaid](https://tech.aabouzaid.com/2019/05/devops-and-change-management-agile.html): A blog post shows how change management is important in the DevOps world.
 
-## 1.5 DevOps Methodology - DevOps and DevSecOps Core Pillars
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-5" anchorId="15-devops-methodology---devops-and-devsecops-core-pillars" title="1.5 DevOps Methodology - DevOps and DevSecOps Core Pillars" defaultOpen={false}>
+
+## 1.5 DevOps Methodology - DevOps and DevSecOps Core Pillars {#15-devops-methodology---devops-and-devsecops-core-pillars}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/devops-methodology.png"></img>
 
@@ -188,7 +210,11 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [DevOps is not just a culture, and it is also a role - Ahmed AbouZaid](https://tech.aabouzaid.com/2020/05/devops-is-not-just-a-culture-and-it-is-also-a-role.html): A blog post explains why "DevOps is a culture, not a role" became actually a cliché, and it doesn't stand in front of the reality.
 - [About Open Source Security Foundation - OpenSSF](https://openssf.org/about/): A good place to start reading about security by design and security by default and to learn more about OpenSSF.
 
-## 1.6 DevOps Methodology - DevOps, Cloud, Platform Engineer, and SRE
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-6" anchorId="16-devops-methodology---devops-cloud-platform-engineer-and-sre" title="1.6 DevOps Methodology - DevOps, Cloud, Platform Engineer, and SRE" defaultOpen={false}>
+
+## 1.6 DevOps Methodology - DevOps, Cloud, Platform Engineer, and SRE {#16-devops-methodology---devops-cloud-platform-engineer-and-sre}
 
 <p align="center">
   <img class="section-cover-image" title="DevOps Implementations" alt="DevOps Implementations" border="0" width="90%" src="/img/devops-implementations.png"/>
@@ -218,7 +244,11 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [The Site Reliability Workbook - How SRE Relates to DevOps - Google](https://sre.google/workbook/how-sre-relates/): A great book in general, and its first chapter covers the relation between SRE and DevOps.
 - [What is platform engineering? - Platform Engineering](https://platformengineering.org/blog/what-is-platform-engineering): This article discusses the idea of platform engineering and how it evolved from DevOps.
 
-## 1.7 DevOps Methodology - T-Shaped Skills DevOps Engineer
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-1-7" anchorId="17-devops-methodology---t-shaped-skills-devops-engineer" title="1.7 DevOps Methodology - T-Shaped Skills DevOps Engineer" defaultOpen={false}>
+
+## 1.7 DevOps Methodology - T-Shaped Skills DevOps Engineer {#17-devops-methodology---t-shaped-skills-devops-engineer}
 
 <p align="center">
   <img class="section-cover-image" title="Skill Set Shapes" alt="Skill Set Shapes" border="0" width="90%" src="/img/skill-set-shapes.png"/>
@@ -242,19 +272,51 @@ The Software Development Life Cycle (SDLC) is a process or set of phases that gu
 - [3 Ways T-Shaped Skills are Important in DevOps Teams - EXIN](https://www.exin.com/article/devops-the-next-generation-3-ways-t-shaped-skills-are-important-in-devops-teams/): This article discusses what is a T-shaped professional, and why does it matter, and 3 areas where the T-shaped skills so important.
 - [T-shaped skills profiles and the human factor - McKinsey & Company](https://www.mckinsey.com/capabilities/operations/our-insights/operations-blog/ops-40-the-human-factor-a-class-size-of-1): This article covers the abstraction of T-shaped and how it affects organizations.
 
-## Quiz
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="quiz"
+  gateId="quiz-m1"
+  anchorId="quiz"
+  title="Module 1 Quiz"
+  subtitle="Complete and pass the Module Quiz after finishing all official Sections (1.1–1.7)."
+>
+
+## Module 1 Quiz {#quiz}
 
 <Quiz data={QuizData}/>
 
-## Hands-on
+</ModuleGateSection>
 
-Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#phase-1).
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m1"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
 
-## Interview Questions
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 1](../../interview/common-questions#module-1).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-1"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 1"
+  subtitle="Explicit confirmation with project evidence/review is required — never auto-completed from GitHub issues or tasks."
+>
+
+## Hands-on — HiveBox Phase 1 {#hands-on}
+
+Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#phase-1).
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={1} title="Module 1 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Extension — AI-Era Foundations & Coursework Review {#sre-dev-module-01}
 
@@ -291,3 +353,4 @@ Review the interview questions related to [Module 1](../../interview/common-ques
 3. Review [Module 1 Interview Questions](../../interview/common-questions#module-1) and check the [SRE Dev Dashboard](/sre-dev).
 4. **Employability Outcome (`Pre-Gate R0`):** Establishes SDLC, DevSecOps, and AI-review fundamentals required to enter [Module 2](/foundations/module-02) and qualify toward **`Gate R0` (`Junior Linux Administrator`, `Cloud Operations Trainee`, `IT / DevOps Intern`)** upon completing Module 2 proofs.
 
+</SupportingActivitiesDrawer>

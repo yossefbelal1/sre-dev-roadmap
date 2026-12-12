@@ -1,16 +1,10 @@
 import {
   PROGRESS_LEDGER,
+  getLedgerItem,
+  getModuleSections,
   type LedgerStatus,
   type ProgressLedgerItem,
 } from './progressLedger';
-
-const STATUS_WEIGHT: Record<LedgerStatus, number> = {
-  Completed: 1,
-  'Needs Review': 0.5,
-  'In Progress': 0.25,
-  Blocked: 0.15,
-  'Not Started': 0,
-};
 
 export interface CategoryProgressSummary {
   total: number;
@@ -23,10 +17,21 @@ export interface CategoryProgressSummary {
   weightedPct: number;
 }
 
-function summarizeGroup(
-  items: ProgressLedgerItem[],
-  customWeights?: Record<string, number>,
-): CategoryProgressSummary {
+export interface ModuleProgressBreakdown {
+  moduleNum: number;
+  moduleId: string;
+  route: string;
+  moduleItem: ProgressLedgerItem | undefined;
+  status: LedgerStatus;
+  sections: ProgressLedgerItem[];
+  sectionSummary: CategoryProgressSummary;
+  quizItem: ProgressLedgerItem | undefined;
+  interviewItem: ProgressLedgerItem | undefined;
+  hiveboxItem: ProgressLedgerItem | undefined;
+  allGatesCompleted: boolean;
+}
+
+function summarizeGroup(items: ProgressLedgerItem[]): CategoryProgressSummary {
   const total = items.length;
   if (total === 0) {
     return {
@@ -46,13 +51,8 @@ function summarizeGroup(
   const blocked = items.filter((i) => i.status === 'Blocked').length;
   const notStarted = items.filter((i) => i.status === 'Not Started').length;
 
-  const weightSum = items.reduce((acc, item) => {
-    if (customWeights && typeof customWeights[item.id] === 'number') {
-      return acc + customWeights[item.id];
-    }
-    return acc + (STATUS_WEIGHT[item.status] ?? 0);
-  }, 0);
-
+  // Strictly Completed / Total without fractional inflation.
+  const pct = Math.round((completed / total) * 100);
   return {
     total,
     completed,
@@ -60,22 +60,55 @@ function summarizeGroup(
     needsReview,
     blocked,
     notStarted,
-    strictPct: Math.round((completed / total) * 100),
-    weightedPct: Math.round((weightSum / total) * 100),
+    strictPct: pct,
+    weightedPct: pct,
+  };
+}
+
+export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdown {
+  const moduleId = `module-0${moduleNum}`;
+  const moduleItem = getLedgerItem(moduleId);
+  const sections = getModuleSections(moduleNum);
+  const sectionSummary = summarizeGroup(sections);
+  const quizItem = moduleNum <= 6 ? getLedgerItem(`quiz-m${moduleNum}`) : undefined;
+  const interviewItem = getLedgerItem(`interview-m${moduleNum}`);
+  const hiveboxItem = getLedgerItem(`hivebox-phase-${moduleNum}`);
+  const capstoneItem = moduleNum === 7 ? getLedgerItem('capstone-module-7') : undefined;
+
+  const allSectionsDone = sections.length > 0 && sections.every((s) => s.status === 'Completed');
+  const quizDone = moduleNum > 6 || quizItem?.status === 'Completed';
+  const interviewDone = interviewItem?.status === 'Completed';
+  const hiveboxDone = hiveboxItem?.status === 'Completed';
+  const capstoneDone = moduleNum !== 7 || !capstoneItem || capstoneItem.status === 'Completed';
+
+  return {
+    moduleNum,
+    moduleId,
+    route: `/foundations/${moduleId}`,
+    moduleItem,
+    status: moduleItem?.status ?? 'Not Started',
+    sections,
+    sectionSummary,
+    quizItem,
+    interviewItem,
+    hiveboxItem,
+    allGatesCompleted: allSectionsDone && quizDone && interviewDone && hiveboxDone && capstoneDone,
   };
 }
 
 export function computeDashboardMetrics() {
   const items = PROGRESS_LEDGER.items;
-  const module2SubItems = items.filter(
-    (i) => (i.category === 'topic' || i.category === 'lab') && i.id.startsWith('m2-'),
+  const allOfficialSections = items.filter((i) => i.category === 'section');
+  const overallRoadmapSummary = summarizeGroup(allOfficialSections);
+
+  const moduleBreakdowns: ModuleProgressBreakdown[] = [1, 2, 3, 4, 5, 6, 7].map((num) =>
+    computeModuleBreakdown(num),
   );
-  const module2Summary = summarizeGroup(module2SubItems);
+  const module2Breakdown = moduleBreakdowns[1];
+  const module2Summary = module2Breakdown.sectionSummary;
 
   const coreModules = items.filter((i) => i.category === 'module');
-  const coreSummary = summarizeGroup(coreModules, {
-    'module-02': module2Summary.weightedPct / 100,
-  });
+  const coreSummary = overallRoadmapSummary;
 
   const hiveboxItems = items.filter((i) => i.category === 'hivebox');
   const hiveboxSummary = summarizeGroup(hiveboxItems);
@@ -84,44 +117,59 @@ export function computeDashboardMetrics() {
   const gateSummary = summarizeGroup(gateItems);
 
   const capstoneItems = items.filter((i) => i.category === 'capstone');
-  const overallSummary = summarizeGroup(items);
+  const supportingItems = items.filter((i) => i.category === 'supporting');
+  const supportingSummary = summarizeGroup(supportingItems);
+
+  const overallSummary = summarizeGroup(allOfficialSections);
 
   const studyNowItems = items.filter(
     (i) =>
-      i.experience_scope === 'learning' &&
+      (i.category === 'section' || i.category === 'interview' || i.category === 'quiz') &&
       (i.status === 'In Progress' || i.status === 'Needs Review'),
   );
 
   const practiceNowItems = items.filter(
     (i) =>
-      i.experience_scope === 'practical_implementation' &&
-      (i.category === 'topic' || i.category === 'lab' || i.category === 'hivebox') &&
-      (i.status === 'In Progress' || i.status === 'Needs Review' || i.id === 'm2-bash-healthcheck-lab'),
+      (i.category === 'supporting' || i.category === 'hivebox') &&
+      (i.status === 'In Progress' ||
+        i.status === 'Needs Review' ||
+        i.id === 'm2-bash-healthcheck-lab'),
   );
 
   const unblockedNextUp = items.filter(
-    (i) => i.status === 'Not Started' && (i.id === 'm2-quiz-interview' || i.id === 'gate-r0' || i.id === 'module-03' || i.id === 'hivebox-phase-3'),
+    (i) =>
+      i.status === 'Not Started' &&
+      (i.id === 'quiz-m2' ||
+        i.id === 'interview-m2' ||
+        i.id === 'gate-r0' ||
+        i.id === 'module-03' ||
+        i.id === 'hivebox-phase-3'),
   );
 
   return {
+    overallRoadmapSummary,
     overallSummary,
     coreSummary,
     module2Summary,
+    module2Breakdown,
+    moduleBreakdowns,
     hiveboxSummary,
     gateSummary,
-    module2SubItems,
+    supportingSummary,
+    module2SubItems: module2Breakdown.sections,
     coreModules,
     hiveboxItems,
     gateItems,
     capstoneItems,
+    supportingItems,
     studyNowItems,
     practiceNowItems,
     unblockedNextUp,
-    weightOf(item: ProgressLedgerItem): number {
-      if (item.id === 'module-02') {
-        return module2Summary.weightedPct;
-      }
-      return Math.round((STATUS_WEIGHT[item.status] ?? 0) * 100);
+    pctOfModule(moduleId: string): number {
+      const m = moduleId.match(/^module-0?(\d+)$/);
+      if (!m) return 0;
+      const found = moduleBreakdowns.find((b) => b.moduleNum === Number(m[1]));
+      return found ? found.sectionSummary.strictPct : 0;
     },
   };
 }

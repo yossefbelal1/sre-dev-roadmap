@@ -54,10 +54,8 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-banner-standard">
         <div>
-          <strong>Calculated Progress Formula (Transparent &amp; Uninflated):</strong>{' '}
-          <code>Verified %</code> counts <strong>Completed</strong> items only; <code>Active Coverage %</code> weights{' '}
-          <code>Completed=100% · Needs Review=50% · In Progress=25% · Blocked=15% · Not Started=0%</code>{' '}
-          (with Module 2 weighted directly from its 10 granular deliverables).
+          <strong>Calculated Progress Formula (Official Sections Only):</strong>{' '}
+          Overall Roadmap progress = <strong>Completed official Sections / Total official Sections (51)</strong>; Module progress = <strong>Completed module Sections / Module total Sections</strong>. Module Quiz, Interview Questions, HiveBox phases, and supporting activities are tracked as separate gates and never inflate Section percentages.
         </div>
         <div className="sre-banner-meta">
           <span>Active Stage: <strong>{PROGRESS_LEDGER.experience_summary.learning_stage}</strong></span>
@@ -70,35 +68,35 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-grid-4">
         <div className="sre-card">
-          <div className="sre-card-label">Core Roadmap (M1–M7)</div>
-          <div className="sre-card-value">{metrics.coreSummary.completed}/{metrics.coreSummary.total} Modules Closed</div>
+          <div className="sre-card-label">Dynamic DevOps Roadmap (M1–M7)</div>
+          <div className="sre-card-value">{metrics.overallRoadmapSummary.completed}/{metrics.overallRoadmapSummary.total} Official Sections</div>
           <ProgressBarCard
-            label="Modules 1–7"
-            strictPct={metrics.coreSummary.strictPct}
-            weightedPct={metrics.coreSummary.weightedPct}
-            detail={`Needs Review: ${metrics.coreSummary.needsReview} · In Progress: ${metrics.coreSummary.inProgress} · Not Started: ${metrics.coreSummary.notStarted}`}
+            label="Overall Roadmap"
+            strictPct={metrics.overallRoadmapSummary.strictPct}
+            weightedPct={metrics.overallRoadmapSummary.strictPct}
+            detail={`Needs Review: ${metrics.overallRoadmapSummary.needsReview} · In Progress: ${metrics.overallRoadmapSummary.inProgress} · Not Started: ${metrics.overallRoadmapSummary.notStarted}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Module 2 Breakdown (10 Items)</div>
-          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Topics Closed</div>
+          <div className="sre-card-label">Module 2 Breakdown (8 Official Sections)</div>
+          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Sections Closed</div>
           <ProgressBarCard
             label="Module 2"
             strictPct={metrics.module2Summary.strictPct}
-            weightedPct={metrics.module2Summary.weightedPct}
-            detail={`In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview} · Not Started: ${metrics.module2Summary.notStarted}`}
+            weightedPct={metrics.module2Summary.strictPct}
+            detail={`In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview} · Quiz/Interview: Not Started`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">All 31 Ledger Requirements</div>
-          <div className="sre-card-value">{metrics.overallSummary.completed}/{metrics.overallSummary.total} Verified</div>
+          <div className="sre-card-label">Supporting Activity Checkpoint</div>
+          <div className="sre-card-value">Python DevOps Libs</div>
           <ProgressBarCard
-            label="Total Tracker"
-            strictPct={metrics.overallSummary.strictPct}
-            weightedPct={metrics.overallSummary.weightedPct}
-            detail={`In Progress: ${metrics.overallSummary.inProgress} · Needs Review: ${metrics.overallSummary.needsReview} · Not Started: ${metrics.overallSummary.notStarted}`}
+            label="Supporting Labs"
+            strictPct={metrics.supportingSummary.strictPct}
+            weightedPct={metrics.supportingSummary.strictPct}
+            detail={`Separate from official 51 Sections: ${metrics.supportingSummary.inProgress} In Progress · ${metrics.supportingSummary.needsReview} Needs Review`}
           />
         </div>
 
@@ -106,7 +104,7 @@ export const LearningProgressView: React.FC = () => {
           <div className="sre-card-label">Next Module Closure</div>
           <div className="sre-card-value">Module 2 -&gt; Gate R0</div>
           <p className="sre-card-note">
-            Close Python basics + 6-lib recall + Bash labs + 8 RCA scenarios + Docker check + M2 Quiz before entering Module 3.
+            Latest documented checkpoint: Module 2 -&gt; Python DevOps Libraries -&gt; Checkpoint &amp; Practical Recall Lab. Close M2 Sections 2.1, 2.4-2.8 + Quiz + Interview to pass Module 2.
           </p>
         </div>
       </div>
@@ -142,8 +140,8 @@ export const LearningProgressView: React.FC = () => {
             </thead>
             <tbody>
               {filteredModules.map((mod) => {
-                const ledgerMod = metrics.coreModules.find((c) => c.id === `module-0${mod.id}`);
-                const pct = ledgerMod ? metrics.weightOf(ledgerMod) : 0;
+                const pct = metrics.pctOfModule(`module-0${mod.id}`);
+                const bd = metrics.moduleBreakdowns[mod.id - 1];
                 return (
                   <tr key={mod.id}>
                     <td>
@@ -152,7 +150,7 @@ export const LearningProgressView: React.FC = () => {
                     </td>
                     <td><StatusBadge status={mod.status} /></td>
                     <td><StatusBadge status={mod.trackBOperationalStatus} /></td>
-                    <td><strong>{mod.status === 'Completed' ? 100 : pct}%</strong></td>
+                    <td><strong>{pct}%</strong> <span className="sre-mini-meta">({bd ? `${bd.sectionSummary.completed}/${bd.sectionSummary.total}` : '0/0'})</span></td>
                     <td>
                       <div>{mod.evidenceSummary}</div>
                       <div className="sre-caveat">{mod.caveat}</div>
@@ -392,8 +390,8 @@ export const NextActionsView: React.FC = () => {
           <code>{CAREER_SEQUENCE_DIRECTIVE}</code>.
         </div>
         <div className="sre-banner-meta">
-          <span>Verified Modules: <strong>{metrics.coreSummary.strictPct}%</strong></span>
-          <span>Module 2 Active Coverage: <strong>{metrics.module2Summary.weightedPct}%</strong></span>
+          <span>Overall Roadmap: <strong>{metrics.overallRoadmapSummary.strictPct}%</strong></span>
+          <span>Module 2 Sections: <strong>{metrics.module2Summary.strictPct}%</strong></span>
           <span>HiveBox Progress: <strong>{metrics.hiveboxSummary.strictPct}%</strong></span>
           <span>Gates Unlocked: <strong>{metrics.gateSummary.strictPct}%</strong></span>
         </div>

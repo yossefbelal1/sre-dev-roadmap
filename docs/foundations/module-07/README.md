@@ -32,6 +32,12 @@ keywords:
 import ModuleHeader from '@site/src/components/ModuleHeader';
 import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
 import {ProgressSeparationDiagram} from '@site/src/components/SreDev/Diagrams';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -40,13 +46,13 @@ import {ProgressSeparationDiagram} from '@site/src/components/SreDev/Diagrams';
   src={require('./module-07-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-If you reached this point and finished all the previous modules, congratulations! You already did a great job! You passed through many parts of the DevOps ecosystem and even finished the end-to-end hands-on guided project, [HiveBox](../../projects/hivebox/) (if you didn't, you should finish it first).
-
-The capstone project will be a bit different, where you will do everything from A to Z, where you will come up with the project idea, define the `requirements,` set the `plan,` work on the `implementation,` and `review` the outcome.
-
-**Focus areas:** Requirements (20%), Planning (15%), Implementation (40%), Review (25%).
+<ModuleOverviewPanel
+  moduleNum={7}
+  focusAreasText="Requirements (20%), Planning (15%), Implementation (40%), Review (25%)"
+  objectives={["Independently define requirements, plan architecture, implement, and review an end-to-end DevOps capstone.", "Apply GitOps and cumulative foundations across the full SDLC with pairing and final defense."]}
+/>
 
 :::warning
 Unlike the [HiveBox project](../../projects/hivebox/) where pairing is recommended, this **capstone project cannot be done without pairing!** You should do it with someone more experienced than you.
@@ -56,7 +62,9 @@ Unlike the [HiveBox project](../../projects/hivebox/) where pairing is recommend
 This project should follow the same MVP approach and work in phases and always remember ... **Make it work, make it right, then make it fast!**
 :::
 
-## 7.1 Requirements
+<SectionAccordion sectionId="sec-7-1" anchorId="71-requirements" title="7.1 Requirements" defaultOpen={false}>
+
+## 7.1 Requirements {#71-requirements}
 
 - The goal of this phase is to gather the requirements for the project
 - Brainstorm and find the project idea. It should be an end-to-end project and cover most of what you learned.
@@ -64,7 +72,11 @@ This project should follow the same MVP approach and work in phases and always r
 - Identify functional and non-functional requirements.
 - Define success metrics (KPIs).
 
-## 7.2 Plan
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-7-2" anchorId="72-plan" title="7.2 Plan" defaultOpen={false}>
+
+## 7.2 Plan {#72-plan}
 
 - Decide which agile planning methodology that you will use.
 - Create a high-level project roadmap.
@@ -72,14 +84,22 @@ This project should follow the same MVP approach and work in phases and always r
 - Define a reasonable timeline for the project.
 - Make a simple risk assessment to spot the obstacles you know or don't know about.
 
-## 7.3 Implementation
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-7-3" anchorId="73-implementation" title="7.3 Implementation" defaultOpen={false}>
+
+## 7.3 Implementation {#73-implementation}
 
 - The goal of this phase is to implement the technical aspects of the project.
 - The implementation should be fully documented so anyone can easily understand and run/reproduce it.
 - It should cover all focus areas covered in the previous modules.
 - It follows the GitOps approach as much as possible. No magic work should be done outside the project's Git repo!
 
-## 7.4 Review
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-7-4" anchorId="74-review" title="7.4 Review" defaultOpen={false}>
+
+## 7.4 Review {#74-review}
 
 - The goal of this phase is to review the project's outcome.
 - Verify and validate each plan phase and match it with the implementation.
@@ -87,11 +107,37 @@ This project should follow the same MVP approach and work in phases and always r
 - Conduct a final retrospective and identify future work.
 - Write the takeaways of the project.
 
-## Interview Questions
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m7"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
+
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 7](../../interview/common-questions#module-7).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-7"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 7 & Capstone"
+  subtitle="Explicit confirmation with complete Capstone & HiveBox Phase 7 evidence is required."
+>
+
+## Hands-on — HiveBox Phase 7 & Capstone {#hands-on}
+
+Follow the [HiveBox project phase 7](../../projects/hivebox#phase-7) guide to bridge into your standalone Capstone.
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={7} title="Module 7 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Track — Graduation Capstone Specification (`Standalone Platform Gate R5`) {#sre-dev-m7}
 
@@ -121,3 +167,5 @@ Review the interview questions related to [Module 7](../../interview/common-ques
 * **Tracks Unlocked (`Gate R5`):** Full readiness for **`Platform Engineer`** and **`Infrastructure Engineer`** (`-> Unlock to Senior Platform / AI Platform`) interviews across Egypt (`Market 1`), Worldwide Remote (`Market 2`), and Relocation (`Market 3`), with **ATS `CV v3.0`**.
 * **Explicit Gate Boundary:** Only **after passing Gate R5** does the formal **[Post-M7 AI Infrastructure Specialization](/sre-dev/ai-infrastructure)** (`vLLM`, `CUDA/MIG`, `DCGM`, `RDMA`, `LiteLLM`) unlock.
 * Cross-check against the **[9-Area Top-Tier Competency Map](/sre-dev/platform-and-sre)** and **[Cloud Security & FinOps Matrix](/sre-dev/cloud-security-finops)**.
+
+</SupportingActivitiesDrawer>

@@ -23,14 +23,6 @@ from typing import Any
 TELEGRAM_MAX_TEXT = 4096
 DEFAULT_PROGRESS_PATH = Path(__file__).resolve().parent.parent / "static" / "data" / "progress.json"
 
-STATUS_WEIGHT: dict[str, float] = {
-    "Completed": 1.0,
-    "Needs Review": 0.5,
-    "In Progress": 0.25,
-    "Blocked": 0.15,
-    "Not Started": 0.0,
-}
-
 _SECRET_SCRUB_PATTERNS = (
     re.compile(r"\b\d{6,}:[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
@@ -60,11 +52,8 @@ def _js_math_round(value: float) -> int:
     return int(math.floor(value + 0.5))
 
 
-def summarize_group(
-    items: list[dict[str, Any]],
-    custom_weights: dict[str, float] | None = None,
-) -> dict[str, int]:
-    """Mirror src/data/progressMetrics.ts summarizeGroup calculations exactly."""
+def summarize_group(items: list[dict[str, Any]]) -> dict[str, int]:
+    """Mirror src/data/progressMetrics.ts strict Completed/Total Section metrics."""
     total = len(items)
     if total == 0:
         return {
@@ -75,7 +64,6 @@ def summarize_group(
             "blocked": 0,
             "not_started": 0,
             "strict_pct": 0,
-            "weighted_pct": 0,
         }
 
     completed = sum(1 for it in items if it.get("status") == "Completed")
@@ -83,14 +71,6 @@ def summarize_group(
     needs_review = sum(1 for it in items if it.get("status") == "Needs Review")
     blocked = sum(1 for it in items if it.get("status") == "Blocked")
     not_started = sum(1 for it in items if it.get("status") == "Not Started")
-
-    weight_sum = 0.0
-    for item in items:
-        item_id = str(item.get("id", ""))
-        if custom_weights and item_id in custom_weights:
-            weight_sum += custom_weights[item_id]
-        else:
-            weight_sum += STATUS_WEIGHT.get(str(item.get("status", "")), 0.0)
 
     return {
         "total": total,
@@ -100,8 +80,35 @@ def summarize_group(
         "blocked": blocked,
         "not_started": not_started,
         "strict_pct": _js_math_round((completed / total) * 100),
-        "weighted_pct": _js_math_round((weight_sum / total) * 100),
     }
+
+
+def _module_number(item_id: str) -> int | None:
+    m = re.match(r"^module-0?(\d+)$", item_id)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"^sec-(\d+)-", item_id)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"^(?:quiz|interview)-m(\d+)$", item_id)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"^hivebox-phase-(\d+)$", item_id)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"^m(\d+)-", item_id)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def _get_module_sections(items: list[dict[str, Any]], module_num: int) -> list[dict[str, Any]]:
+    prefix = f"sec-{module_num}-"
+    return [
+        it
+        for it in items
+        if it.get("category") == "section" and str(it.get("id", "")).startswith(prefix)
+    ]
 
 
 def load_progress_snapshot(progress_path: Path | None) -> dict[str, Any] | None:
@@ -121,13 +128,11 @@ def _find_current_module(
     modules: list[dict[str, Any]],
     target_item_id: str,
 ) -> dict[str, Any] | None:
-    if target_item_id.startswith("module-"):
+    target_mod_num = _module_number(target_item_id)
+    if target_mod_num is not None:
+        target_mod_id = f"module-{target_mod_num:02d}"
         for mod in modules:
-            if mod.get("id") == target_item_id:
-                return mod
-    if target_item_id.startswith("m2-"):
-        for mod in modules:
-            if mod.get("id") == "module-02":
+            if mod.get("id") == target_mod_id:
                 return mod
     for preferred_status in ("In Progress", "Needs Review", "Not Started", "Completed"):
         for mod in modules:
@@ -136,11 +141,14 @@ def _find_current_module(
     return modules[0] if modules else None
 
 
-def _short_module_label(mod: dict[str, Any]) -> str:
+def _short_module_label(mod: dict[str, Any], sections_summary: dict[str, int]) -> str:
     mod_id = str(mod.get("id", ""))
-    m = re.match(r"^module-0?(\d+)$", mod_id)
-    prefix = f"M{m.group(1)}" if m else mod_id
-    return f"{prefix}: {mod.get('status', 'Unknown')}"
+    mod_num = _module_number(mod_id)
+    prefix = f"M{mod_num}" if mod_num is not None else mod_id
+    return (
+        f"{prefix}: {mod.get('status', 'Unknown')} "
+        f"({sections_summary['completed']}/{sections_summary['total']} sections)"
+    )
 
 
 def _latest_confirmed_achievement(data: dict[str, Any]) -> str:
@@ -188,18 +196,27 @@ def _next_recommended_step(
     items: list[dict[str, Any]],
     current_module: dict[str, Any] | None,
 ) -> str:
-    # Priority 1: Active In Progress topic/lab/hivebox items
+    cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
+    cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
+
+    # Priority 1: Active In Progress official Section in current module
+    for it in cur_sections:
+        if it.get("status") == "In Progress":
+            return f"{it.get('title')} (Official Section - In Progress)"
+
+    # Priority 2: Active supporting recall checkpoint
     for it in items:
-        if it.get("category") in {"topic", "lab", "hivebox"} and it.get("status") == "In Progress":
+        if it.get("category") in {"supporting", "topic", "lab"} and it.get("status") == "In Progress":
             return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 2: Items awaiting verification/review
-    for it in items:
-        if it.get("category") in {"topic", "lab", "hivebox"} and it.get("status") == "Needs Review":
-            return f"{it.get('title')} ({it.get('status')})"
+    # Priority 3: Remaining official Needs Review / Not Started sections in current module
+    for preferred in ("Needs Review", "Not Started"):
+        for it in cur_sections:
+            if it.get("status") == preferred:
+                return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 3: Next gated milestone from DashboardMetrics unblockedNextUp order
-    for gate_id in ("m2-quiz-interview", "gate-r0", "hivebox-phase-3", "module-03"):
+    # Priority 4: Unfinished module gates or R0
+    for gate_id in ("quiz-m2", "interview-m2", "interview-m1", "hivebox-phase-1", "gate-r0", "hivebox-phase-3", "module-03"):
         for it in items:
             if it.get("id") == gate_id and it.get("status") != "Completed":
                 return f"{it.get('title')} ({it.get('status')})"
@@ -247,75 +264,86 @@ def build_progress_dashboard_message(
             exp = {}
 
         modules = [it for it in items if it.get("category") == "module"]
-        m2_subitems = [
-            it
-            for it in items
-            if it.get("category") in {"topic", "lab"} and str(it.get("id", "")).startswith("m2-")
-        ]
-        m2_summary = summarize_group(m2_subitems)
-        core_summary = summarize_group(
-            modules,
-            custom_weights={"module-02": m2_summary["weighted_pct"] / 100.0},
-        )
-        overall_summary = summarize_group(items)
-        learning_items = [it for it in items if it.get("experience_scope") == "learning"]
-        learning_summary = summarize_group(learning_items)
+        all_sections = [it for it in items if it.get("category") == "section"]
+        overall_summary = summarize_group(all_sections)
 
         target_item = next((it for it in items if it.get("id") == item_id.strip()), None)
         current_mod = _find_current_module(modules, item_id.strip())
-        if current_mod is not None and current_mod.get("id") == "module-02" and m2_subitems:
-            current_mod_summary = m2_summary
-            current_mod_label = str(current_mod.get("title") or "Module 2")
-        elif current_mod is not None:
-            current_mod_summary = summarize_group([current_mod])
+        cur_mod_num = _module_number(str(current_mod.get("id", ""))) if current_mod else None
+        if current_mod is not None and cur_mod_num is not None:
+            cur_sections = _get_module_sections(items, cur_mod_num)
+            current_mod_summary = summarize_group(cur_sections) if cur_sections else summarize_group([current_mod])
             current_mod_label = str(current_mod.get("title") or current_mod.get("id"))
+            current_mod_status = str(current_mod.get("status") or "Unknown")
         else:
+            cur_sections = []
             current_mod_summary = None
             current_mod_label = "Unavailable"
+            current_mod_status = "Unknown"
 
         stage_label = str(exp.get("learning_stage") or "Unavailable")
-        section_label = (
-            str(target_item.get("track"))
-            if target_item and target_item.get("track")
-            else stage_label
+        active_sec = next(
+            (s for s in cur_sections if s.get("status") == "In Progress"),
+            next((s for s in cur_sections if s.get("status") == "Needs Review"), cur_sections[0] if cur_sections else None),
         )
-        topic_label = (
-            str(target_item.get("title"))
-            if target_item and target_item.get("title")
-            else (item_id.strip() or "Unavailable")
+        active_supporting = next(
+            (it for it in items if it.get("category") == "supporting" and it.get("status") == "In Progress"),
+            None,
         )
+
+        if target_item and target_item.get("category") == "section":
+            section_label = str(target_item.get("title") or stage_label)
+            topic_label = (
+                str(active_supporting.get("title"))
+                if active_supporting
+                else str(target_item.get("track") or "Official Section")
+            )
+        else:
+            section_label = (
+                str(active_sec.get("title"))
+                if active_sec
+                else (str(target_item.get("track")) if target_item and target_item.get("track") else stage_label)
+            )
+            topic_label = (
+                str(target_item.get("title"))
+                if target_item and target_item.get("title")
+                else (str(active_supporting.get("title")) if active_supporting else (item_id.strip() or "Unavailable"))
+            )
+
         location_line = (
             f"{_esc(current_mod_label)} -&gt; {_esc(section_label)} -&gt; {_esc(topic_label)}"
         )
 
-        # Progress percentages section
-        stage_pct_line = (
-            f"• Current Learning Stage ({_esc(stage_label)}): "
-            f"<b>{learning_summary['weighted_pct']}%</b> coverage "
-            f"(<b>{learning_summary['strict_pct']}%</b> verified)"
-        )
         if current_mod_summary is not None:
+            stage_pct_line = (
+                f"• Current Learning Stage ({_esc(stage_label)}): "
+                f"<b>{current_mod_summary['strict_pct']}%</b> official sections "
+                f"({current_mod_summary['completed']}/{current_mod_summary['total']}, {_esc(current_mod_status)})"
+            )
             mod_pct_line = (
                 f"• Current Module ({_esc(current_mod_label)}): "
-                f"<b>{current_mod_summary['weighted_pct']}%</b> coverage "
-                f"(<b>{current_mod_summary['strict_pct']}%</b> verified, "
-                f"{current_mod_summary['completed']}/{current_mod_summary['total']} closed)"
+                f"<b>{current_mod_summary['strict_pct']}%</b> "
+                f"({current_mod_summary['completed']}/{current_mod_summary['total']} sections)"
             )
         else:
+            stage_pct_line = f"• Current Learning Stage ({_esc(stage_label)}): Data unavailable"
             mod_pct_line = "• Current Module: Data unavailable"
 
         roadmap_pct_line = (
             f"• Dynamic DevOps Roadmap (M1-M7): "
-            f"<b>{core_summary['weighted_pct']}%</b> coverage "
-            f"(<b>{core_summary['strict_pct']}%</b> verified, "
-            f"{core_summary['completed']}/{core_summary['total']} closed) | "
-            f"All {overall_summary['total']} items: <b>{overall_summary['weighted_pct']}%</b> coverage "
-            f"(<b>{overall_summary['strict_pct']}%</b> verified)"
+            f"<b>{overall_summary['strict_pct']}%</b> "
+            f"({overall_summary['completed']}/{overall_summary['total']} official sections)"
         )
 
-        mod_lines = [f"• {_esc(_short_module_label(m))}" for m in modules] or [
-            "• Module statuses unavailable"
-        ]
+        mod_lines = []
+        for m in modules:
+            m_num = _module_number(str(m.get("id", "")))
+            m_secs = _get_module_sections(items, m_num) if m_num is not None else []
+            m_sum = summarize_group(m_secs)
+            mod_lines.append(f"• {_esc(_short_module_label(m, m_sum))}")
+        if not mod_lines:
+            mod_lines = ["• Module statuses unavailable"]
+
         latest_achievement = _latest_confirmed_achievement(progress_data)
         next_step = _next_recommended_step(items, current_mod)
 
@@ -324,7 +352,7 @@ def build_progress_dashboard_message(
                 "",
                 f"<b>Location:</b> {location_line}",
                 "",
-                "<b>Progress Estimates:</b>",
+                "<b>Progress (Official Sections Only):</b>",
                 stage_pct_line,
                 mod_pct_line,
                 roadmap_pct_line,
@@ -335,7 +363,7 @@ def build_progress_dashboard_message(
                 f"<b>Latest Confirmed Achievement:</b> {_esc(latest_achievement)}",
                 f"<b>Next Recommended Step:</b> {_esc(next_step)}",
                 "",
-                "<i>Note: Percentages are estimates based on documented learning and practical achievements, not video completion alone.</i>",
+                "<i>Note: Percentages count strictly verified official numbered Sections (Completed / Total) and documented practical/interview verification — not video completion alone.</i>",
             ]
         )
 
