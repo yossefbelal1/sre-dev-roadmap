@@ -34,5 +34,5 @@ jobs:
           MCP_LOGIN_PASSPHRASE: local-test-passphrase-which-is-at-least-24
         run: python -m pytest -q integrations/mcp/test_server.py
       - name: Check whitespace and patch integrity
-        run: git diff --check
+        run: git diff --check HEAD^ HEAD
 
