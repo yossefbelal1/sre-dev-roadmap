@@ -444,12 +444,12 @@
       "title": "2.8 Containers - Docker CLI Basics",
       "track": "Track A: Original Roadmap",
       "experience_scope": "learning",
-      "status": "Needs Review",
+      "status": "Studied",
       "evidence_urls": [
         "https://github.com/yossefbelal1/Hivebox/pull/6"
       ],
       "completion_date": null,
-      "notes": "Container image build/run shown in HiveBox Phase 2; create/run/stop/delete practical recall pending.",
+      "notes": "Module 2 tracker PDF reconciled: 111/111 subtopics checked across 2.1-2.8 (2.8 has 11/11 checked = Studied; 2.2 & 2.3 Completed; 2.1, 2.4-2.7 Studied; quiz, interview, and labs open; Module 2 remains In Progress).",
       "last_updated": "2026-12-12",
       "applicable": true,
       "study_stages": {
@@ -2055,6 +2055,18 @@
       "source": "local-verified-script",
       "actor": "reconciliation-2026-12-12",
       "workflow_run_id": null
+    },
+    {
+      "entry_id": "hist-20261212T162746Z-012",
+      "timestamp": "2026-12-12T16:27:46Z",
+      "item_id": "sec-2-8",
+      "previous_status": "Needs Review",
+      "new_status": "Studied",
+      "evidence_url": null,
+      "notes": "Module 2 tracker PDF reconciled: 111/111 subtopics checked across 2.1-2.8 (2.8 has 11/11 checked = Studied; 2.2 & 2.3 Completed; 2.1, 2.4-2.7 Studied; quiz, interview, and labs open; Module 2 remains In Progress).",
+      "source": "workflow_dispatch",
+      "actor": "yossefbelal1",
+      "workflow_run_id": "48997644371"
     }
   ],
   "completion_manifest": {
