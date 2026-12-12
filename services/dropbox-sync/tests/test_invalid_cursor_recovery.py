@@ -18,12 +18,18 @@ from dropbox_sync.worker import SyncWorker
 
 
 def _valid_md(item_id: str, summary: str, *, status: str = "Completed") -> bytes:
+    extra = (
+        "evidence_url: https://github.com/example-org/repo/pull/1\nconfirm_completed: true\n"
+        if status == "Completed"
+        else ""
+    )
     return (
         "---\n"
         f"item_id: {item_id}\n"
         f"status: {status}\n"
         "updated_at: 2026-12-12\n"
         f"summary: {summary}\n"
+        f"{extra}"
         "---\n"
         "\nPrivate body text must never be published or logged.\n"
     ).encode()

@@ -1,0 +1,40 @@
+[Unit]
+Description=SRE Dev Dropbox Sync Engine (Single-Worker FastAPI + SQLite WAL)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dropboxsync
+Group=dropboxsync
+WorkingDirectory=/opt/dropbox-sync
+EnvironmentFile=/etc/dropbox-sync/dropbox-sync.env
+StateDirectory=dropbox-sync
+StateDirectoryMode=0750
+ExecStart=/opt/dropbox-sync/.venv/bin/uvicorn dropbox_sync.app:app --host 127.0.0.1 --port 8090 --workers 1
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+
+# Memory guardrails for 2GB RAM VPS (keeps worker isolated from system OOM)
+MemoryHigh=384M
+MemoryMax=512M
+
+# Security hardening (least privilege)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/dropbox-sync
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dropbox-sync
+
+[Install]
+WantedBy=multi-user.target

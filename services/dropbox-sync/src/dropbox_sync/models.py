@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 DropboxEntryType = Literal["file", "folder", "deleted"]
 WebhookJobStatus = Literal["pending", "processing", "completed", "failed", "dead_letter"]
+OutboxDispatchState = Literal["pending", "dispatched", "dead_letter"]
 TrackedFileStatus = Literal["active", "quarantined", "deleted"]
 IncidentType = Literal[
     "historical_modified",
@@ -154,8 +155,31 @@ class SanitizedProgressEvent(BaseModel):
     updated_at: str
     summary: str
     evidence_url: str | None = None
+    confirm_completed: bool = False
     source_path: str
     file_id: str | None = None
     rev: str | None = None
     content_hash: str | None = None
     recorded_at: datetime
+
+
+class GitHubOutboxItem(BaseModel):
+    """Transactional outbox row representing a pending/dispatched workflow_dispatch."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: int
+    event_key: str
+    processing_event_id: int | None = None
+    item_id: str
+    status: str
+    evidence_url: str | None = None
+    notes: str
+    confirm_completed: bool = False
+    dispatch_state: OutboxDispatchState
+    attempts: int
+    next_attempt_at: datetime
+    last_error: str | None = None
+    dispatched_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime

@@ -15,6 +15,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import notify_telegram  # noqa: E402
 import privacy_guard  # noqa: E402
 import update_progress  # noqa: E402
 
@@ -238,6 +239,35 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("[PROGRESS DRY-RUN OK]", proc.stdout)
         self.assertEqual(PROGRESS_PATH.read_text(encoding="utf-8"), before)
+
+    def test_telegram_notification_formatting_and_secret_scrubbing(self) -> None:
+        token = "123456789:ABCDEFabcdef_0123456789xyz"
+        msg = notify_telegram.build_telegram_message(
+            job_status="success",
+            item_id="module-02",
+            status="Completed",
+            evidence_url=f"https://github.com/yossefbelal1/Hivebox/pull/1?t={token}",
+            dry_run=False,
+            workflow_url="https://github.com/yossefbelal1/sre-dev-roadmap/actions/runs/999",
+            dashboard_url="https://yossefbelal1.github.io/sre-dev-roadmap/sre-dev",
+        )
+        self.assertIn("[UPDATED]", msg)
+        self.assertIn("module-02", msg)
+        self.assertIn("https://yossefbelal1.github.io/sre-dev-roadmap/sre-dev", msg)
+        self.assertNotIn(token, msg)
+        self.assertIn("[REDACTED]", msg)
+
+        fail_msg = notify_telegram.build_telegram_message(
+            job_status="failure",
+            item_id="module-02",
+            status="Completed",
+            evidence_url="",
+            dry_run=False,
+            workflow_url="https://github.com/yossefbelal1/sre-dev-roadmap/actions/runs/1000",
+            dashboard_url="https://yossefbelal1.github.io/sre-dev-roadmap/sre-dev",
+        )
+        self.assertIn("[FAILED]", fail_msg)
+        self.assertNotIn("Dashboard:", fail_msg)
 
 
 if __name__ == "__main__":

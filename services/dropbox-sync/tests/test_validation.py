@@ -32,9 +32,9 @@ def test_valid_frontmatter_without_evidence_url_and_body_discarded() -> None:
     raw = (
         "---\n"
         "item_id: m2-linux-permissions\n"
-        "status: Completed\n"
+        "status: In Progress\n"
         "updated_at: 2026-12-12\n"
-        "summary: Completed Linux permission drills and verified audit checklist.\n"
+        "summary: Practiced Linux permission drills and audited shell checklist.\n"
         "---\n" + private_body
     ).encode("utf-8")
 
@@ -43,9 +43,10 @@ def test_valid_frontmatter_without_evidence_url_and_body_discarded() -> None:
         raw,
     )
     assert validated.item_id == "m2-linux-permissions"
-    assert validated.status == "Completed"
+    assert validated.status == "In Progress"
     assert validated.updated_at == "2026-12-12"
     assert validated.evidence_url is None
+    assert validated.confirm_completed is False
     assert validated.normalized_path_lower == "/documents/progress updates/2026-12-12-m2.md"
 
     event = build_sanitized_progress_event(
@@ -65,17 +66,79 @@ def test_valid_frontmatter_without_evidence_url_and_body_discarded() -> None:
 
 @pytest.mark.parametrize("status_value", sorted(ALLOWED_STATUSES))
 def test_all_allowed_statuses_accepted(status_value: str) -> None:
+    extra_lines = ""
+    if status_value == "Completed":
+        extra_lines = (
+            "evidence_url: https://github.com/example-org/repo/pull/99\nconfirm_completed: true\n"
+        )
     raw = (
         "---\n"
         "item_id: item-1\n"
         f"status: {status_value}\n"
         'updated_at: "2026-12-12T10:30:00Z"\n'
         "summary: Routine user-confirmed milestone progress update.\n"
+        f"{extra_lines}"
         "---\n"
     ).encode()
     validated = validate_progress_markdown("Documents/Progress Updates/update.md", raw)
     assert validated.status == status_value
     assert validated.updated_at == "2026-12-12T10:30:00+00:00"
+
+
+def test_completed_requires_evidence_url_and_confirm_completed() -> None:
+    missing_evidence = (
+        b"---\n"
+        b"item_id: module-02\n"
+        b"status: Completed\n"
+        b"updated_at: 2026-12-12\n"
+        b"summary: Attempting completion without public evidence link.\n"
+        b"confirm_completed: true\n"
+        b"---\n"
+    )
+    with pytest.raises(MarkdownValidationError) as exc_ev:
+        validate_progress_markdown("Documents/Progress Updates/no-ev.md", missing_evidence)
+    assert exc_ev.value.error_code == "missing_evidence_url"
+
+    missing_confirm = (
+        b"---\n"
+        b"item_id: module-02\n"
+        b"status: Completed\n"
+        b"updated_at: 2026-12-12\n"
+        b"summary: Attempting completion without explicit confirm_completed.\n"
+        b"evidence_url: https://github.com/yossefbelal1/Hivebox/pull/1\n"
+        b"---\n"
+    )
+    with pytest.raises(MarkdownValidationError) as exc_cf:
+        validate_progress_markdown("Documents/Progress Updates/no-confirm.md", missing_confirm)
+    assert exc_cf.value.error_code == "missing_confirm_completed"
+
+    bad_bool = (
+        b"---\n"
+        b"item_id: module-02\n"
+        b"status: In Progress\n"
+        b"updated_at: 2026-12-12\n"
+        b"summary: Invalid confirm_completed string must fail.\n"
+        b'confirm_completed: "true"\n'
+        b"---\n"
+    )
+    with pytest.raises(MarkdownValidationError) as exc_bool:
+        validate_progress_markdown("Documents/Progress Updates/bad-bool.md", bad_bool)
+    assert exc_bool.value.error_code == "invalid_confirm_completed"
+
+    valid_completed = (
+        b"---\n"
+        b"item_id: module-02\n"
+        b"status: Completed\n"
+        b"updated_at: 2026-12-12\n"
+        b"summary: Completed Module 2 drills with verified evidence.\n"
+        b"evidence_url: https://github.com/yossefbelal1/Hivebox/pull/1\n"
+        b"confirm_completed: true\n"
+        b"---\n"
+    )
+    validated = validate_progress_markdown("Documents/Progress Updates/ok.md", valid_completed)
+    assert validated.status == "Completed"
+    assert validated.confirm_completed is True
+    assert validated.evidence_url == "https://github.com/yossefbelal1/Hivebox/pull/1"
 
 
 def test_optional_public_https_evidence_url_validated() -> None:
@@ -288,6 +351,8 @@ async def test_private_body_and_secrets_never_exposed_in_db_or_structured_logs(
             "status: Completed\n"
             "updated_at: 2026-12-12\n"
             "summary: Completed shell scripting lab.\n"
+            "evidence_url: https://github.com/example-org/repo/pull/1\n"
+            "confirm_completed: true\n"
             "---\n"
             f"\n{secret_marker}\nToken: {fake_token}\n"
         ).encode(),

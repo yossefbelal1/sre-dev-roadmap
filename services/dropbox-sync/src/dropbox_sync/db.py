@@ -13,6 +13,7 @@ from typing import Any
 
 from dropbox_sync.logging_utils import scrub_text
 from dropbox_sync.models import (
+    GitHubOutboxItem,
     IntegrityIncident,
     ProcessingEvent,
     TrackedFile,
@@ -150,9 +151,35 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_integrity_incidents_key
     WHERE incident_key IS NOT NULL;
 """
 
+_MIGRATION_V3_SQL = """
+CREATE TABLE IF NOT EXISTS github_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_key TEXT NOT NULL UNIQUE,
+    processing_event_id INTEGER REFERENCES processing_events(id) ON DELETE SET NULL,
+    item_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    evidence_url TEXT,
+    notes TEXT NOT NULL,
+    confirm_completed INTEGER NOT NULL DEFAULT 0,
+    dispatch_state TEXT NOT NULL CHECK (
+        dispatch_state IN ('pending', 'dispatched', 'dead_letter')
+    ),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at TEXT NOT NULL,
+    last_error TEXT,
+    dispatched_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_github_outbox_state_next
+    ON github_outbox(dispatch_state, next_attempt_at, id);
+"""
+
 _MIGRATIONS: tuple[tuple[int, str, str], ...] = (
     (1, "initial_dropbox_sync_schema", _MIGRATION_V1_SQL),
     (2, "add_incident_key_idempotency", _MIGRATION_V2_SQL),
+    (3, "add_github_outbox", _MIGRATION_V3_SQL),
 )
 
 
@@ -333,6 +360,27 @@ class SyncStore:
             ),
             error_code=str(row["error_code"]) if row["error_code"] is not None else None,
             created_at=_from_iso(str(row["created_at"])),
+        )
+
+    def _row_to_outbox_item(self, row: sqlite3.Row) -> GitHubOutboxItem:
+        return GitHubOutboxItem(
+            id=int(row["id"]),
+            event_key=str(row["event_key"]),
+            processing_event_id=(
+                int(row["processing_event_id"]) if row["processing_event_id"] is not None else None
+            ),
+            item_id=str(row["item_id"]),
+            status=str(row["status"]),
+            evidence_url=(str(row["evidence_url"]) if row["evidence_url"] is not None else None),
+            notes=str(row["notes"]),
+            confirm_completed=bool(row["confirm_completed"]),
+            dispatch_state=str(row["dispatch_state"]),  # type: ignore[arg-type]
+            attempts=int(row["attempts"]),
+            next_attempt_at=_from_iso(str(row["next_attempt_at"])),
+            last_error=str(row["last_error"]) if row["last_error"] is not None else None,
+            dispatched_at=(_from_iso(str(row["dispatched_at"])) if row["dispatched_at"] else None),
+            created_at=_from_iso(str(row["created_at"])),
+            updated_at=_from_iso(str(row["updated_at"])),
         )
 
     def _row_to_incident(self, row: sqlite3.Row) -> IntegrityIncident:
@@ -801,7 +849,7 @@ class SyncStore:
                 )
 
             for ev in processing_events:
-                conn.execute(
+                cur = conn.execute(
                     """
                     INSERT OR IGNORE INTO processing_events (
                         event_key, job_id, event_type, path_lower, file_id, rev, content_hash,
@@ -823,6 +871,41 @@ class SyncStore:
                         _to_iso(ev.created_at),
                     ),
                 )
+                if (
+                    cur.rowcount > 0
+                    and ev.event_type == "progress_update"
+                    and ev.status == "processed"
+                    and ev.sanitized_payload_json
+                ):
+                    payload = json.loads(ev.sanitized_payload_json)
+                    if (
+                        isinstance(payload, dict)
+                        and "item_id" in payload
+                        and "status" in payload
+                        and "summary" in payload
+                    ):
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO github_outbox (
+                                event_key, processing_event_id, item_id, status,
+                                evidence_url, notes, confirm_completed,
+                                dispatch_state, attempts, next_attempt_at,
+                                created_at, updated_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?);
+                            """,
+                            (
+                                ev.event_key,
+                                cur.lastrowid,
+                                str(payload["item_id"]),
+                                str(payload["status"]),
+                                payload.get("evidence_url"),
+                                str(payload["summary"]),
+                                1 if bool(payload.get("confirm_completed", False)) else 0,
+                                now_iso,
+                                now_iso,
+                                now_iso,
+                            ),
+                        )
 
             for inc in incidents:
                 conn.execute(
@@ -931,3 +1014,120 @@ class SyncStore:
                 (actor, reason, previous_cursor, new_cursor, len(files), now_iso),
             )
             return len(files)
+
+    def list_outbox_items(self, *, dispatch_state: str | None = None) -> list[GitHubOutboxItem]:
+        """List outbox rows ordered chronologically, optionally filtered by state."""
+        with self._lock:
+            if dispatch_state is None:
+                rows = self._conn.execute("SELECT * FROM github_outbox ORDER BY id ASC;").fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT * FROM github_outbox WHERE dispatch_state = ? ORDER BY id ASC;",
+                    (dispatch_state,),
+                ).fetchall()
+            return [self._row_to_outbox_item(r) for r in rows]
+
+    def list_due_outbox_items(
+        self,
+        *,
+        limit: int = 20,
+        now: datetime | None = None,
+    ) -> list[GitHubOutboxItem]:
+        """Return pending outbox items ready to be dispatched."""
+        now_iso = _to_iso(now or _utc_now())
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM github_outbox
+                WHERE dispatch_state = 'pending' AND next_attempt_at <= ?
+                ORDER BY id ASC
+                LIMIT ?;
+                """,
+                (now_iso, limit),
+            ).fetchall()
+            return [self._row_to_outbox_item(r) for r in rows]
+
+    def count_pending_outbox(self) -> int:
+        """Return the number of pending GitHub outbox rows."""
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COUNT(*) AS cnt FROM github_outbox WHERE dispatch_state = 'pending';"
+            ).fetchone()
+            return int(row["cnt"]) if row is not None else 0
+
+    def mark_outbox_dispatched(
+        self,
+        outbox_id: int,
+        *,
+        now: datetime | None = None,
+    ) -> GitHubOutboxItem:
+        """Mark an outbox row as dispatched after GitHub accepts workflow_dispatch."""
+        now_iso = _to_iso(now or _utc_now())
+        with self._transaction() as conn:
+            conn.execute(
+                """
+                UPDATE github_outbox
+                SET dispatch_state = 'dispatched',
+                    last_error = NULL,
+                    dispatched_at = ?,
+                    updated_at = ?
+                WHERE id = ?;
+                """,
+                (now_iso, now_iso, outbox_id),
+            )
+            row = conn.execute(
+                "SELECT * FROM github_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"GitHubOutboxItem {outbox_id} not found.")
+            return self._row_to_outbox_item(row)
+
+    def schedule_outbox_retry(
+        self,
+        outbox_id: int,
+        error: str,
+        delay_seconds: float,
+        *,
+        max_attempts: int = 5,
+        dead_letter_immediately: bool = False,
+        now: datetime | None = None,
+    ) -> GitHubOutboxItem:
+        """Reschedule or dead-letter an outbox item after dispatch failure."""
+        now_dt = now or _utc_now()
+        now_iso = _to_iso(now_dt)
+        next_iso = _to_iso(now_dt + timedelta(seconds=max(0.0, delay_seconds)))
+        safe_error = scrub_text(error)[:500]
+        with self._transaction() as conn:
+            row = conn.execute(
+                "SELECT * FROM github_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"GitHubOutboxItem {outbox_id} not found.")
+
+            new_attempts = int(row["attempts"]) + 1
+            new_state = (
+                "dead_letter"
+                if (dead_letter_immediately or new_attempts >= max_attempts)
+                else "pending"
+            )
+            conn.execute(
+                """
+                UPDATE github_outbox
+                SET dispatch_state = ?,
+                    attempts = ?,
+                    next_attempt_at = ?,
+                    last_error = ?,
+                    updated_at = ?
+                WHERE id = ?;
+                """,
+                (new_state, new_attempts, next_iso, safe_error, now_iso, outbox_id),
+            )
+            updated = conn.execute(
+                "SELECT * FROM github_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if updated is None:
+                raise RuntimeError("Failed to reload updated outbox item.")
+            return self._row_to_outbox_item(updated)

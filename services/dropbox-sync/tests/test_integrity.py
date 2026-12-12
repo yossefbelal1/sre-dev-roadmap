@@ -28,6 +28,8 @@ def _valid_md(item_id: str, summary: str, body: str = "Private reflection text."
         "status: Completed\n"
         "updated_at: 2026-12-12\n"
         f"summary: {summary}\n"
+        "evidence_url: https://github.com/example-org/repo/pull/1\n"
+        "confirm_completed: true\n"
         "---\n"
         f"\n{body}\n"
     ).encode()

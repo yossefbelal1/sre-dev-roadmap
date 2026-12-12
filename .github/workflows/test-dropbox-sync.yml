@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "services/dropbox-sync/**"
+      - "scripts/**"
       - ".github/workflows/test-dropbox-sync.yml"
+      - ".github/workflows/update-progress.yml"
   push:
     branches: [main]
     paths:
       - "services/dropbox-sync/**"
+      - "scripts/**"
       - ".github/workflows/test-dropbox-sync.yml"
+      - ".github/workflows/update-progress.yml"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +42,7 @@ jobs:
         run: |
           python scripts/privacy_guard.py
           python scripts/update_progress.py --validate-only
+          python scripts/test_progress_scripts.py
 
       - name: Run formatting and lint checks
         run: |

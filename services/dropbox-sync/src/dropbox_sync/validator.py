@@ -25,7 +25,7 @@ ALLOWED_STATUSES = frozenset(
     }
 )
 REQUIRED_FIELDS = frozenset({"item_id", "status", "updated_at", "summary"})
-OPTIONAL_FIELDS = frozenset({"evidence_url"})
+OPTIONAL_FIELDS = frozenset({"evidence_url", "confirm_completed"})
 ALLOWED_FIELDS = REQUIRED_FIELDS | OPTIONAL_FIELDS
 
 _ITEM_ID_RE = re.compile(r"^[a-z0-9-]+$")
@@ -120,6 +120,7 @@ class ValidatedFrontmatter:
     updated_at: str
     summary: str
     evidence_url: str | None
+    confirm_completed: bool
     normalized_path_lower: str
 
 
@@ -413,12 +414,33 @@ def validate_progress_markdown(
     if raw_evidence is not None:
         evidence_url = validate_public_https_url(raw_evidence)
 
+    raw_confirm = parsed.get("confirm_completed", False)
+    if not isinstance(raw_confirm, bool):
+        raise MarkdownValidationError(
+            "confirm_completed must be an explicit YAML boolean (true or false).",
+            error_code="invalid_confirm_completed",
+        )
+    confirm_completed = raw_confirm
+
+    if raw_status == "Completed":
+        if evidence_url is None:
+            raise MarkdownValidationError(
+                "Marking an item Completed requires a public https:// evidence_url.",
+                error_code="missing_evidence_url",
+            )
+        if not confirm_completed:
+            raise MarkdownValidationError(
+                "Marking an item Completed requires explicit confirm_completed: true.",
+                error_code="missing_confirm_completed",
+            )
+
     return ValidatedFrontmatter(
         item_id=raw_item_id,
         status=raw_status,
         updated_at=updated_at,
         summary=summary,
         evidence_url=evidence_url,
+        confirm_completed=confirm_completed,
         normalized_path_lower=normalized_path_lower,
     )
 
@@ -439,6 +461,7 @@ def build_sanitized_progress_event(
         updated_at=validated.updated_at,
         summary=validated.summary,
         evidence_url=validated.evidence_url,
+        confirm_completed=validated.confirm_completed,
         source_path=source_path,
         file_id=file_id,
         rev=rev,

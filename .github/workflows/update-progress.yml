@@ -140,3 +140,18 @@ jobs:
         id: deployment
         if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         uses: actions/deploy-pages@v4
+
+      - name: Send Telegram notification (if configured)
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+          INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
+          INPUT_STATUS: ${{ github.event.inputs.status }}
+          INPUT_EVIDENCE_URL: ${{ github.event.inputs.evidence_url }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DASHBOARD_URL: https://yossefbelal1.github.io/sre-dev-roadmap/sre-dev
+        run: python scripts/notify_telegram.py

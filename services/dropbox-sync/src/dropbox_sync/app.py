@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from dropbox_sync.config import SyncSettings
 from dropbox_sync.db import SyncStore
 from dropbox_sync.dropbox_client import DropboxClient, HttpxDropboxClient
+from dropbox_sync.github_dispatcher import GitHubDispatcher, HttpxGitHubDispatcher
 from dropbox_sync.logging_utils import configure_logging
 from dropbox_sync.webhook import build_webhook_router
 from dropbox_sync.worker import SyncWorker
@@ -20,6 +21,7 @@ def create_app(
     *,
     store: SyncStore | None = None,
     client: DropboxClient | None = None,
+    dispatcher: GitHubDispatcher | None = None,
     worker: SyncWorker | None = None,
     start_worker: bool = True,
 ) -> FastAPI:
@@ -41,10 +43,22 @@ def create_app(
         resolved_settings.dropbox_access_token
     )
 
+    owns_dispatcher = dispatcher is None and resolved_settings.github_dispatch_enabled
+    resolved_dispatcher: GitHubDispatcher | None = dispatcher
+    if resolved_dispatcher is None and resolved_settings.github_dispatch_enabled:
+        resolved_dispatcher = HttpxGitHubDispatcher(
+            token=resolved_settings.github_token,
+            repository=resolved_settings.github_repository,
+            workflow_id=resolved_settings.github_workflow_id,
+            ref=resolved_settings.github_workflow_ref,
+            api_base=resolved_settings.github_api_base,
+        )
+
     resolved_worker = worker or SyncWorker(
         settings=resolved_settings,
         store=resolved_store,
         client=resolved_client,
+        dispatcher=resolved_dispatcher,
     )
 
     @asynccontextmanager
@@ -56,6 +70,8 @@ def create_app(
         finally:
             if start_worker:
                 await resolved_worker.stop()
+            if owns_dispatcher and isinstance(resolved_dispatcher, HttpxGitHubDispatcher):
+                await resolved_dispatcher.aclose()
             if owns_client and isinstance(resolved_client, HttpxDropboxClient):
                 await resolved_client.aclose()
             if owns_store:
@@ -69,6 +85,7 @@ def create_app(
     application.state.settings = resolved_settings
     application.state.store = resolved_store
     application.state.dropbox_client = resolved_client
+    application.state.github_dispatcher = resolved_dispatcher
     application.state.worker = resolved_worker
 
     application.include_router(

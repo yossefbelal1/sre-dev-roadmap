@@ -13,6 +13,10 @@ DEFAULT_WEBHOOK_MAX_BYTES = 65536
 DEFAULT_WORKER_POLL_SECONDS = 5.0
 DEFAULT_MAX_MARKDOWN_BYTES = 65536
 DEFAULT_LOG_LEVEL = "INFO"
+DEFAULT_GITHUB_REPOSITORY = "yossefbelal1/sre-dev-roadmap"
+DEFAULT_GITHUB_WORKFLOW_ID = "update-progress.yml"
+DEFAULT_GITHUB_WORKFLOW_REF = "main"
+DEFAULT_GITHUB_API_BASE = "https://api.github.com"
 
 _VALID_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
@@ -63,6 +67,11 @@ class SyncSettings:
     dropbox_rebaseline_secret: str = ""
     max_markdown_bytes: int = DEFAULT_MAX_MARKDOWN_BYTES
     log_level: str = DEFAULT_LOG_LEVEL
+    github_token: str = ""
+    github_repository: str = DEFAULT_GITHUB_REPOSITORY
+    github_workflow_id: str = DEFAULT_GITHUB_WORKFLOW_ID
+    github_workflow_ref: str = DEFAULT_GITHUB_WORKFLOW_REF
+    github_api_base: str = DEFAULT_GITHUB_API_BASE
 
     def __post_init__(self) -> None:
         normalized_prefix = normalize_folder_prefix(self.dropbox_folder_prefix)
@@ -91,6 +100,11 @@ class SyncSettings:
             return ":memory:"
         return Path(self.dropbox_db_path)
 
+    @property
+    def github_dispatch_enabled(self) -> bool:
+        """Return whether outbound GitHub workflow_dispatch forwarding is configured."""
+        return bool(self.github_token.strip() and self.github_repository.strip())
+
     def configured_secrets(self) -> tuple[str, ...]:
         """Return non-empty secret strings for log scrubbing."""
         return tuple(
@@ -99,6 +113,7 @@ class SyncSettings:
                 self.dropbox_app_secret,
                 self.dropbox_access_token,
                 self.dropbox_rebaseline_secret,
+                self.github_token,
             )
             if secret
         )
@@ -140,6 +155,23 @@ class SyncSettings:
             "MAX_MARKDOWN_BYTES",
         )
         log_level = source.get("LOG_LEVEL", DEFAULT_LOG_LEVEL).strip().upper()
+        github_token = source.get("GITHUB_TOKEN", "").strip()
+        github_repository = (
+            source.get("GITHUB_REPOSITORY", DEFAULT_GITHUB_REPOSITORY).strip()
+            or DEFAULT_GITHUB_REPOSITORY
+        )
+        github_workflow_id = (
+            source.get("GITHUB_WORKFLOW_ID", DEFAULT_GITHUB_WORKFLOW_ID).strip()
+            or DEFAULT_GITHUB_WORKFLOW_ID
+        )
+        github_workflow_ref = (
+            source.get("GITHUB_WORKFLOW_REF", DEFAULT_GITHUB_WORKFLOW_REF).strip()
+            or DEFAULT_GITHUB_WORKFLOW_REF
+        )
+        github_api_base = (
+            source.get("GITHUB_API_BASE", DEFAULT_GITHUB_API_BASE).strip().rstrip("/")
+            or DEFAULT_GITHUB_API_BASE
+        )
 
         return cls(
             dropbox_app_secret=app_secret,
@@ -151,4 +183,9 @@ class SyncSettings:
             dropbox_rebaseline_secret=rebaseline_secret,
             max_markdown_bytes=max_markdown_bytes,
             log_level=log_level,
+            github_token=github_token,
+            github_repository=github_repository,
+            github_workflow_id=github_workflow_id,
+            github_workflow_ref=github_workflow_ref,
+            github_api_base=github_api_base,
         )

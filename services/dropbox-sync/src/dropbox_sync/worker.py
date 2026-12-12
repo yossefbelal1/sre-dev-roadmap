@@ -14,6 +14,12 @@ from dropbox_sync.dropbox_client import (
     DropboxInvalidCursorError,
     DropboxTransientError,
 )
+from dropbox_sync.github_dispatcher import (
+    GitHubDispatcher,
+    GitHubDispatchError,
+    GitHubPermanentDispatchError,
+    GitHubTransientDispatchError,
+)
 from dropbox_sync.integrity import (
     BaselineNotInitializedError,
     ProcessEntriesResult,
@@ -34,6 +40,7 @@ class SyncWorker:
         settings: SyncSettings,
         store: SyncStore,
         client: DropboxClient,
+        dispatcher: GitHubDispatcher | None = None,
         base_backoff_seconds: float = 2.0,
         max_backoff_seconds: float = 60.0,
         max_attempts: int = 5,
@@ -41,6 +48,7 @@ class SyncWorker:
         self._settings = settings
         self._store = store
         self._client = client
+        self._dispatcher = dispatcher
         self._base_backoff_seconds = base_backoff_seconds
         self._max_backoff_seconds = max_backoff_seconds
         self._max_attempts = max_attempts
@@ -89,11 +97,19 @@ class SyncWorker:
             except Exception:
                 logger.exception("Unexpected error in SyncWorker loop")
 
+            if not self._stop_event.is_set() and self._dispatcher is not None:
+                try:
+                    await self.dispatch_outbox_once()
+                except Exception:
+                    logger.exception("Unexpected error draining GitHub outbox")
+
             if self._stop_event.is_set():
                 break
 
             self._wake_event.clear()
-            if self._store.count_pending_jobs() > 0:
+            if self._store.count_pending_jobs() > 0 or (
+                self._dispatcher is not None and self._store.list_due_outbox_items(limit=1)
+            ):
                 await asyncio.sleep(0.05)
                 continue
 
@@ -114,7 +130,99 @@ class SyncWorker:
                 return False
 
             await self._execute_job(job)
+            if self._dispatcher is not None:
+                await self._drain_due_outbox()
             return True
+
+    async def dispatch_outbox_once(self) -> int:
+        """Drain due pending GitHub outbox rows sequentially under the worker lock."""
+        if self._dispatcher is None:
+            return 0
+        async with self._lock:
+            return await self._drain_due_outbox()
+
+    async def _drain_due_outbox(self) -> int:
+        if self._dispatcher is None:
+            return 0
+        dispatched_count = 0
+        due_items = self._store.list_due_outbox_items()
+        for item in due_items:
+            if self._stop_event.is_set():
+                break
+            try:
+                await self._dispatcher.dispatch_progress_update(item)
+            except GitHubPermanentDispatchError as exc:
+                updated = self._store.schedule_outbox_retry(
+                    item.id,
+                    scrub_text(str(exc), self._settings.configured_secrets()),
+                    delay_seconds=0.0,
+                    max_attempts=self._max_attempts,
+                    dead_letter_immediately=True,
+                )
+                logger.error(
+                    "GitHub outbox dispatch permanently rejected; dead-lettered",
+                    extra={
+                        "outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "dispatch_state": updated.dispatch_state,
+                    },
+                )
+            except GitHubTransientDispatchError as exc:
+                delay = (
+                    min(self._max_backoff_seconds, max(0.1, exc.retry_after))
+                    if exc.retry_after is not None
+                    else min(
+                        self._max_backoff_seconds,
+                        self._base_backoff_seconds * (2 ** min(item.attempts, 6)),
+                    )
+                )
+                updated = self._store.schedule_outbox_retry(
+                    item.id,
+                    scrub_text(str(exc), self._settings.configured_secrets()),
+                    delay_seconds=delay,
+                    max_attempts=self._max_attempts,
+                )
+                logger.warning(
+                    "Scheduled GitHub outbox retry after transient error",
+                    extra={
+                        "outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "attempts": updated.attempts,
+                        "dispatch_state": updated.dispatch_state,
+                    },
+                )
+            except GitHubDispatchError as exc:
+                delay = min(
+                    self._max_backoff_seconds,
+                    self._base_backoff_seconds * (2 ** min(item.attempts, 6)),
+                )
+                updated = self._store.schedule_outbox_retry(
+                    item.id,
+                    scrub_text(str(exc), self._settings.configured_secrets()),
+                    delay_seconds=delay,
+                    max_attempts=self._max_attempts,
+                )
+                logger.warning(
+                    "Scheduled GitHub outbox retry",
+                    extra={
+                        "outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "attempts": updated.attempts,
+                        "dispatch_state": updated.dispatch_state,
+                    },
+                )
+            else:
+                self._store.mark_outbox_dispatched(item.id)
+                dispatched_count += 1
+                logger.info(
+                    "Dispatched progress update to GitHub Actions",
+                    extra={
+                        "outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "status": item.status,
+                    },
+                )
+        return dispatched_count
 
     async def _execute_job(self, job: WebhookJob) -> None:
         try:

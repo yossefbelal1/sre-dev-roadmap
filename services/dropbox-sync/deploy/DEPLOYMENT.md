@@ -1,0 +1,189 @@
+# Production Deployment Guide — `dropbox-sync` (Ubuntu 24.04 VPS, 2GB RAM)
+
+Lightweight bare-host deployment using `systemd`, a Python virtual environment, SQLite WAL, and an HTTPS reverse proxy in front of `127.0.0.1:8090`. No Docker, Kubernetes, or external database is required.
+
+> **Important Constraint (`--workers 1`)**: Milestone 1 enforces a single background `SyncWorker` per SQLite WAL database (`DROPBOX_DB_PATH`). Always run Uvicorn with `--workers 1`.
+
+---
+
+## 1. Required Credentials & Secrets
+
+Prepare these values before provisioning `/etc/dropbox-sync/dropbox-sync.env` (do **not** commit real values):
+
+| Variable | Source | Required For | Notes |
+| --- | --- | --- | --- |
+| `DROPBOX_APP_SECRET` | Dropbox App Console -> Settings -> **App secret** | Webhook HMAC-SHA256 verification (`X-Dropbox-Signature`) + CLI admin setup | Kept secret on VPS only |
+| `DROPBOX_ACCESS_TOKEN` | Dropbox App Console -> Settings -> Generated access token (or OAuth2 flow) | Dropbox API calls (`/2/files/list_folder`, `/continue`, `/download`) | **Important:** Dropbox short-lived tokens (`sl.*`) expire in ~4 hours (see Section 6 for OAuth refresh requirement in E2E) |
+| `DROPBOX_REBASELINE_SECRET` | Generate locally: `openssl rand -hex 32` (>= 32 chars) | Authorizing CLI `dropbox-sync rebaseline` only | Stored in root/service env file; never exposed over HTTP |
+| `DROPBOX_FOLDER_PREFIX` | Fixed config (`Documents/Progress Updates/`) | Strict scope enforcement | Default matches approved folder |
+| `DROPBOX_DB_PATH` | VPS state path (`/var/lib/dropbox-sync/dropbox_sync.sqlite3`) | SQLite WAL persistence | Owned by `dropboxsync:dropboxsync` |
+| `GITHUB_TOKEN` | Fine-grained GitHub PAT (`Actions: Read & Write`, `Contents: Read`) on `yossefbelal1/sre-dev-roadmap` | Outbox `workflow_dispatch` to `update-progress.yml` | Stored in VPS env file (`0640`); zero GitHub workflow polling |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | BotFather + chat ID stored as **GitHub Repository Secrets** | Direct Telegram alerts from GitHub Actions (`update-progress.yml`) on success/failure | Not stored on VPS |
+
+---
+
+## 2. Dropbox App Console Setup
+
+1. Open [Dropbox App Console](https://www.dropbox.com/developers/apps) -> select your app (or **Create app** -> **Scoped access**).
+2. **Access type**: Select **Full Dropbox** if using the default path `/Documents/Progress Updates/`. (Choose *App folder* only if you explicitly adjust `DROPBOX_FOLDER_PREFIX` and folder layout to an app folder.)
+3. **Permissions tab** (least privilege — grant read scopes only):
+   - Check `files.metadata.read` (required by `/2/files/list_folder` and `/2/files/list_folder/continue`).
+   - Check `files.content.read` (required by `/2/files/download`).
+   - Do **not** grant file write scopes (`files.content.write`).
+   - Click **Submit** before generating any access token so the scopes take effect.
+4. **Settings tab**:
+   - Copy **App secret** -> `DROPBOX_APP_SECRET`.
+   - Under **Webhook URIs**, add your public HTTPS URL:
+     `https://<your-domain>/webhooks/dropbox`
+   - Note: Dropbox immediately sends a `GET https://<your-domain>/webhooks/dropbox?challenge=...` request and requires HTTP `200` echoing the exact challenge over **valid TLS/HTTPS** (HTTP or self-signed certs are rejected by Dropbox). Therefore, start the service and TLS reverse proxy **before** saving the Webhook URI in Dropbox.
+
+---
+
+## 3. Initial VPS Provisioning (Ubuntu 24.04)
+
+Run as a sudo-enabled operator on the VPS:
+
+```bash
+# 1. Base packages
+sudo apt-get update
+sudo apt-get install -y python3 python3-venv python3-pip sqlite3 git
+
+# 2. Dedicated unprivileged service user
+sudo useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin dropboxsync
+
+# 3. Directories and ownership
+sudo mkdir -p /opt/dropbox-sync /etc/dropbox-sync /var/lib/dropbox-sync
+sudo chown -R dropboxsync:dropboxsync /var/lib/dropbox-sync
+sudo chmod 0750 /var/lib/dropbox-sync
+```
+
+### Deploy Code & Production Venv
+
+```bash
+# Clone repo to a staging directory (or copy release archive)
+sudo git clone --branch main --single-branch https://github.com/yossefbelal1/sre-dev-roadmap.git /opt/dropbox-sync/repo
+
+# Create isolated Python virtual environment and install runtime-only dependencies
+sudo python3 -m venv /opt/dropbox-sync/.venv
+sudo /opt/dropbox-sync/.venv/bin/pip install --upgrade --no-cache-dir pip
+sudo /opt/dropbox-sync/.venv/bin/pip install --no-cache-dir -r /opt/dropbox-sync/repo/services/dropbox-sync/deploy/requirements-prod.txt
+sudo /opt/dropbox-sync/.venv/bin/pip install --no-cache-dir --no-deps /opt/dropbox-sync/repo/services/dropbox-sync
+
+sudo chown -R root:dropboxsync /opt/dropbox-sync
+sudo chmod -R a+rX /opt/dropbox-sync
+```
+
+### Configure Environment Secrets (`chmod 0640`)
+
+```bash
+sudo cp /opt/dropbox-sync/repo/services/dropbox-sync/deploy/.env.example /etc/dropbox-sync/dropbox-sync.env
+sudo chown root:dropboxsync /etc/dropbox-sync /etc/dropbox-sync/dropbox-sync.env
+sudo chmod 0750 /etc/dropbox-sync
+sudo chmod 0640 /etc/dropbox-sync/dropbox-sync.env
+
+# Edit /etc/dropbox-sync/dropbox-sync.env securely and fill DROPBOX_APP_SECRET,
+# DROPBOX_ACCESS_TOKEN, and DROPBOX_REBASELINE_SECRET.
+sudo nano /etc/dropbox-sync/dropbox-sync.env
+```
+
+### Install & Start `systemd` Unit
+
+```bash
+sudo cp /opt/dropbox-sync/repo/services/dropbox-sync/deploy/dropbox-sync.service /etc/systemd/system/dropbox-sync.service
+sudo systemctl daemon-reload
+sudo systemctl enable dropbox-sync.service
+sudo systemctl start dropbox-sync.service
+sudo systemctl status dropbox-sync.service --no-pager
+```
+
+---
+
+## 4. Health Check & Baseline Initialization
+
+### Local Health Check
+
+```bash
+curl -fsS http://127.0.0.1:8090/healthz
+# Expected: {"status":"ok","baseline_initialized":false,"pending_jobs":0}
+
+curl -fsS "http://127.0.0.1:8090/webhooks/dropbox?challenge=health_probe_01"
+# Expected: health_probe_01
+```
+
+### HTTPS Reverse Proxy Requirement (Before Enabling Dropbox Webhook)
+
+Expose only `/webhooks/dropbox` (and optionally `/healthz` restricted to internal/monitoring IPs) over HTTPS via Caddy or Nginx forwarding to `http://127.0.0.1:8090`. Example minimal Nginx server block (with Certbot TLS):
+
+```nginx
+location /webhooks/dropbox {
+    proxy_pass http://127.0.0.1:8090/webhooks/dropbox;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 128k;
+}
+```
+
+### Initialize Append-Only Baseline (Run Once Before Live Sync)
+
+Before receiving live webhook traffic, initialize the idempotent baseline so existing files under `Documents/Progress Updates/` are recorded without raising tamper incidents:
+
+```bash
+sudo -u dropboxsync bash -c 'set -a && source /etc/dropbox-sync/dropbox-sync.env && set +a && /opt/dropbox-sync/.venv/bin/dropbox-sync init-baseline'
+sudo systemctl restart dropbox-sync.service
+curl -fsS http://127.0.0.1:8090/healthz
+# Expected: "baseline_initialized":true
+```
+
+---
+
+## 5. Upgrade & Rollback Procedure
+
+### Safe Upgrade
+
+```bash
+# 1. Stop worker cleanly so no SQLite transaction is in flight
+sudo systemctl stop dropbox-sync.service
+
+# 2. Consistent SQLite online/offline snapshot before updating code
+sudo -u dropboxsync sqlite3 /var/lib/dropbox-sync/dropbox_sync.sqlite3 ".backup '/var/lib/dropbox-sync/dropbox_sync.sqlite3.pre-upgrade.bak'"
+
+# 3. Record rollback commit, pull new commit, reinstall package
+cd /opt/dropbox-sync/repo
+git rev-parse HEAD | sudo tee /var/lib/dropbox-sync/last-good-commit.txt
+sudo git fetch origin main && sudo git checkout --detach origin/main
+sudo /opt/dropbox-sync/.venv/bin/pip install --no-cache-dir -r /opt/dropbox-sync/repo/services/dropbox-sync/deploy/requirements-prod.txt
+sudo /opt/dropbox-sync/.venv/bin/pip install --no-cache-dir --no-deps --force-reinstall /opt/dropbox-sync/repo/services/dropbox-sync
+
+# 4. Start and verify
+sudo systemctl start dropbox-sync.service
+curl -fsS http://127.0.0.1:8090/healthz
+```
+
+### Rollback
+
+```bash
+sudo systemctl stop dropbox-sync.service
+
+# Restore previous code revision
+PREV_SHA=$(cat /var/lib/dropbox-sync/last-good-commit.txt)
+cd /opt/dropbox-sync/repo && sudo git checkout --detach "$PREV_SHA"
+sudo /opt/dropbox-sync/.venv/bin/pip install --no-cache-dir --no-deps --force-reinstall /opt/dropbox-sync/repo/services/dropbox-sync/
+
+# Restore SQLite backup ONLY if a schema/data regression occurred
+# sudo -u dropboxsync cp /var/lib/dropbox-sync/dropbox_sync.sqlite3.pre-upgrade.bak /var/lib/dropbox-sync/dropbox_sync.sqlite3
+
+sudo systemctl start dropbox-sync.service
+sudo journalctl -u dropbox-sync.service -n 50 --no-pager
+```
+
+---
+
+## 6. Implemented E2E Integration & Remaining Unattended-Ops Note
+
+Implemented in Milestone 2:
+1. **Transactional Outbox (`github_outbox`)**: Accepted `progress_update` events atomically enqueue into `github_outbox` (`event_key` unique) and dispatch `workflow_dispatch` to `.github/workflows/update-progress.yml` via `GITHUB_TOKEN` without workflow polling on the VPS.
+2. **Strict `Completed` Validation Alignment**: `validator.py` and `scripts/update_progress.py` both require `evidence_url` (`https://`) and explicit `confirm_completed: true` when `status == "Completed"` (non-`Completed` statuses keep `evidence_url` optional).
+3. **Telegram Notifications (`scripts/notify_telegram.py`)**: Triggered directly in GitHub Actions (`if: always()`) on both workflow success and failure using GitHub Repository Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
+
+Remaining limitation for >4h unattended uptime:
+- **Dropbox OAuth2 Refresh Token Support**: Currently `HttpxDropboxClient` uses static `DROPBOX_ACCESS_TOKEN` (~4h expiry for short-lived Dropbox tokens). An initial <4h smoke test works with a generated token; long-lived unattended uptime requires adding `DROPBOX_REFRESH_TOKEN` refresh exchange later.
