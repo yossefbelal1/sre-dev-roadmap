@@ -1,0 +1,44 @@
+# SRE Dev Roadmap Remote MCP Server
+
+## Architecture
+
+```mermaid
+flowchart LR
+  ChatGPT[ChatGPT custom MCP connection\nOAuth 2.1 + PKCE] -->|Streamable HTTP /mcp| MCP[Remote MCP service]
+  MCP -->|public, read-only GET| Pages[GitHub Pages progress.json]
+  MCP -->|Actions: write, Contents: read| Actions[Existing update-progress.yml]
+  Actions -->|scripts/update_progress.py + privacy guard| Ledger[static/data/progress.json]
+  Actions -->|build + deploy| Pages
+  Dropbox[(Private Dropbox Master Profile)] -. never accessed .-> MCP
+```
+
+The service reads only the public sanitized ledger. It does not mount or call Dropbox. It dispatches updates to the existing `update-progress.yml` workflow and never writes the ledger itself. The workflow remains the sole validation, commit and deployment authority.
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `get_current_progress` | Read decoded, field-filtered public progress. Private top-level fields and history are omitted. |
+| `update_progress` | Validate inputs and dispatch the existing workflow. `dry_run=true` validates and builds without committing or deploying. A real change additionally requires `confirm_update=true`; `Completed` requires `confirm_completed=true` plus a reachable public HTTPS evidence URL. |
+| `get_workflow_status` | Return recent run ID, status, conclusion, URL and timestamps. |
+
+`Not Started -> Completed` and `Blocked -> Completed` are rejected before dispatch. The existing Python validator remains authoritative and repeats the validation in Actions.
+
+## Health and runtime
+
+- MCP endpoint: `/mcp` (Streamable HTTP)
+- Health endpoint: `/healthz`
+- One process/replica is required because the built-in OAuth authorization state is in memory.
+- Use TLS at the host/reverse proxy; set `MCP_PUBLIC_URL` to the exact public HTTPS origin.
+- Logs contain request-independent operational messages; token values and request bodies are never logged.
+- Evidence URLs are HTTPS-only, DNS checked for public IP addresses, redirect checked and fetched with a short timeout.
+
+## Local run
+
+Create an isolated Python environment, install `requirements.txt`, set the values from `.env.example`, then run `python server.py`. Use a local `MCP_PUBLIC_URL` only for local protocol tests; production requires HTTPS.
+
+Run validation tests with `pytest -q integrations/mcp/test_server.py` from this directory. Tests do not call GitHub or alter progress data.
+
+## Operational limits
+
+The OAuth authorization page uses a host-stored passphrase as a simple single-user gate. OAuth access tokens are short lived and in-memory; restart requires reconnecting. For multi-user or multi-replica production, replace the passphrase gate and in-memory OAuth store with a managed identity provider and shared token store. The GitHub credential is held only in the host secret manager and must be scoped to this repository.
