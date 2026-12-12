@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sre-dev-roadmap-mcp
+    runtime: docker
+    dockerfilePath: ./integrations/mcp/Dockerfile
+    dockerContext: .
+    plan: free
+    numInstances: 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: MCP_ALLOWED_ORIGINS
+        value: https://chatgpt.com,https://chat.openai.com
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MCP_LOGIN_PASSPHRASE
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

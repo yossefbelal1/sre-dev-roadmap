@@ -43,6 +43,7 @@ LOG = logging.getLogger("sre_dev_mcp")
 GITHUB_API = "https://api.github.com"
 REPOSITORY = "yossefbelal1/sre-dev-roadmap"
 PROGRESS_URL = "https://raw.githubusercontent.com/yossefbelal1/sre-dev-roadmap/main/static/data/progress.json"
+PROGRESS_FALLBACK_URL = "https://yossefbelal1.github.io/sre-dev-roadmap/data/progress.json"
 WORKFLOW = "update-progress.yml"
 ALLOWED_STATUSES = {"In Progress", "Needs Review", "Completed", "Blocked", "Not Started"}
 PRIVATE_PATTERNS = re.compile(
@@ -140,13 +141,33 @@ class OAuthState:
         self.refresh_resources.pop(token.token, None)
 
 
+def _resolve_base_url() -> str:
+    explicit = os.environ.get("MCP_PUBLIC_URL", "").strip()
+    if explicit:
+        return explicit.rstrip("/")
+    render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip()
+    if render_url:
+        return render_url.rstrip("/")
+    railway_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    if railway_domain:
+        cleaned = railway_domain.removeprefix("https://").removeprefix("http://").rstrip("/")
+        return f"https://{cleaned}"
+    return "http://127.0.0.1:8000"
+
+
 class Settings:
     def __init__(self) -> None:
-        self.base_url = os.environ.get("MCP_PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/")
+        self.base_url = _resolve_base_url()
         self.login_passphrase = os.environ.get("MCP_LOGIN_PASSPHRASE", "")
         self.github_token = os.environ.get("GITHUB_TOKEN", "")
-        self.allowed_origins = {origin.strip().rstrip("/") for origin in os.environ.get("MCP_ALLOWED_ORIGINS", "").split(",") if origin.strip()}
-        self.allowed_origins.add(self.base_url)
+        self.allowed_origins = {
+            "https://chatgpt.com",
+            "https://chat.openai.com",
+            self.base_url,
+        }
+        for origin in os.environ.get("MCP_ALLOWED_ORIGINS", "").split(","):
+            if origin.strip():
+                self.allowed_origins.add(origin.strip().rstrip("/"))
         self.log_level = os.environ.get("LOG_LEVEL", "INFO").upper()
 
 
@@ -187,9 +208,16 @@ def _safe_public_payload(document: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _get_progress(client: httpx.AsyncClient) -> dict[str, Any]:
-    response = await client.get(PROGRESS_URL, timeout=10)
-    response.raise_for_status()
-    return _safe_public_payload(response.json())
+    last_error: Exception | None = None
+    for url in (PROGRESS_URL, PROGRESS_FALLBACK_URL):
+        try:
+            response = await client.get(url, timeout=10)
+            response.raise_for_status()
+            return _safe_public_payload(response.json())
+        except (httpx.HTTPError, ValueError) as exc:
+            last_error = exc
+    assert last_error is not None
+    raise last_error
 
 
 def _validate_notes(notes: str) -> str:
@@ -289,9 +317,13 @@ auth_settings = AuthSettings(
 mcp = FastMCP("SRE Dev Roadmap", auth=auth_settings, auth_server_provider=oauth, host="0.0.0.0", port=8000, streamable_http_path="/mcp", stateless_http=True)
 
 
+def _http_client() -> httpx.AsyncClient:
+    return httpx.AsyncClient()
+
+
 @mcp.tool(description="Read the latest sanitized public SRE Dev progress ledger as decoded structured JSON. Private Dropbox records are never included.", annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
 async def get_current_progress() -> GetProgressResult:
-    async with httpx.AsyncClient() as client:
+    async with _http_client() as client:
         return GetProgressResult(progress=await _get_progress(client))
 
 
@@ -309,7 +341,7 @@ async def update_progress(
         raise ProgressValidationError("status is not an allowed progress status")
     clean_notes = _validate_notes(notes)
     clean_evidence = _validate_evidence_url(evidence_url)
-    async with httpx.AsyncClient() as client:
+    async with _http_client() as client:
         ledger = await _get_progress(client)
         items = {entry["id"]: entry for entry in ledger["items"]}
         clean_id = _validate_item_id(item_id, set(items))
@@ -368,7 +400,7 @@ async def _find_run(client: httpx.AsyncClient, after: datetime) -> dict[str, Any
 async def get_workflow_status(limit: int = 5) -> WorkflowRunsResult:
     count = max(1, min(int(limit), 20))
     endpoint = f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs"
-    async with httpx.AsyncClient() as client:
+    async with _http_client() as client:
         response = await client.get(endpoint, headers=_github_headers(), params={"branch": "main", "event": "workflow_dispatch", "per_page": count}, timeout=12)
         if response.status_code != 200:
             LOG.warning("workflow runs lookup failed status=%s", response.status_code)
@@ -425,6 +457,8 @@ async def authorize_submit(request: Request) -> Response:
     login_failures.pop(remote, None)
     client, params, _expiry = pending
     assert client.client_id is not None
+    normalized_resource = params.resource.rstrip("/") if isinstance(params.resource, str) and params.resource.rstrip("/") == f"{settings.base_url}/mcp" else params.resource
+    effective_resource = normalized_resource or f"{settings.base_url}/mcp"
     code = AuthorizationCode(
         code=secrets.token_urlsafe(32),
         client_id=client.client_id,
@@ -433,7 +467,7 @@ async def authorize_submit(request: Request) -> Response:
         code_challenge=params.code_challenge,
         redirect_uri=params.redirect_uri,
         redirect_uri_provided_explicitly=params.redirect_uri_provided_explicitly,
-        resource=params.resource,
+        resource=effective_resource,
     )
     oauth.codes[code.code] = code
     return RedirectResponse(construct_redirect_uri(str(params.redirect_uri), code=code.code, state=params.state), status_code=302)
@@ -441,8 +475,13 @@ async def authorize_submit(request: Request) -> Response:
 
 async def origin_guard(request: Request, call_next):
     origin = request.headers.get("origin")
-    if origin and origin.rstrip("/") not in settings.allowed_origins:
-        return Response("Origin not allowed", status_code=403)
+    if origin:
+        clean_origin = origin.rstrip("/")
+        if request.url.path == "/oauth/authorize" and request.method == "POST":
+            if clean_origin != settings.base_url:
+                return Response("Authorization form origin mismatch", status_code=403)
+        elif clean_origin not in settings.allowed_origins:
+            return Response("Origin not allowed", status_code=403)
     return await call_next(request)
 
 
