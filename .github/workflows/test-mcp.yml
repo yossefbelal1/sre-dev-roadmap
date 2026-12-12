@@ -35,6 +35,8 @@ jobs:
           MCP_PUBLIC_URL: http://127.0.0.1:8000
           MCP_LOGIN_PASSPHRASE: local-test-passphrase-which-is-at-least-24
         run: python -m pytest -q integrations/mcp/test_server.py
+      - name: Build runtime container
+        run: docker build --file integrations/mcp/Dockerfile --tag sre-dev-roadmap-mcp:ci .
       - name: Check whitespace and patch integrity
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
