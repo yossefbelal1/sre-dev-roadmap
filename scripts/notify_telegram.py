@@ -52,34 +52,53 @@ def _js_math_round(value: float) -> int:
     return int(math.floor(value + 0.5))
 
 
+def _is_section_satisfied(item: dict[str, Any]) -> bool:
+    if item.get("category") in {"section", "extension_section"}:
+        return item.get("status") in {"Reviewed", "Completed"}
+    return item.get("status") == "Completed"
+
+
+def _is_item_studied(item: dict[str, Any]) -> bool:
+    stages = item.get("study_stages")
+    if isinstance(stages, dict) and isinstance(stages.get("studied"), bool):
+        return bool(stages["studied"])
+    return item.get("status") in {"Studied", "Quiz Completed", "Reviewed", "Completed"}
+
+
 def summarize_group(items: list[dict[str, Any]]) -> dict[str, int]:
-    """Mirror src/data/progressMetrics.ts strict Completed/Total Section metrics."""
-    total = len(items)
+    """Mirror src/data/progressMetrics.ts learning workflow metrics."""
+    applicable = [it for it in items if it.get("applicable", True) is not False]
+    total = len(applicable)
     if total == 0:
         return {
             "total": 0,
             "completed": 0,
+            "studied": 0,
             "in_progress": 0,
             "needs_review": 0,
             "blocked": 0,
             "not_started": 0,
             "strict_pct": 0,
+            "studied_pct": 0,
         }
 
-    completed = sum(1 for it in items if it.get("status") == "Completed")
-    in_progress = sum(1 for it in items if it.get("status") == "In Progress")
-    needs_review = sum(1 for it in items if it.get("status") == "Needs Review")
-    blocked = sum(1 for it in items if it.get("status") == "Blocked")
-    not_started = sum(1 for it in items if it.get("status") == "Not Started")
+    completed = sum(1 for it in applicable if _is_section_satisfied(it))
+    studied = sum(1 for it in applicable if _is_item_studied(it))
+    in_progress = sum(1 for it in applicable if it.get("status") == "In Progress")
+    needs_review = sum(1 for it in applicable if it.get("status") == "Needs Review")
+    blocked = sum(1 for it in applicable if it.get("status") == "Blocked")
+    not_started = sum(1 for it in applicable if it.get("status") == "Not Started")
 
     return {
         "total": total,
         "completed": completed,
+        "studied": studied,
         "in_progress": in_progress,
         "needs_review": needs_review,
         "blocked": blocked,
         "not_started": not_started,
         "strict_pct": _js_math_round((completed / total) * 100),
+        "studied_pct": _js_math_round((studied / total) * 100),
     }
 
 
@@ -87,10 +106,10 @@ def _module_number(item_id: str) -> int | None:
     m = re.match(r"^module-0?(\d+)$", item_id)
     if m:
         return int(m.group(1))
-    m = re.match(r"^sec-(\d+)-", item_id)
+    m = re.match(r"^(?:sec|ext)-(\d+)-", item_id)
     if m:
         return int(m.group(1))
-    m = re.match(r"^(?:quiz|interview)-m(\d+)$", item_id)
+    m = re.match(r"^(?:quiz|interview|lab)-m(\d+)$", item_id)
     if m:
         return int(m.group(1))
     m = re.match(r"^hivebox-phase-(\d+)$", item_id)
@@ -199,17 +218,25 @@ def _next_recommended_step(
     cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
     cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
 
-    # Priority 1: Active In Progress official Section in current module
+    # Priority 1: Studied / Quiz Completed sections waiting for 5Q quiz or answer review
+    for it in cur_sections:
+        if it.get("status") == "Quiz Completed":
+            return f"Review 5-question quiz answers for {it.get('title')}"
+    for it in cur_sections:
+        if it.get("status") == "Studied":
+            return f"Complete 5-question quiz for {it.get('title')}"
+
+    # Priority 2: Active In Progress official Section in current module
     for it in cur_sections:
         if it.get("status") == "In Progress":
             return f"{it.get('title')} (Official Section - In Progress)"
 
-    # Priority 2: Active supporting recall checkpoint
+    # Priority 3: Active supporting recall checkpoint or practical lab
     for it in items:
         if it.get("category") in {"supporting", "topic", "lab"} and it.get("status") == "In Progress":
             return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 3: Remaining official Needs Review / Not Started sections in current module
+    # Priority 4: Remaining official Needs Review / Not Started sections in current module
     for preferred in ("Needs Review", "Not Started"):
         for it in cur_sections:
             if it.get("status") == preferred:
@@ -266,6 +293,8 @@ def build_progress_dashboard_message(
         modules = [it for it in items if it.get("category") == "module"]
         all_sections = [it for it in items if it.get("category") == "section"]
         overall_summary = summarize_group(all_sections)
+        ext_sections = [it for it in items if it.get("category") == "extension_section"]
+        ext_summary = summarize_group(ext_sections)
 
         target_item = next((it for it in items if it.get("id") == item_id.strip()), None)
         current_mod = _find_current_module(modules, item_id.strip())
@@ -331,8 +360,15 @@ def build_progress_dashboard_message(
 
         roadmap_pct_line = (
             f"• Dynamic DevOps Roadmap (M1-M7): "
-            f"<b>{overall_summary['strict_pct']}%</b> "
-            f"({overall_summary['completed']}/{overall_summary['total']} official sections)"
+            f"<b>{overall_summary['strict_pct']}%</b> reviewed "
+            f"({overall_summary['completed']}/{overall_summary['total']} official sections; "
+            f"<b>{overall_summary['studied']}/{overall_summary['total']}</b> studied)"
+        )
+        ext_pct_line = (
+            f"• SRE Dev Extension (Track B): "
+            f"<b>{ext_summary['strict_pct']}%</b> reviewed "
+            f"({ext_summary['completed']}/{ext_summary['total']} sections; "
+            f"{ext_summary['studied']}/{ext_summary['total']} studied)"
         )
 
         mod_lines = []
@@ -352,18 +388,19 @@ def build_progress_dashboard_message(
                 "",
                 f"<b>Location:</b> {location_line}",
                 "",
-                "<b>Progress (Official Sections Only):</b>",
+                "<b>Learning Progress:</b>",
                 stage_pct_line,
                 mod_pct_line,
                 roadmap_pct_line,
+                ext_pct_line,
                 "",
                 "<b>Main Modules:</b>",
                 *mod_lines,
                 "",
-                f"<b>Latest Confirmed Achievement:</b> {_esc(latest_achievement)}",
+                f"<b>Latest Confirmed Update:</b> {_esc(latest_achievement)}",
                 f"<b>Next Recommended Step:</b> {_esc(next_step)}",
                 "",
-                "<i>Note: Percentages count strictly verified official numbered Sections (Completed / Total) and documented practical/interview verification — not video completion alone.</i>",
+                "<i>Note: Official percentage counts Reviewed/Completed official Sections (not video completion alone); Studied % and SRE Dev Extension are tracked separately.</i>",
             ]
         )
 

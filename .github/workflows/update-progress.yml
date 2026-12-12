@@ -8,17 +8,20 @@ on:
         required: true
         type: string
       status:
-        description: 'New target status'
+        description: 'New target learning status'
         required: true
         type: choice
         options:
           - In Progress
+          - Studied
+          - Quiz Completed
+          - Reviewed
           - Needs Review
           - Completed
           - Blocked
           - Not Started
       evidence_url:
-        description: 'Public https:// URL proving completion or milestone evidence (required for Completed)'
+        description: 'Optional https:// reference URL (not required for learning or interview completion)'
         required: false
         default: ''
         type: string

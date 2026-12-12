@@ -42,11 +42,15 @@ export const TrackBadge: React.FC<{ track: RoadmapTrack }> = ({ track }) => {
 export const StatusBadge: React.FC<{ status: ProgressStatus }> = ({ status }) => {
   const map: Record<ProgressStatus, { icon: string; cls: string }> = {
     Completed: { icon: '✓', cls: 'sre-status--completed' },
+    Reviewed: { icon: '✔', cls: 'sre-status--reviewed' },
+    'Quiz Completed': { icon: '📝', cls: 'sre-status--quiz' },
+    Studied: { icon: '📖', cls: 'sre-status--studied' },
     'In Progress': { icon: '◐', cls: 'sre-status--progress' },
     'Needs Review': { icon: '⚑', cls: 'sre-status--review' },
     'Not Started': { icon: '○', cls: 'sre-status--notstarted' },
     Blocked: { icon: '⛔', cls: 'sre-status--blocked' },
     Planned: { icon: '🗓', cls: 'sre-status--planned' },
+    'Not Applicable': { icon: '—', cls: 'sre-status--na' },
   };
   const cfg = map[status];
   return (

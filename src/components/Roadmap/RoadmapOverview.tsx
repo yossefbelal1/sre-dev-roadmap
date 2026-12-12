@@ -37,7 +37,7 @@ const MODULE_SUMMARIES: Record<number, { shortGoal: string; focus: string }> = {
 
 export const RoadmapOverview: React.FC = () => {
   const metrics = useMemo(() => computeDashboardMetrics(), []);
-  const { overallRoadmapSummary, moduleBreakdowns, supportingItems } = metrics;
+  const { overallRoadmapSummary, extensionSummary, moduleBreakdowns, supportingItems } = metrics;
   const activeSupporting = supportingItems.find((s) => s.id === 'm2-python-libs-recall');
 
   return (
@@ -47,13 +47,14 @@ export const RoadmapOverview: React.FC = () => {
           <div>
             <span className="rm-eyebrow">Official Dynamic DevOps Roadmap (Modules 1–7)</span>
             <h2 className="rm-hero-summary__title">
-              Overall Progress: {overallRoadmapSummary.strictPct}% ({overallRoadmapSummary.completed}/
-              {overallRoadmapSummary.total} Official Sections)
+              Official Progress: {overallRoadmapSummary.strictPct}% ({overallRoadmapSummary.completed}/
+              {overallRoadmapSummary.total} Reviewed Sections)
             </h2>
             <p className="rm-hero-summary__sub">
-              Progress counts only explicitly confirmed official Roadmap Sections. Module Quizzes,
-              Interview Questions, HiveBox phases, and supporting learning labs are tracked
-              independently so percentages are never inflated.
+              Official Roadmap percentage tracks only reviewed/completed official Sections (Study →
+              5-Question Quiz → Review). Studied sections ({overallRoadmapSummary.studied}/
+              {overallRoadmapSummary.total}) are tracked separately from understanding/review, and SRE
+              Dev Extension progress is shown in its own counter below.
             </p>
           </div>
           <div className="rm-hero-summary__actions">
@@ -75,13 +76,19 @@ export const RoadmapOverview: React.FC = () => {
 
         <div className="rm-hero-meta">
           <span>
+            Studied: <strong>{overallRoadmapSummary.studied}/{overallRoadmapSummary.total}</strong> ({overallRoadmapSummary.studiedPct}%)
+          </span>
+          <span>
+            Reviewed / Mastered: <strong>{overallRoadmapSummary.completed}/{overallRoadmapSummary.total}</strong> ({overallRoadmapSummary.strictPct}%)
+          </span>
+          <span>
             In Progress: <strong>{overallRoadmapSummary.inProgress}</strong>
           </span>
           <span>
             Needs Review: <strong>{overallRoadmapSummary.needsReview}</strong>
           </span>
           <span>
-            Not Started: <strong>{overallRoadmapSummary.notStarted}</strong>
+            SRE Dev Extension: <strong>{extensionSummary.completed}/{extensionSummary.total} ({extensionSummary.strictPct}%)</strong>
           </span>
           <span>
             Baseline Date: <strong>{PROGRESS_LEDGER.last_updated}</strong>
@@ -115,7 +122,7 @@ export const RoadmapOverview: React.FC = () => {
 
               <div className="rm-module-card__progress">
                 <div className="rm-progress-row">
-                  <span>Official Sections</span>
+                  <span>Official Sections (Reviewed)</span>
                   <strong>
                     {bd.sectionSummary.completed}/{bd.sectionSummary.total} ({bd.sectionSummary.strictPct}%)
                   </strong>
@@ -128,17 +135,26 @@ export const RoadmapOverview: React.FC = () => {
                     }}
                   />
                 </div>
+                <div className="rm-progress-subrow">
+                  <span>Studied: {bd.sectionSummary.studied}/{bd.sectionSummary.total}</span>
+                  <span>
+                    Extension Sections: {bd.extensionSummary.completed}/{bd.extensionSummary.total}
+                  </span>
+                </div>
               </div>
 
-              <div className="rm-gate-chips" aria-label={`Module ${bd.moduleNum} completion gates`}>
-                {bd.quizItem && (
-                  <span className="rm-gate-chip">
-                    Quiz: <strong>{bd.quizItem.status}</strong>
-                  </span>
-                )}
+              <div className="rm-gate-chips" aria-label={`Module ${bd.moduleNum} learning workflow`}>
+                <span className="rm-gate-chip">
+                  Quiz: <strong>{bd.quizItem ? bd.quizItem.status : 'Not Applicable'}</strong>
+                </span>
                 {bd.interviewItem && (
                   <span className="rm-gate-chip">
                     Interview: <strong>{bd.interviewItem.status}</strong>
+                  </span>
+                )}
+                {bd.practicalLabs.length > 0 && (
+                  <span className="rm-gate-chip">
+                    Labs: <strong>{bd.practicalLabs.filter((l) => l.status === 'Completed').length}/{bd.practicalLabs.length}</strong>
                   </span>
                 )}
                 {bd.hiveboxItem && (
@@ -147,6 +163,13 @@ export const RoadmapOverview: React.FC = () => {
                   </span>
                 )}
               </div>
+
+              {bd.governanceNote && (
+                <div className="rm-gov-note">
+                  <strong>Repo Governance Note ({bd.governanceNote.status}):</strong>{' '}
+                  {bd.governanceNote.note}
+                </div>
+              )}
 
               {info && <div className="rm-module-card__focus">{info.focus}</div>}
 

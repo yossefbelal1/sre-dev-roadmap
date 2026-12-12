@@ -1,15 +1,19 @@
 import rawProgressJson from '@site/static/data/progress.json';
 
 export type LedgerStatus =
-  | 'Completed'
-  | 'In Progress'
   | 'Not Started'
+  | 'In Progress'
+  | 'Studied'
+  | 'Quiz Completed'
+  | 'Reviewed'
+  | 'Completed'
   | 'Needs Review'
   | 'Blocked';
 
 export type LedgerCategory =
   | 'module'
   | 'section'
+  | 'extension_section'
   | 'quiz'
   | 'interview'
   | 'hivebox'
@@ -21,17 +25,40 @@ export type LedgerCategory =
 
 export type ExperienceScope = 'learning' | 'practical_implementation' | 'operational_experience';
 
+export interface StudyStages {
+  studied: boolean;
+  quiz_completed: boolean;
+  reviewed: boolean;
+}
+
+export interface GovernanceNote {
+  status: LedgerStatus;
+  note: string;
+}
+
 export interface ProgressLedgerItem {
   id: string;
   category: LedgerCategory;
   title: string;
   track: string;
   experience_scope: ExperienceScope;
+  applicable: boolean;
   status: LedgerStatus;
+  study_stages: StudyStages | null;
   evidence_urls: string[];
+  governance_note: GovernanceNote | null;
   completion_date: string | null;
   notes: string;
   last_updated: string;
+}
+
+export interface ModuleManifestSpec {
+  official_sections: string[];
+  extension_sections: string[];
+  module_quiz: string | null;
+  module_interview: string | null;
+  practical_labs: string[];
+  hivebox_phase: string | null;
 }
 
 export interface ProgressHistoryEntry {
@@ -60,6 +87,9 @@ export interface ProgressLedgerDocument {
     practical_implementation: string;
     operational_experience_years: number;
     separation_note: string;
+  };
+  completion_manifest: {
+    modules: Record<string, ModuleManifestSpec>;
   };
   items: ProgressLedgerItem[];
   history: ProgressHistoryEntry[];

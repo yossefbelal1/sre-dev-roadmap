@@ -17,9 +17,12 @@ from dropbox_sync.models import SanitizedProgressEvent
 
 ALLOWED_STATUSES = frozenset(
     {
-        "Completed",
-        "In Progress",
         "Not Started",
+        "In Progress",
+        "Studied",
+        "Quiz Completed",
+        "Reviewed",
+        "Completed",
         "Needs Review",
         "Blocked",
     }
@@ -412,27 +415,27 @@ def validate_progress_markdown(
     raw_evidence = parsed.get("evidence_url")
     evidence_url: str | None = None
     if raw_evidence is not None:
-        evidence_url = validate_public_https_url(raw_evidence)
+        if isinstance(raw_evidence, str) and raw_evidence.strip() == "":
+            evidence_url = None
+        else:
+            evidence_url = validate_public_https_url(raw_evidence)
 
-    raw_confirm = parsed.get("confirm_completed", False)
-    if not isinstance(raw_confirm, bool):
-        raise MarkdownValidationError(
-            "confirm_completed must be an explicit YAML boolean (true or false).",
-            error_code="invalid_confirm_completed",
-        )
-    confirm_completed = raw_confirm
-
-    if raw_status == "Completed":
-        if evidence_url is None:
+    has_confirm_key = "confirm_completed" in parsed
+    raw_confirm = parsed.get("confirm_completed")
+    if has_confirm_key:
+        if not isinstance(raw_confirm, bool):
             raise MarkdownValidationError(
-                "Marking an item Completed requires a public https:// evidence_url.",
-                error_code="missing_evidence_url",
+                "confirm_completed must be an explicit YAML boolean (true or false).",
+                error_code="invalid_confirm_completed",
             )
-        if not confirm_completed:
+        if raw_status == "Completed" and raw_confirm is False:
             raise MarkdownValidationError(
-                "Marking an item Completed requires explicit confirm_completed: true.",
+                "Completed record cannot explicitly set confirm_completed: false.",
                 error_code="missing_confirm_completed",
             )
+        confirm_completed = raw_confirm
+    else:
+        confirm_completed = raw_status == "Completed"
 
     return ValidatedFrontmatter(
         item_id=raw_item_id,

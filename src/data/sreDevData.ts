@@ -14,12 +14,16 @@ export type LearningDepth = 'Hands-on' | 'Understand' | 'Awareness' | 'Deferred'
 export type RoadmapTrack = 'Track A: Original Roadmap' | 'Track B: SRE Dev Extension';
 
 export type ProgressStatus =
-  | 'Completed'
-  | 'In Progress'
-  | 'Needs Review'
   | 'Not Started'
+  | 'In Progress'
+  | 'Studied'
+  | 'Quiz Completed'
+  | 'Reviewed'
+  | 'Completed'
+  | 'Needs Review'
   | 'Blocked'
-  | 'Planned';
+  | 'Planned'
+  | 'Not Applicable';
 
 export type CapabilityLevel =
   | 'Understand'

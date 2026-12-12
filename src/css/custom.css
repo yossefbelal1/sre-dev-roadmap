@@ -668,6 +668,30 @@ Quiz component
   border: 1px solid #a8dab5;
 }
 
+.sre-status--reviewed {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+}
+
+.sre-status--quiz {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #d8b4fe;
+}
+
+.sre-status--studied {
+  background: #ecfeff;
+  color: #0e7490;
+  border: 1px solid #67e8f9;
+}
+
+.sre-status--na {
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
 .sre-status--progress {
   background: #fef7e0;
   color: #8a5300;
@@ -1308,6 +1332,78 @@ Quiz component
   font-size: 0.84rem;
   color: var(--ifm-color-emphasis-700);
   margin-top: 0.5rem;
+}
+
+.rm-progress-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.rm-gov-note {
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.79rem;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.rm-stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.rm-stage-pill {
+  font-size: 0.75rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: var(--ifm-color-emphasis-700);
+}
+
+.rm-stage-pill--done {
+  border-color: rgba(120, 175, 70, 0.65);
+  background: rgba(120, 175, 70, 0.14);
+  color: inherit;
+  font-weight: 600;
+}
+
+.rm-ext-tracker {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0 1.1rem;
+}
+
+.rm-ext-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.rm-ext-row--lab {
+  border-left: 3px solid #38bdf8;
+}
+
+.rm-lab-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
 }
 
 @media (max-width: 640px) {

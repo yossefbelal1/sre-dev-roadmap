@@ -16,26 +16,35 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
   focusAreasText,
 }) => {
   const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
-  const { sectionSummary, status, quizItem, interviewItem, hiveboxItem, allGatesCompleted } =
-    breakdown;
+  const {
+    sectionSummary,
+    extensionSummary,
+    status,
+    quizItem,
+    interviewItem,
+    practicalLabs,
+    hiveboxItem,
+    governanceNote,
+    allGatesCompleted,
+  } = breakdown;
 
   return (
     <section className="rm-mod-overview" aria-label={`Module ${moduleNum} Overview`}>
       <div className="rm-mod-overview__top">
         <div>
-          <span className="rm-eyebrow">A. Module Overview &amp; Official Flow</span>
+          <span className="rm-eyebrow">A. Module Overview &amp; Learning Workflow</span>
           <div className="rm-mod-overview__headline">
             <h3 className="rm-mod-overview__title">
-              Module {moduleNum} Progress: {sectionSummary.strictPct}% ({sectionSummary.completed}/
-              {sectionSummary.total} Official Sections)
+              Module {moduleNum} Official Progress: {sectionSummary.strictPct}% ({sectionSummary.completed}/
+              {sectionSummary.total} Reviewed · {sectionSummary.studied}/{sectionSummary.total} Studied)
             </h3>
             <StatusBadge status={status} />
           </div>
           <p className="rm-mod-overview__note">
-            Section progress tracks only official Sections ({moduleNum}.1–{moduleNum}.
-            {sectionSummary.total}). Module status becomes <strong>Completed</strong> only after all
-            official Sections, Quiz, Interview Questions, and the corresponding HiveBox phase pass
-            explicit confirmation.
+            Workflow: <strong>Study → 5Q Quiz → Review → Interview → Practical Lab → HiveBox</strong>.
+            Official percentage counts reviewed/completed official Sections ({moduleNum}.1–{moduleNum}.
+            {sectionSummary.total}) separately from SRE Dev Extension ({extensionSummary.completed}/
+            {extensionSummary.total}). No external URLs are needed to confirm study progress.
           </p>
         </div>
       </div>
@@ -61,43 +70,77 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
         </div>
 
         <div className="rm-subbox">
-          <h3>Module Completion Gates</h3>
+          <h3>Module Learning Workflow</h3>
           <ul className="rm-gates-list">
             <li>
-              <span>1. Official Sections ({sectionSummary.completed}/{sectionSummary.total})</span>
+              <span>1. Official Sections Reviewed ({sectionSummary.completed}/{sectionSummary.total})</span>
               <StatusBadge
                 status={
                   sectionSummary.completed === sectionSummary.total && sectionSummary.total > 0
-                    ? 'Completed'
-                    : sectionSummary.completed > 0 || sectionSummary.inProgress > 0
+                    ? 'Reviewed'
+                    : sectionSummary.studied > 0 || sectionSummary.inProgress > 0
                       ? 'In Progress'
                       : 'Not Started'
                 }
               />
             </li>
-            {quizItem && (
-              <li>
-                <span>2. Module {moduleNum} Quiz</span>
-                <StatusBadge status={quizItem.status} />
-              </li>
-            )}
+            <li>
+              <span>2. SRE Dev Extension Sections ({extensionSummary.completed}/{extensionSummary.total})</span>
+              <StatusBadge
+                status={
+                  extensionSummary.total === 0
+                    ? 'Not Applicable'
+                    : extensionSummary.completed === extensionSummary.total
+                      ? 'Reviewed'
+                      : extensionSummary.studied > 0 || extensionSummary.inProgress > 0
+                        ? 'In Progress'
+                        : 'Not Started'
+                }
+              />
+            </li>
+            <li>
+              <span>3. Module {moduleNum} Quiz</span>
+              <StatusBadge status={quizItem ? quizItem.status : 'Not Applicable'} />
+            </li>
             {interviewItem && (
               <li>
-                <span>{quizItem ? '3.' : '2.'} Interview Questions</span>
+                <span>4. Interview Questions</span>
                 <StatusBadge status={interviewItem.status} />
               </li>
             )}
+            <li>
+              <span>5. Small Practical Labs ({practicalLabs.filter((l) => l.status === 'Completed').length}/{practicalLabs.length})</span>
+              <StatusBadge
+                status={
+                  practicalLabs.length === 0
+                    ? 'Not Applicable'
+                    : practicalLabs.every((l) => l.status === 'Completed')
+                      ? 'Completed'
+                      : practicalLabs.some((l) => l.status === 'In Progress')
+                        ? 'In Progress'
+                        : practicalLabs.some((l) => l.status === 'Needs Review')
+                          ? 'Needs Review'
+                          : 'Not Started'
+                }
+              />
+            </li>
             {hiveboxItem && (
               <li>
-                <span>{quizItem ? '4.' : '3.'} HiveBox Phase {moduleNum}</span>
+                <span>6. HiveBox Phase {moduleNum}</span>
                 <StatusBadge status={hiveboxItem.status} />
               </li>
             )}
           </ul>
+          {governanceNote && (
+            <div className="rm-gov-note">
+              <strong>Separate Repo Governance Note ({governanceNote.status}):</strong>{' '}
+              {governanceNote.note}
+            </div>
+          )}
           {!allGatesCompleted && (
             <div className="rm-gate-warning">
-              Module remains <strong>{status}</strong> until all required gates above are
-              Completed.
+              Module stays <strong>{status}</strong> until every applicable workflow stage above is
+              reviewed/completed.
             </div>
           )}
         </div>
@@ -203,10 +246,17 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
       >
         {bodyChildren}
         <div className="rm-sec-footer">
-          <span>
-            <strong>Rule:</strong> Mark <code>{sectionId}</code> Completed only after studying the
-            material and finishing its checkpoint questions.
-          </span>
+          <div className="rm-stage-pills" aria-label="Section 3-step learning stages">
+            <span className={`rm-stage-pill ${item?.study_stages?.studied ? 'rm-stage-pill--done' : ''}`}>
+              {item?.study_stages?.studied ? '✓' : '○'} 1. Studied
+            </span>
+            <span className={`rm-stage-pill ${item?.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
+              {item?.study_stages?.quiz_completed ? '✓' : '○'} 2. 5Q Quiz
+            </span>
+            <span className={`rm-stage-pill ${item?.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
+              {item?.study_stages?.reviewed ? '✓' : '○'} 3. Reviewed
+            </span>
+          </div>
           {item?.notes && <span className="rm-sec-note">{item.notes}</span>}
         </div>
       </div>
@@ -287,6 +337,7 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
   children,
 }) => {
   const [open, setOpen] = useState<boolean>(defaultOpen);
+  const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
   const m2Checkpoint = moduleNum === 2 ? getLedgerItem('m2-python-libs-recall') : undefined;
 
   return (
@@ -301,22 +352,55 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
           {open ? '▾' : '▸'}
         </span>
         <div className="rm-supporting-title-wrap">
-          <span className="rm-supporting-tag">Supporting / Non-Official</span>
+          <span className="rm-supporting-tag">Track B · SRE Dev Extension</span>
           <strong>{title}</strong>
-          {m2Checkpoint && (
-            <span className="rm-supporting-checkpoint">
-              Active Checkpoint: Python DevOps Libraries → Practical Recall Lab ({m2Checkpoint.status})
-            </span>
-          )}
+          <span className="rm-supporting-checkpoint">
+            Extension: {breakdown.extensionSummary.completed}/{breakdown.extensionSummary.total} Reviewed ·{' '}
+            Labs: {breakdown.practicalLabs.filter((l) => l.status === 'Completed').length}/{breakdown.practicalLabs.length}
+            {m2Checkpoint ? ` · Active: ${m2Checkpoint.status}` : ''}
+          </span>
         </div>
       </button>
       <div className={`rm-sec-body ${open ? '' : 'rm-sec-body--collapsed'}`}>
         <p className="rm-supporting-disclaimer">
-          Supporting SRE Dev engineering exercises strengthen operational depth, but are{' '}
-          <strong>kept separate from official numbered Sections</strong> and never inflate official
-          Roadmap percentages.{' '}
-          <Link to="/sre-dev/next-actions">View full practice queue →</Link>
+          Each SRE Dev Extension section follows the same{' '}
+          <strong>Study → 5-Question Quiz → Review</strong> cycle before Module completion, while its
+          percentages stay cleanly separated from the 51 official Sections.{' '}
+          <Link to="/sre-dev/next-actions">View full study queue →</Link>
         </p>
+
+        {(breakdown.extensionSections.length > 0 || breakdown.practicalLabs.length > 0) && (
+          <div className="rm-ext-tracker">
+            {breakdown.extensionSections.map((ext) => (
+              <div key={ext.id} className="rm-ext-row">
+                <div>
+                  <strong>{ext.title}</strong>
+                  <div className="rm-stage-pills">
+                    <span className={`rm-stage-pill ${ext.study_stages?.studied ? 'rm-stage-pill--done' : ''}`}>
+                      {ext.study_stages?.studied ? '✓' : '○'} Studied
+                    </span>
+                    <span className={`rm-stage-pill ${ext.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
+                      {ext.study_stages?.quiz_completed ? '✓' : '○'} 5Q Quiz
+                    </span>
+                    <span className={`rm-stage-pill ${ext.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
+                      {ext.study_stages?.reviewed ? '✓' : '○'} Reviewed
+                    </span>
+                  </div>
+                </div>
+                <StatusBadge status={ext.status} />
+              </div>
+            ))}
+            {breakdown.practicalLabs.map((lab) => (
+              <div key={lab.id} className="rm-ext-row rm-ext-row--lab">
+                <div>
+                  <span className="rm-lab-kicker">Small Practical Lab</span>
+                  <strong>{lab.title}</strong>
+                </div>
+                <StatusBadge status={lab.status} />
+              </div>
+            ))}
+          </div>
+        )}
         {children}
       </div>
     </section>

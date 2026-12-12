@@ -2,6 +2,7 @@ import {
   PROGRESS_LEDGER,
   getLedgerItem,
   getModuleSections,
+  type GovernanceNote,
   type LedgerStatus,
   type ProgressLedgerItem,
 } from './progressLedger';
@@ -9,11 +10,15 @@ import {
 export interface CategoryProgressSummary {
   total: number;
   completed: number;
+  studied: number;
+  quizCompleted: number;
+  reviewed: number;
   inProgress: number;
   needsReview: number;
   blocked: number;
   notStarted: number;
   strictPct: number;
+  studiedPct: number;
   weightedPct: number;
 }
 
@@ -25,42 +30,82 @@ export interface ModuleProgressBreakdown {
   status: LedgerStatus;
   sections: ProgressLedgerItem[];
   sectionSummary: CategoryProgressSummary;
+  extensionSections: ProgressLedgerItem[];
+  extensionSummary: CategoryProgressSummary;
   quizItem: ProgressLedgerItem | undefined;
   interviewItem: ProgressLedgerItem | undefined;
+  practicalLabs: ProgressLedgerItem[];
   hiveboxItem: ProgressLedgerItem | undefined;
+  governanceNote: GovernanceNote | null;
   allGatesCompleted: boolean;
 }
 
+export function isSectionMastered(item: ProgressLedgerItem): boolean {
+  return item.status === 'Reviewed' || item.status === 'Completed';
+}
+
+export function isItemStudied(item: ProgressLedgerItem): boolean {
+  if (item.study_stages) {
+    return item.study_stages.studied;
+  }
+  return (
+    item.status === 'Studied' ||
+    item.status === 'Quiz Completed' ||
+    item.status === 'Reviewed' ||
+    item.status === 'Completed'
+  );
+}
+
 function summarizeGroup(items: ProgressLedgerItem[]): CategoryProgressSummary {
-  const total = items.length;
+  const applicable = items.filter((i) => i.applicable !== false);
+  const total = applicable.length;
   if (total === 0) {
     return {
       total: 0,
       completed: 0,
+      studied: 0,
+      quizCompleted: 0,
+      reviewed: 0,
       inProgress: 0,
       needsReview: 0,
       blocked: 0,
       notStarted: 0,
       strictPct: 0,
+      studiedPct: 0,
       weightedPct: 0,
     };
   }
-  const completed = items.filter((i) => i.status === 'Completed').length;
-  const inProgress = items.filter((i) => i.status === 'In Progress').length;
-  const needsReview = items.filter((i) => i.status === 'Needs Review').length;
-  const blocked = items.filter((i) => i.status === 'Blocked').length;
-  const notStarted = items.filter((i) => i.status === 'Not Started').length;
+  const completed = applicable.filter((i) =>
+    i.category === 'section' || i.category === 'extension_section'
+      ? isSectionMastered(i)
+      : i.status === 'Completed',
+  ).length;
+  const studied = applicable.filter((i) => isItemStudied(i)).length;
+  const quizCompleted = applicable.filter(
+    (i) => i.study_stages?.quiz_completed || i.status === 'Quiz Completed' || isSectionMastered(i),
+  ).length;
+  const reviewed = applicable.filter(
+    (i) => i.study_stages?.reviewed || isSectionMastered(i),
+  ).length;
+  const inProgress = applicable.filter((i) => i.status === 'In Progress').length;
+  const needsReview = applicable.filter((i) => i.status === 'Needs Review').length;
+  const blocked = applicable.filter((i) => i.status === 'Blocked').length;
+  const notStarted = applicable.filter((i) => i.status === 'Not Started').length;
 
-  // Strictly Completed / Total without fractional inflation.
   const pct = Math.round((completed / total) * 100);
+  const studiedPct = Math.round((studied / total) * 100);
   return {
     total,
     completed,
+    studied,
+    quizCompleted,
+    reviewed,
     inProgress,
     needsReview,
     blocked,
     notStarted,
     strictPct: pct,
+    studiedPct,
     weightedPct: pct,
   };
 }
@@ -68,18 +113,54 @@ function summarizeGroup(items: ProgressLedgerItem[]): CategoryProgressSummary {
 export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdown {
   const moduleId = `module-0${moduleNum}`;
   const moduleItem = getLedgerItem(moduleId);
-  const sections = getModuleSections(moduleNum);
-  const sectionSummary = summarizeGroup(sections);
-  const quizItem = moduleNum <= 6 ? getLedgerItem(`quiz-m${moduleNum}`) : undefined;
-  const interviewItem = getLedgerItem(`interview-m${moduleNum}`);
-  const hiveboxItem = getLedgerItem(`hivebox-phase-${moduleNum}`);
-  const capstoneItem = moduleNum === 7 ? getLedgerItem('capstone-module-7') : undefined;
+  const manifestSpec = PROGRESS_LEDGER.completion_manifest?.modules?.[moduleId];
 
-  const allSectionsDone = sections.length > 0 && sections.every((s) => s.status === 'Completed');
-  const quizDone = moduleNum > 6 || quizItem?.status === 'Completed';
-  const interviewDone = interviewItem?.status === 'Completed';
-  const hiveboxDone = hiveboxItem?.status === 'Completed';
-  const capstoneDone = moduleNum !== 7 || !capstoneItem || capstoneItem.status === 'Completed';
+  const sections = manifestSpec
+    ? manifestSpec.official_sections
+        .map((id) => getLedgerItem(id))
+        .filter((it): it is ProgressLedgerItem => Boolean(it))
+    : getModuleSections(moduleNum);
+  const sectionSummary = summarizeGroup(sections);
+
+  const extensionSections = manifestSpec
+    ? manifestSpec.extension_sections
+        .map((id) => getLedgerItem(id))
+        .filter((it): it is ProgressLedgerItem => Boolean(it))
+    : [];
+  const extensionSummary = summarizeGroup(extensionSections);
+
+  const quizItem = manifestSpec
+    ? manifestSpec.module_quiz
+      ? getLedgerItem(manifestSpec.module_quiz)
+      : undefined
+    : moduleNum <= 6
+      ? getLedgerItem(`quiz-m${moduleNum}`)
+      : undefined;
+
+  const interviewItem = manifestSpec
+    ? manifestSpec.module_interview
+      ? getLedgerItem(manifestSpec.module_interview)
+      : undefined
+    : getLedgerItem(`interview-m${moduleNum}`);
+
+  const practicalLabs = manifestSpec
+    ? manifestSpec.practical_labs
+        .map((id) => getLedgerItem(id))
+        .filter((it): it is ProgressLedgerItem => Boolean(it))
+    : [];
+
+  const hiveboxItem = manifestSpec
+    ? manifestSpec.hivebox_phase
+      ? getLedgerItem(manifestSpec.hivebox_phase)
+      : undefined
+    : getLedgerItem(`hivebox-phase-${moduleNum}`);
+
+  const sectionsDone = sections.every((s) => !s.applicable || isSectionMastered(s));
+  const extensionsDone = extensionSections.every((s) => !s.applicable || isSectionMastered(s));
+  const quizDone = !quizItem || !quizItem.applicable || quizItem.status === 'Completed';
+  const interviewDone = !interviewItem || !interviewItem.applicable || interviewItem.status === 'Completed';
+  const labsDone = practicalLabs.every((l) => !l.applicable || l.status === 'Completed');
+  const hiveboxDone = !hiveboxItem || !hiveboxItem.applicable || hiveboxItem.status === 'Completed';
 
   return {
     moduleNum,
@@ -89,10 +170,21 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
     status: moduleItem?.status ?? 'Not Started',
     sections,
     sectionSummary,
+    extensionSections,
+    extensionSummary,
     quizItem,
     interviewItem,
+    practicalLabs,
     hiveboxItem,
-    allGatesCompleted: allSectionsDone && quizDone && interviewDone && hiveboxDone && capstoneDone,
+    governanceNote: hiveboxItem?.governance_note ?? null,
+    allGatesCompleted:
+      sections.length > 0 &&
+      sectionsDone &&
+      extensionsDone &&
+      quizDone &&
+      interviewDone &&
+      labsDone &&
+      hiveboxDone,
   };
 }
 
@@ -100,6 +192,9 @@ export function computeDashboardMetrics() {
   const items = PROGRESS_LEDGER.items;
   const allOfficialSections = items.filter((i) => i.category === 'section');
   const overallRoadmapSummary = summarizeGroup(allOfficialSections);
+
+  const extensionSections = items.filter((i) => i.category === 'extension_section');
+  const extensionSummary = summarizeGroup(extensionSections);
 
   const moduleBreakdowns: ModuleProgressBreakdown[] = [1, 2, 3, 4, 5, 6, 7].map((num) =>
     computeModuleBreakdown(num),
@@ -117,20 +212,28 @@ export function computeDashboardMetrics() {
   const gateSummary = summarizeGroup(gateItems);
 
   const capstoneItems = items.filter((i) => i.category === 'capstone');
-  const supportingItems = items.filter((i) => i.category === 'supporting');
+  const supportingItems = items.filter(
+    (i) => i.category === 'supporting' || i.category === 'lab',
+  );
   const supportingSummary = summarizeGroup(supportingItems);
 
   const overallSummary = summarizeGroup(allOfficialSections);
 
   const studyNowItems = items.filter(
     (i) =>
-      (i.category === 'section' || i.category === 'interview' || i.category === 'quiz') &&
-      (i.status === 'In Progress' || i.status === 'Needs Review'),
+      (i.category === 'section' ||
+        i.category === 'extension_section' ||
+        i.category === 'interview' ||
+        i.category === 'quiz') &&
+      (i.status === 'In Progress' ||
+        i.status === 'Studied' ||
+        i.status === 'Quiz Completed' ||
+        i.status === 'Needs Review'),
   );
 
   const practiceNowItems = items.filter(
     (i) =>
-      (i.category === 'supporting' || i.category === 'hivebox') &&
+      (i.category === 'supporting' || i.category === 'lab' || i.category === 'hivebox') &&
       (i.status === 'In Progress' ||
         i.status === 'Needs Review' ||
         i.id === 'm2-bash-healthcheck-lab'),
@@ -150,6 +253,8 @@ export function computeDashboardMetrics() {
     overallRoadmapSummary,
     overallSummary,
     coreSummary,
+    extensionSections,
+    extensionSummary,
     module2Summary,
     module2Breakdown,
     moduleBreakdowns,

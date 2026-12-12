@@ -19,6 +19,9 @@ import { DashboardTabs, ProgressBarCard } from './DashboardTabs';
 const STATUS_FILTERS: Array<'All' | ProgressStatus> = [
   'All',
   'In Progress',
+  'Studied',
+  'Quiz Completed',
+  'Reviewed',
   'Needs Review',
   'Completed',
   'Not Started',
@@ -54,8 +57,8 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-banner-standard">
         <div>
-          <strong>Calculated Progress Formula (Official Sections Only):</strong>{' '}
-          Overall Roadmap progress = <strong>Completed official Sections / Total official Sections (51)</strong>; Module progress = <strong>Completed module Sections / Module total Sections</strong>. Module Quiz, Interview Questions, HiveBox phases, and supporting activities are tracked as separate gates and never inflate Section percentages.
+          <strong>Personal Learning Workflow (`Study → 5Q Quiz → Review → Interview → Lab → HiveBox`):</strong>{' '}
+          Official Roadmap percentage counts <strong>Reviewed/Completed official Sections / 51</strong> (while <code>Studied</code> tracks watched/read coverage separately). Explicit confirmation in ChatGPT updates learning progress with zero mandatory URLs or external evidence.
         </div>
         <div className="sre-banner-meta">
           <span>Active Stage: <strong>{PROGRESS_LEDGER.experience_summary.learning_stage}</strong></span>
@@ -69,42 +72,42 @@ export const LearningProgressView: React.FC = () => {
       <div className="sre-grid-4">
         <div className="sre-card">
           <div className="sre-card-label">Dynamic DevOps Roadmap (M1–M7)</div>
-          <div className="sre-card-value">{metrics.overallRoadmapSummary.completed}/{metrics.overallRoadmapSummary.total} Official Sections</div>
+          <div className="sre-card-value">{metrics.overallRoadmapSummary.completed}/{metrics.overallRoadmapSummary.total} Reviewed Sections</div>
           <ProgressBarCard
             label="Overall Roadmap"
             strictPct={metrics.overallRoadmapSummary.strictPct}
-            weightedPct={metrics.overallRoadmapSummary.strictPct}
-            detail={`Needs Review: ${metrics.overallRoadmapSummary.needsReview} · In Progress: ${metrics.overallRoadmapSummary.inProgress} · Not Started: ${metrics.overallRoadmapSummary.notStarted}`}
+            weightedPct={metrics.overallRoadmapSummary.studiedPct}
+            detail={`Studied: ${metrics.overallRoadmapSummary.studied}/${metrics.overallRoadmapSummary.total} (${metrics.overallRoadmapSummary.studiedPct}%) · Needs Review: ${metrics.overallRoadmapSummary.needsReview}`}
           />
         </div>
 
         <div className="sre-card">
           <div className="sre-card-label">Module 2 Breakdown (8 Official Sections)</div>
-          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Sections Closed</div>
+          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Sections Reviewed</div>
           <ProgressBarCard
             label="Module 2"
             strictPct={metrics.module2Summary.strictPct}
-            weightedPct={metrics.module2Summary.strictPct}
-            detail={`In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview} · Quiz/Interview: Not Started`}
+            weightedPct={metrics.module2Summary.studiedPct}
+            detail={`Studied: ${metrics.module2Summary.studied}/${metrics.module2Summary.total} · In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Supporting Activity Checkpoint</div>
-          <div className="sre-card-value">Python DevOps Libs</div>
+          <div className="sre-card-label">SRE Dev Extension (Track B)</div>
+          <div className="sre-card-value">{metrics.extensionSummary.completed}/{metrics.extensionSummary.total} Extension Reviewed</div>
           <ProgressBarCard
-            label="Supporting Labs"
-            strictPct={metrics.supportingSummary.strictPct}
+            label="Extension Track"
+            strictPct={metrics.extensionSummary.strictPct}
             weightedPct={metrics.supportingSummary.strictPct}
-            detail={`Separate from official 51 Sections: ${metrics.supportingSummary.inProgress} In Progress · ${metrics.supportingSummary.needsReview} Needs Review`}
+            detail={`Studied: ${metrics.extensionSummary.studied}/${metrics.extensionSummary.total} · Labs Closed: ${metrics.supportingSummary.completed}/${metrics.supportingSummary.total}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Next Module Closure</div>
-          <div className="sre-card-value">Module 2 -&gt; Gate R0</div>
+          <div className="sre-card-label">Next Study Milestone</div>
+          <div className="sre-card-value">Module 2 Study &amp; 5Q Quizzes</div>
           <p className="sre-card-note">
-            Latest documented checkpoint: Module 2 -&gt; Python DevOps Libraries -&gt; Checkpoint &amp; Practical Recall Lab. Close M2 Sections 2.1, 2.4-2.8 + Quiz + Interview to pass Module 2.
+            Active checkpoint: Module 2 → Python DevOps Libraries → Practical Recall Lab. Complete M2 official &amp; extension sections + 5Q quizzes + Interview + Labs to close Module 2.
           </p>
         </div>
       </div>
