@@ -174,6 +174,9 @@ async def run_preflight(
         "tracked_files_count": len(store.list_tracked_files()),
         "github_outbox_total": len(store.list_outbox_items()),
         "github_dispatch_enabled": settings.github_dispatch_enabled,
+        "master_profile_enabled": settings.master_profile_enabled,
+        "master_profile_path": settings.dropbox_master_profile_path,
+        "master_profile_outbox_total": len(store.list_master_profile_outbox_items()),
         "historical_will_dispatch_to_github": 0,
     }
 

@@ -129,6 +129,7 @@ def build_watchdog_alert_message(
     """Format a sanitized HTML operational alert (zero paths, bodies, or tokens)."""
     webhook_jobs = summary["webhook_jobs"]
     outbox = summary["github_outbox"]
+    mp_outbox = summary.get("master_profile_outbox", {})
     incidents = summary["integrity_incidents"]
     reasons = summary["degraded_reasons"]
 
@@ -167,6 +168,13 @@ def build_watchdog_alert_message(
             f"oldest_pending_age={_esc(oldest_str, extra_secrets)}"
         ),
         (
+            "<b>Master Profile Outbox:</b> "
+            f"pending={int(mp_outbox.get('pending', 0))}, "
+            f"stuck={int(mp_outbox.get('stuck_pending', 0))}, "
+            f"dead_letter={int(mp_outbox.get('dead_letter', 0))}, "
+            f"appended={int(mp_outbox.get('appended', 0)) + int(mp_outbox.get('already_recorded', 0))}"  # noqa: E501
+        ),
+        (
             "<b>Integrity Incidents:</b> "
             f"unacknowledged={int(incidents['unacknowledged'])}, "
             f"recent={int(incidents['recent'])}, "
@@ -201,10 +209,12 @@ async def run_watchdog(
     summary = store.get_health_summary(
         outbox_stuck_seconds=stuck_threshold,
         incident_recent_seconds=settings.incident_recent_seconds,
+        master_profile_enabled=settings.master_profile_enabled,
         now=now_dt,
     )
     degraded_ids = store.get_degraded_item_ids(
         outbox_stuck_seconds=stuck_threshold,
+        master_profile_enabled=settings.master_profile_enabled,
         now=now_dt,
     )
     is_degraded = bool(summary["degraded"])
@@ -349,6 +359,7 @@ async def run_watchdog(
         "degraded_reasons": summary["degraded_reasons"],
         "webhook_jobs": summary["webhook_jobs"],
         "github_outbox": summary["github_outbox"],
+        "master_profile_outbox": summary["master_profile_outbox"],
         "integrity_incidents": summary["integrity_incidents"],
         "telegram": {
             "enabled": settings.watchdog_telegram_enabled,

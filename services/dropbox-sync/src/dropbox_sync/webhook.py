@@ -185,6 +185,7 @@ def build_webhook_router(
         summary = store.get_health_summary(
             outbox_stuck_seconds=settings.outbox_stuck_seconds,
             incident_recent_seconds=settings.incident_recent_seconds,
+            master_profile_enabled=settings.master_profile_enabled,
         )
         is_degraded = bool(summary["degraded"])
         pending_jobs = int(summary["webhook_jobs"]["pending"]) + int(
@@ -199,6 +200,7 @@ def build_webhook_router(
                 "degraded_reasons": summary["degraded_reasons"],
                 "webhook_jobs": summary["webhook_jobs"],
                 "github_outbox": summary["github_outbox"],
+                "master_profile_outbox": summary["master_profile_outbox"],
                 "integrity_incidents": summary["integrity_incidents"],
             },
         )
