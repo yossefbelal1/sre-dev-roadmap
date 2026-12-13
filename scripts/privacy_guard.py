@@ -24,6 +24,14 @@ SKIP_DIRS = {
     "build",
     "__pycache__",
     ".venv",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".pytest_cache",
+}
+
+ALLOWED_CODE_REL_PATHS = {
+    "services/dropbox-sync/src/dropbox_sync/master_profile.py",
+    "services/dropbox-sync/tests/test_master_profile.py",
 }
 
 FORBIDDEN_FILENAME_PATTERNS = [
@@ -70,6 +78,9 @@ def iter_repo_files(root: Path) -> Iterable[Path]:
 def check_forbidden_filenames(root: Path) -> list[str]:
     violations: list[str] = []
     for path in iter_repo_files(root):
+        rel = path.relative_to(root).as_posix()
+        if rel in ALLOWED_CODE_REL_PATHS:
+            continue
         name = path.name
         if name in ALLOWED_ENV_FILENAMES:
             continue

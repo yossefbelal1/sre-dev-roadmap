@@ -32,6 +32,12 @@ import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-03-quiz.json';
 import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -40,17 +46,17 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
     src={require('./module-03-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-- Define goals, prioritize requirements, explore code modularity, and then move on to testing and quality assurance.
-- Implement unit tests, follow Docker best practices, and explore quality gates in continuous integration with GitHub Actions.
-- Implement the progressive hands-on project, HiveBox phase 3.
+<ModuleOverviewPanel
+  moduleNum={3}
+  focusAreasText="Planning (12.5%), Code (37.5%), Containers (12.5%), Continuous Integration (37.5%)"
+  objectives={["Define requirements, modularity, QA/testing practices, and unit tests.", "Apply Docker best practices and implement GitHub Actions CI quality gates.", "Deliver HiveBox Phase 3 REST API and CI automation."]}
+/>
 
-:::tip Focus areas
-[Planning](/tags/planning) (12.5%), [Code](/tags/code) (37.5%), [Containers](/tags/containers) (12.5%), [Continuous Integration](/tags/continuous-integration) (37.5%)
-:::
+<SectionAccordion sectionId="sec-3-1" anchorId="31-planning---define-goals-and-requirements" title="3.1 Planning - Define Goals and Requirements" defaultOpen={false}>
 
-## 3.1 Planning - Define Goals and Requirements
+## 3.1 Planning - Define Goals and Requirements {#31-planning---define-goals-and-requirements}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/planning.png"></img>
 
@@ -72,7 +78,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Top five causes of scope creep and what to do about them - Project Management Institute](https://www.pmi.org/learning/library/top-five-causes-scope-creep-6675)
 - [Leadership - Managers of One - The GitLab Handbook](https://handbook.gitlab.com/handbook/leadership/#managers-of-one)
 
-## 3.2 Code - Modularity and Reusability
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-2" anchorId="32-code---modularity-and-reusability" title="3.2 Code - Modularity and Reusability" defaultOpen={false}>
+
+## 3.2 Code - Modularity and Reusability {#32-code---modularity-and-reusability}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/code.png"></img>
 
@@ -93,7 +103,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Taking the Modular Route - DevOps.com](https://devops.com/taking-the-modular-route/): Using a modular approach in coding and DevOps in general allows for quicker development, easier updates, and simpler troubleshooting.
 - [The Zen of Python](https://peps.python.org/pep-0020/): Python has some great guiding principles for developers that could be applied to any code.
 
-## 3.3 Code - Testing and Quality Assurance
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-3" anchorId="33-code---testing-and-quality-assurance" title="3.3 Code - Testing and Quality Assurance" defaultOpen={false}>
+
+## 3.3 Code - Testing and Quality Assurance {#33-code---testing-and-quality-assurance}
 
 ### Audience {#33-audience}
 
@@ -120,7 +134,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Quality Assurance vs Testing - BrowserStack](https://www.browserstack.com/guide/quality-assurance-vs-testing): Even though they are usually used interchangeably, it's good to understand the actual difference between the two of them.
 - [DevOps Test Strategy - SmartBear](https://smartbear.com/blog/devops-testing-strategy-best-practices-tools/): A detailed article about developing a DevOps testing strategy, the benefits, best practices, and tools.
 
-## 3.4 Code - Writing Unit Tests
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-4" anchorId="34-code---writing-unit-tests" title="3.4 Code - Writing Unit Tests" defaultOpen={false}>
+
+## 3.4 Code - Writing Unit Tests {#34-code---writing-unit-tests}
 
 ### Audience {#34-audience}
 
@@ -140,7 +158,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Unit Testing: Principles, Benefits & 6 Quick Best Practices - Codefresh](https://codefresh.io/learn/unit-testing/)
 - [Unit Testing and Coding: Why Testable Code Matters](https://www.toptal.com/qa/how-to-write-testable-code-and-why-it-matters)
 
-## 3.5 Containers - Docker Best Practices
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-5" anchorId="35-containers---docker-best-practices" title="3.5 Containers - Docker Best Practices" defaultOpen={false}>
+
+## 3.5 Containers - Docker Best Practices {#35-containers---docker-best-practices}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/containers.png"></img>
 
@@ -166,7 +188,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Dockerfile building best practices - Docker Docs](https://docs.docker.com/build/building/best-practices/)
 - [Docker Best Practices Workshop - Ahmed AbouZaid](https://tech.aabouzaid.com/2021/09/docker-best-practices-workshop-presentation.html)
 
-## 3.6 Continuous Integration - Introduction and Solutions in the Market
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-6" anchorId="36-continuous-integration---introduction-and-solutions-in-the-market" title="3.6 Continuous Integration - Introduction and Solutions in the Market" defaultOpen={false}>
+
+## 3.6 Continuous Integration - Introduction and Solutions in the Market {#36-continuous-integration---introduction-and-solutions-in-the-market}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/continuous-integration.png"></img>
 
@@ -188,7 +214,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [What is continuous integration? - Atlassian](https://www.atlassian.com/continuous-delivery/continuous-integration)
 - [7 CI/CD Concepts You Must Know - Codefresh](https://codefresh.io/learn/ci-cd/7-ci-cd-concepts-you-must-know/)
 
-## 3.7 Continuous Integration - GitHub Actions Essentials
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-7" anchorId="37-continuous-integration---github-actions-essentials" title="3.7 Continuous Integration - GitHub Actions Essentials" defaultOpen={false}>
+
+## 3.7 Continuous Integration - GitHub Actions Essentials {#37-continuous-integration---github-actions-essentials}
 
 ### Audience {#37-audience}
 
@@ -211,7 +241,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Quickstart for GitHub Actions - GitHub Docs](https://docs.github.com/en/actions/quickstart)
 - [How to build a CI/CD pipeline with GitHub Actions in four simple steps - GitHub Blog](https://github.blog/2022-02-02-build-ci-cd-pipeline-github-actions-four-steps/)
 
-## 3.8 Continuous Integration - Pipelines and Quality Gates
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-3-8" anchorId="38-continuous-integration---pipelines-and-quality-gates" title="3.8 Continuous Integration - Pipelines and Quality Gates" defaultOpen={false}>
+
+## 3.8 Continuous Integration - Pipelines and Quality Gates {#38-continuous-integration---pipelines-and-quality-gates}
 
 ### Audience {#38-audience}
 
@@ -229,19 +263,51 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 
 - [The Importance of Pipeline Quality Gates and How to Implement Them - InfoQ](https://www.infoq.com/articles/pipeline-quality-gates/)
 
-## Quiz
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="quiz"
+  gateId="quiz-m3"
+  anchorId="quiz"
+  title="Module 3 Quiz"
+  subtitle="Complete and pass the Module Quiz after finishing all official Sections (3.1–3.8)."
+>
+
+## Module 3 Quiz {#quiz}
 
 <Quiz data={QuizData}/>
 
-## Hands-on
+</ModuleGateSection>
 
-Follow the instructions in the [HiveBox project phase 3](../../projects/hivebox#phase-3).
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m3"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
 
-## Interview Questions
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 3](../../interview/common-questions#module-3).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-3"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 3"
+  subtitle="Explicit confirmation with project evidence/review is required — never auto-completed from GitHub issues or tasks."
+>
+
+## Hands-on — HiveBox Phase 3 {#hands-on}
+
+Follow the instructions in the [HiveBox project phase 3](../../projects/hivebox#phase-3).
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={3} title="Module 3 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Extension — API Reliability, Separated CI Security Gates & ADRs {#sre-dev-module-03}
 
@@ -273,3 +339,5 @@ Security scanning inside GitHub Actions is separated into independent gates with
 ### C. HiveBox Phase 3 Calibration & Evidence Gate R1
 - Replace brittle hardcoded `1 hour` freshness failure assumptions with a configurable threshold (`FRESHNESS_MAX_AGE_SECONDS`) and explicit `freshness_status: fresh | stale` metadata in `/temperature`.
 - Validate **Gate R1** (`Execute + Explain + Troubleshoot`) across failing mock tests, secret/CVE gate blocks, and `ADR #1–#2` to unlock **`Junior DevOps Engineer`** and **`Build & Release Support Engineer`** applications (`ATS CV v1.0`) via [Career Readiness](/sre-dev/career-readiness) before promoting to [Module 4](/foundations/module-04).
+
+</SupportingActivitiesDrawer>

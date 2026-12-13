@@ -27,13 +27,28 @@ REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_PROGRESS_PATH = REPO_ROOT / "static" / "data" / "progress.json"
 
 ALLOWED_STATUSES = (
-    "Completed",
-    "In Progress",
     "Not Started",
+    "In Progress",
+    "Studied",
+    "Quiz Completed",
+    "Reviewed",
+    "Completed",
     "Needs Review",
     "Blocked",
 )
-ALLOWED_CATEGORIES = ("module", "topic", "lab", "hivebox", "capstone", "gate")
+ALLOWED_CATEGORIES = (
+    "module",
+    "section",
+    "extension_section",
+    "quiz",
+    "interview",
+    "hivebox",
+    "supporting",
+    "capstone",
+    "gate",
+    "topic",
+    "lab",
+)
 ALLOWED_TRACKS = (
     "Track A: Original Roadmap",
     "Track B: SRE Dev Extension",
@@ -42,7 +57,8 @@ ALLOWED_TRACKS = (
     "Standalone Capstone",
 )
 ALLOWED_SCOPES = ("learning", "practical_implementation", "operational_experience")
-ALLOWED_SOURCES = ("baseline-seed", "workflow_dispatch", "local-verified-script")
+ALLOWED_SOURCES = ("baseline-seed", "workflow_dispatch", "local-verified-script", "gate-derivation-engine")
+SECTION_SATISFIED_STATUSES = frozenset({"Reviewed", "Completed"})
 
 ID_PATTERN = re.compile(r"^[a-z0-9-]+$")
 DATE_PATTERN = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
@@ -75,6 +91,7 @@ def validate_document(data: Any) -> None:
         "last_updated",
         "privacy_policy",
         "experience_summary",
+        "completion_manifest",
         "items",
         "history",
     }
@@ -110,18 +127,25 @@ def validate_document(data: Any) -> None:
         "title",
         "track",
         "experience_scope",
+        "applicable",
         "status",
+        "study_stages",
         "evidence_urls",
+        "governance_note",
         "completion_date",
         "notes",
         "last_updated",
     }
+    opt_item_keys = {"subtopic_coverage", "assessment_metadata"}
 
     for idx, item in enumerate(items):
         if not isinstance(item, dict):
             raise ProgressValidationError(f"items[{idx}] must be an object.")
-        if set(item.keys()) != req_item_keys:
-            raise ProgressValidationError(f"items[{idx}] keys mismatch: {sorted(item.keys())}")
+        keys = set(item.keys())
+        missing_item = req_item_keys - keys
+        extra_item = keys - (req_item_keys | opt_item_keys)
+        if missing_item or extra_item:
+            raise ProgressValidationError(f"items[{idx}] keys mismatch: {sorted(keys)}")
         item_id = item["id"]
         if not isinstance(item_id, str) or not ID_PATTERN.match(item_id):
             raise ProgressValidationError(f"Invalid item id: {item_id!r}")
@@ -135,6 +159,8 @@ def validate_document(data: Any) -> None:
             raise ProgressValidationError(f"{item_id}: invalid track {item['track']!r}")
         if item["experience_scope"] not in ALLOWED_SCOPES:
             raise ProgressValidationError(f"{item_id}: invalid experience_scope {item['experience_scope']!r}")
+        if not isinstance(item["applicable"], bool):
+            raise ProgressValidationError(f"{item_id}: applicable must be boolean.")
         if item["status"] not in ALLOWED_STATUSES:
             raise ProgressValidationError(f"{item_id}: invalid status {item['status']!r}")
         if not isinstance(item["title"], str) or len(item["title"].strip()) < 3:
@@ -143,6 +169,22 @@ def validate_document(data: Any) -> None:
             raise ProgressValidationError(f"{item_id}: notes must be non-empty.")
         if not isinstance(item["last_updated"], str) or not DATE_PATTERN.match(item["last_updated"]):
             raise ProgressValidationError(f"{item_id}: invalid last_updated date.")
+
+        stages = item["study_stages"]
+        if item["category"] in {"section", "extension_section"}:
+            if not isinstance(stages, dict) or set(stages.keys()) != {"studied", "quiz_completed", "reviewed"}:
+                raise ProgressValidationError(f"{item_id}: section items require study_stages object.")
+            if not all(isinstance(stages[k], bool) for k in ("studied", "quiz_completed", "reviewed")):
+                raise ProgressValidationError(f"{item_id}: study_stages values must be booleans.")
+        elif stages is not None:
+            raise ProgressValidationError(f"{item_id}: study_stages must be null for non-section category.")
+
+        gov = item["governance_note"]
+        if gov is not None:
+            if not isinstance(gov, dict) or set(gov.keys()) != {"status", "note"}:
+                raise ProgressValidationError(f"{item_id}: governance_note must contain status and note.")
+            if gov["status"] not in ALLOWED_STATUSES or not isinstance(gov["note"], str) or not gov["note"].strip():
+                raise ProgressValidationError(f"{item_id}: invalid governance_note values.")
 
         ev = item["evidence_urls"]
         if not isinstance(ev, list) or len(ev) != len(set(ev)):
@@ -156,11 +198,79 @@ def validate_document(data: Any) -> None:
         if comp_date is not None and (not isinstance(comp_date, str) or not DATE_PATTERN.match(comp_date)):
             raise ProgressValidationError(f"{item_id}: completion_date must be YYYY-MM-DD or null.")
 
-        if item["status"] == "Completed":
-            if len(ev) < 1:
-                raise ProgressValidationError(f"{item_id}: Completed status requires >= 1 evidence URL.")
-            if comp_date is None:
-                raise ProgressValidationError(f"{item_id}: Completed status requires completion_date.")
+        sub_cov = item.get("subtopic_coverage")
+        if sub_cov is not None:
+            if not isinstance(sub_cov, dict) or set(sub_cov.keys()) != {"checked", "total"}:
+                raise ProgressValidationError(
+                    f"{item_id}: subtopic_coverage must contain integer keys checked and total."
+                )
+            checked, total = sub_cov["checked"], sub_cov["total"]
+            if (
+                not isinstance(checked, int)
+                or isinstance(checked, bool)
+                or not isinstance(total, int)
+                or isinstance(total, bool)
+                or total <= 0
+                or checked < 0
+                or checked > total
+            ):
+                raise ProgressValidationError(
+                    f"{item_id}: invalid subtopic_coverage bounds {sub_cov!r}."
+                )
+
+        assess_meta = item.get("assessment_metadata")
+        if assess_meta is not None:
+            req_meta_keys = {
+                "section_id",
+                "question_count",
+                "topic_coverage",
+                "score",
+                "critical_gaps",
+                "remediation_status",
+                "assessment_date",
+            }
+            if not isinstance(assess_meta, dict) or set(assess_meta.keys()) != req_meta_keys:
+                raise ProgressValidationError(
+                    f"{item_id}: assessment_metadata must contain {sorted(req_meta_keys)}."
+                )
+            if not isinstance(assess_meta["section_id"], str) or not assess_meta["section_id"].strip():
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.section_id must be non-empty.")
+            q_count = assess_meta["question_count"]
+            if not isinstance(q_count, int) or isinstance(q_count, bool) or q_count <= 0:
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.question_count must be positive int.")
+            tc = assess_meta["topic_coverage"]
+            if isinstance(tc, dict):
+                if (
+                    set(tc.keys()) != {"covered", "total"}
+                    or not isinstance(tc["covered"], int)
+                    or isinstance(tc["covered"], bool)
+                    or not isinstance(tc["total"], int)
+                    or isinstance(tc["total"], bool)
+                    or tc["total"] <= 0
+                    or tc["covered"] < 0
+                    or tc["covered"] > tc["total"]
+                ):
+                    raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.topic_coverage {tc!r}.")
+            elif not isinstance(tc, (int, float)) or isinstance(tc, bool) or not (0 <= tc <= 100):
+                raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.topic_coverage {tc!r}.")
+            score = assess_meta["score"]
+            if not isinstance(score, (int, float)) or isinstance(score, bool) or not (0 <= score <= 100):
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.score must be between 0 and 100.")
+            gaps = assess_meta["critical_gaps"]
+            if not isinstance(gaps, list) or not all(isinstance(g, str) for g in gaps):
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.critical_gaps must be a string list.")
+            if not isinstance(assess_meta["remediation_status"], str) or not assess_meta["remediation_status"].strip():
+                raise ProgressValidationError(f"{item_id}: assessment_metadata.remediation_status must be non-empty.")
+            if not isinstance(assess_meta["assessment_date"], str) or not DATE_PATTERN.match(assess_meta["assessment_date"]):
+                raise ProgressValidationError(f"{item_id}: invalid assessment_metadata.assessment_date.")
+            if item["status"] == "Reviewed":
+                if score < 90 or len(gaps) > 0:
+                    raise ProgressValidationError(
+                        f"{item_id}: Reviewed status requires assessment_metadata.score >= 90 and zero critical_gaps."
+                    )
+
+        if item["status"] == "Completed" and comp_date is None:
+            raise ProgressValidationError(f"{item_id}: Completed status requires completion_date.")
 
     history = data["history"]
     if not isinstance(history, list) or len(history) == 0:
@@ -208,17 +318,137 @@ def validate_document(data: Any) -> None:
     if privacy_errors:
         raise ProgressValidationError("; ".join(privacy_errors))
 
+    items_by_id = {str(it["id"]): it for it in items}
+    manifest = data["completion_manifest"]
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("modules"), dict):
+        raise ProgressValidationError("completion_manifest.modules must be an object.")
+    validate_module_completion_gates(items_by_id, manifest)
+
+
+def _iter_module_component_ids(spec: dict[str, Any]) -> list[str]:
+    """Return Original Roadmap closure gate IDs (Track B extensions are tracked separately)."""
+    ids: list[str] = []
+    for key in ("official_sections", "practical_labs"):
+        vals = spec.get(key, [])
+        if isinstance(vals, list):
+            ids.extend(str(v) for v in vals)
+    for key in ("module_quiz", "module_interview", "hivebox_phase"):
+        val = spec.get(key)
+        if isinstance(val, str) and val:
+            ids.append(val)
+    return ids
+
+
+def _is_component_satisfied(item: dict[str, Any]) -> bool:
+    if not item.get("applicable", True):
+        return True
+    if item["category"] in {"section", "extension_section"}:
+        return item["status"] in SECTION_SATISFIED_STATUSES
+    return item["status"] == "Completed"
+
+
+def validate_module_completion_gates(
+    items_by_id: dict[str, dict[str, Any]],
+    manifest: dict[str, Any],
+    target_module_id: str | None = None,
+) -> None:
+    """Enforce that a Module can be Completed only after its manifest workflow completes."""
+    modules_spec = manifest.get("modules", {})
+    for mod_id, spec in modules_spec.items():
+        if target_module_id is not None and mod_id != target_module_id:
+            continue
+        if not isinstance(spec, dict):
+            raise ProgressValidationError(f"Invalid manifest spec for {mod_id}.")
+        mod_item = items_by_id.get(mod_id)
+        if mod_item is None:
+            raise ProgressValidationError(f"Manifest references unknown module {mod_id!r}.")
+
+        component_ids = _iter_module_component_ids(spec)
+        if not component_ids:
+            raise ProgressValidationError(f"Manifest defines zero components for {mod_id}.")
+        for cid in component_ids:
+            if cid not in items_by_id:
+                raise ProgressValidationError(f"Manifest for {mod_id} references unknown item {cid!r}.")
+
+        if mod_item.get("status") != "Completed":
+            continue
+
+        incomplete = [
+            cid for cid in component_ids if not _is_component_satisfied(items_by_id[cid])
+        ]
+        if incomplete:
+            raise ProgressValidationError(
+                f"Cannot mark {mod_id} Completed until applicable learning workflow passes: {', '.join(incomplete)}."
+            )
+
+
+def _derive_module_status(component_items: list[dict[str, Any]]) -> str:
+    applicable = [it for it in component_items if it.get("applicable", True)]
+    if not applicable:
+        return "Not Started"
+    if all(_is_component_satisfied(it) for it in applicable):
+        return "Completed"
+    statuses = {str(it["status"]) for it in applicable}
+    if "Blocked" in statuses:
+        return "Blocked"
+    if statuses & {"In Progress", "Studied", "Quiz Completed"}:
+        return "In Progress"
+    if any(_is_component_satisfied(it) for it in applicable) and "Not Started" in statuses:
+        return "In Progress"
+    if "Needs Review" in statuses:
+        return "Needs Review"
+    return "Not Started"
+
+
+def derive_module_statuses(
+    updated: dict[str, Any],
+    *,
+    ts_now: datetime,
+    run_id: str | None,
+) -> None:
+    """Derive Module 1-7 status exclusively from their manifest learning workflow."""
+    items_by_id = {str(it["id"]): it for it in updated["items"]}
+    modules_spec = updated["completion_manifest"]["modules"]
+    iso_ts = ts_now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ymd = ts_now.strftime("%Y-%m-%d")
+
+    for mod_id, spec in modules_spec.items():
+        mod_item = items_by_id[mod_id]
+        comp_items = [items_by_id[cid] for cid in _iter_module_component_ids(spec)]
+        derived = _derive_module_status(comp_items)
+        if mod_item["status"] == derived:
+            continue
+
+        prev_status = mod_item["status"]
+        mod_item["status"] = derived
+        mod_item["last_updated"] = ymd
+        mod_item["completion_date"] = ymd if derived == "Completed" else None
+        next_seq = len(updated["history"]) + 1
+        updated["history"].append(
+            {
+                "entry_id": f"hist-{ts_now.strftime('%Y%m%dT%H%M%SZ')}-{next_seq:03d}",
+                "timestamp": iso_ts,
+                "item_id": mod_id,
+                "previous_status": prev_status,
+                "new_status": derived,
+                "evidence_url": None,
+                "notes": (
+                    f"Derived from {mod_id} learning workflow components "
+                    f"({sum(1 for it in comp_items if _is_component_satisfied(it))}/{len(comp_items)} satisfied)."
+                ),
+                "source": "gate-derivation-engine",
+                "actor": "gate-derivation-engine",
+                "workflow_run_id": run_id.strip() if run_id else None,
+            }
+        )
+
 
 def validate_transition(previous_status: str, new_status: str) -> None:
     if new_status not in ALLOWED_STATUSES:
         raise ProgressValidationError(f"Unsupported status: {new_status!r}")
-    if previous_status == "Not Started" and new_status == "Completed":
-        raise ProgressValidationError(
-            "Invalid transition Not Started -> Completed: item must pass through In Progress or Needs Review first."
-        )
     if previous_status == "Blocked" and new_status == "Completed":
         raise ProgressValidationError(
-            "Invalid transition Blocked -> Completed: move through In Progress or Needs Review before marking Completed."
+            "Invalid transition Blocked -> Completed: resolve blocker via In Progress or Needs Review first."
         )
 
 
@@ -250,6 +480,12 @@ def apply_update(
     target = next((it for it in updated["items"] if it["id"] == clean_id), None)
     if target is None:
         raise ProgressValidationError(f"Unknown item_id {clean_id!r}.")
+    if not target.get("applicable", True):
+        raise ProgressValidationError(f"Cannot update Not Applicable item {clean_id!r}.")
+    if target["category"] == "module" and clean_status == "Completed":
+        raise ProgressValidationError(
+            f"Cannot mark {clean_id} Completed directly; complete its applicable learning workflow items instead."
+        )
 
     prev_status = target["status"]
     validate_transition(prev_status, clean_status)
@@ -257,16 +493,10 @@ def apply_update(
     if clean_evidence:
         validate_https_url(clean_evidence)
 
-    if clean_status == "Completed":
-        if not confirm_completed:
-            raise ProgressValidationError(
-                "Marking any item Completed requires explicit confirm_completed=true."
-            )
-        has_evidence = bool(clean_evidence) or len(target["evidence_urls"]) > 0
-        if not has_evidence or not clean_evidence:
-            raise ProgressValidationError(
-                "Marking any item Completed requires a valid https:// evidence_url."
-            )
+    if clean_status == "Completed" and not confirm_completed:
+        raise ProgressValidationError(
+            "Marking any item Completed requires explicit confirmation."
+        )
 
     # Duplicate / no-op guard
     evidence_already_present = (not clean_evidence) or (clean_evidence in target["evidence_urls"])
@@ -293,6 +523,21 @@ def apply_update(
     target["status"] = clean_status
     target["notes"] = clean_notes
     target["last_updated"] = ymd
+    if target["study_stages"] is not None:
+        stages = dict(target["study_stages"])
+        if clean_status == "Not Started":
+            stages = {"studied": False, "quiz_completed": False, "reviewed": False}
+        elif clean_status == "In Progress":
+            stages = {"studied": False, "quiz_completed": False, "reviewed": False}
+        elif clean_status == "Studied":
+            stages = {"studied": True, "quiz_completed": False, "reviewed": False}
+        elif clean_status == "Quiz Completed":
+            stages = {"studied": True, "quiz_completed": True, "reviewed": False}
+        elif clean_status in {"Reviewed", "Completed"}:
+            stages = {"studied": True, "quiz_completed": True, "reviewed": True}
+        elif clean_status == "Needs Review":
+            stages["reviewed"] = False
+        target["study_stages"] = stages
     if clean_evidence and clean_evidence not in target["evidence_urls"]:
         target["evidence_urls"].append(clean_evidence)
 
@@ -320,6 +565,7 @@ def apply_update(
     )
     updated["last_updated"] = ymd
 
+    derive_module_statuses(updated, ts_now=ts_now, run_id=run_id)
     validate_document(updated)
     return updated
 

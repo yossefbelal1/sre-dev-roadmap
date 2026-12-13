@@ -34,6 +34,12 @@ import {DevOpsRoleTopics, TargetAudience} from '@site/src/components/Audience';
 import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-05-quiz.json';
 import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/components/SreDev/Badges';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -42,19 +48,17 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
     src={require('./module-05-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-- Refine goals and requirements.
-- Integrate code with external systems and write integration tests.
-- Utilize Infrastructure as Code, learn Terraform essentials and Kubernetes configuration management like Helm and Kustomize.
-- Apply Continuous Delivery best practices.
-- Implement the progressive hands-on project, HiveBox phase 5.
+<ModuleOverviewPanel
+  moduleNum={5}
+  focusAreasText="Planning (12.5%), Code (25%), Infrastructure (25%), Containers (12.5%), Observability (12.5%), CD (12.5%)"
+  objectives={["Integrate external systems and write integration tests.", "Apply IaC with Terraform, Kubernetes config management, log aggregation, and CD best practices.", "Deliver HiveBox Phase 5 stateful cloud & IaC architecture."]}
+/>
 
-:::tip Focus areas
-[Planning](/tags/planning) (12.5%), [Code](/tags/code) (25%), [Infrastructure](/tags/infrastructure) (25%), [Containers](/tags/containers) (12.5%), [Observability](/tags/observability) (12.5%), [Continuous Delivery](/tags/continuous-delivery) (12.5%)
-:::
+<SectionAccordion sectionId="sec-5-1" anchorId="51-planning---refine-the-goals-and-requirements" title="5.1 Planning - Refine the Goals and Requirements" defaultOpen={false}>
 
-## 5.1 Planning - Refine the Goals and Requirements
+## 5.1 Planning - Refine the Goals and Requirements {#51-planning---refine-the-goals-and-requirements}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/planning.png"></img>
 
@@ -76,7 +80,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Backlog Refinement Guide: How to & tips to be successful - Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)
 - [5 Strategies for Product Backlog Refinement - Scrum.org](https://www.scrum.org/resources/blog/5-strategies-product-backlog-refinement)
 
-## 5.2 Code - Working with External Systems
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-2" anchorId="52-code---working-with-external-systems" title="5.2 Code - Working with External Systems" defaultOpen={false}>
+
+## 5.2 Code - Working with External Systems {#52-code---working-with-external-systems}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/code.png"></img>
 
@@ -101,7 +109,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [System Integration: Types, Approaches, and Implementation Steps - AltexSoft](https://www.altexsoft.com/blog/system-integration/)
 - [System Integration vs Software Development - Budibase](https://budibase.com/blog/app-building/system-integration-vs-software-development/)
 
-## 5.3 Code - Writing Integration Tests
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-3" anchorId="53-code---writing-integration-tests" title="5.3 Code - Writing Integration Tests" defaultOpen={false}>
+
+## 5.3 Code - Writing Integration Tests {#53-code---writing-integration-tests}
 
 ### Audience {#53-audience}
 
@@ -126,7 +138,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [What is Integration Testing - BrowserStack](https://www.browserstack.com/guide/integration-testing)
 - [The Complete Guide to Integration Testing - HubSpot](https://blog.hubspot.com/marketing/integration-testing)
 
-## 5.4 Infrastructure - Infrastructure as Code and Configuration Management
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-4" anchorId="54-infrastructure---infrastructure-as-code-and-configuration-management" title="5.4 Infrastructure - Infrastructure as Code and Configuration Management" defaultOpen={false}>
+
+## 5.4 Infrastructure - Infrastructure as Code and Configuration Management {#54-infrastructure---infrastructure-as-code-and-configuration-management}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/infrastructure.png"></img>
 
@@ -157,7 +173,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [What is Infrastructure as Code? - IaC Explained - AWS](https://aws.amazon.com/what-is/iac/)
 - [What is Infrastructure as Code with Terraform? | HashiCorp](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code)
 
-## 5.5 Infrastructure - Terraform Essentials
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-5" anchorId="55-infrastructure---terraform-essentials" title="5.5 Infrastructure - Terraform Essentials" defaultOpen={false}>
+
+## 5.5 Infrastructure - Terraform Essentials {#55-infrastructure---terraform-essentials}
 
 ### Audience {#55-audience}
 
@@ -188,7 +208,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Terraform Tutorial for Beginners + Labs: Complete Step by Step Guide! - KodeKloud](https://www.youtube.com/watch?v=YcJ9IeukJL8)
 - [Validate, format, lint, secure, and test Terraform IaC - Ahmed AbouZaid](https://tech.aabouzaid.com/2020/04/validate-format-lint-and-test-terraform-iac-ci.html)
 
-## 5.6 Containers - Kubernetes Configuration Management
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-6" anchorId="56-containers---kubernetes-configuration-management" title="5.6 Containers - Kubernetes Configuration Management" defaultOpen={false}>
+
+## 5.6 Containers - Kubernetes Configuration Management {#56-containers---kubernetes-configuration-management}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/containers.png"></img>
 
@@ -217,7 +241,11 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [Introduction to Helm - Helm Docs](https://helm.sh/docs/intro/)
 - [3 ways to customize off-the-shelf Helm charts with Kustomize - Ahmed AbouZaid](https://tech.aabouzaid.com/2020/09/3-ways-to-customize-off-the-shelf-helm-charts-with-kustomize-kubernetes.html)
 
-## 5.7 Observability - Log Aggregation Systems
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-7" anchorId="57-observability---log-aggregation-systems" title="5.7 Observability - Log Aggregation Systems" defaultOpen={false}>
+
+## 5.7 Observability - Log Aggregation Systems {#57-observability---log-aggregation-systems}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/observability.png"></img>
 
@@ -247,14 +275,17 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 
 </DevOpsRoleTopics>
 
-
 ### Resources {#57-resources}
 
 - [The Three Pillars of Observability - Sematext](https://sematext.com/glossary/three-pillars-of-observability/)
 - [Log Aggregation: Everything You Need to Know for Aggregating Log Data - Splunk](https://www.splunk.com/en_us/blog/learn/log-aggregation.html)
 - [What are unstructured, structured, and semi-structured data types? - Matillion](https://www.matillion.com/blog/what-are-unstructured-structured-and-semi-structured-data-types)
 
-## 5.8 Continuous Delivery - CD Best Practices
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-5-8" anchorId="58-continuous-delivery---cd-best-practices" title="5.8 Continuous Delivery - CD Best Practices" defaultOpen={false}>
+
+## 5.8 Continuous Delivery - CD Best Practices {#58-continuous-delivery---cd-best-practices}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/continuous-delivery.png"></img>
 
@@ -281,19 +312,51 @@ import {DepthBadge, SourceBadge, StatusBadge, TrackBadge} from '@site/src/compon
 - [How to keep up with CI/CD best practices - Continuous delivery best practices - GitLab](https://about.gitlab.com/blog/2022/02/03/how-to-keep-up-with-ci-cd-best-practices/#continuous-delivery-best-practices)
 - [What is Continuous Delivery? Tools and Best Practices - XenonStack](https://www.xenonstack.com/insights/what-is-continuous-delivery)
 
-## Quiz
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="quiz"
+  gateId="quiz-m5"
+  anchorId="quiz"
+  title="Module 5 Quiz"
+  subtitle="Complete and pass the Module Quiz after finishing all official Sections (5.1–5.8)."
+>
+
+## Module 5 Quiz {#quiz}
 
 <Quiz data={QuizData}/>
 
-## Hands-on
+</ModuleGateSection>
 
-Follow the instructions in the [HiveBox project phase 5](../../projects/hivebox#phase-5).
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m5"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
 
-## Interview Questions
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 5](../../interview/common-questions#module-5).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-5"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 5"
+  subtitle="Explicit confirmation with project evidence/review is required — never auto-completed from GitHub issues or tasks."
+>
+
+## Hands-on — HiveBox Phase 5 {#hands-on}
+
+Follow the instructions in the [HiveBox project phase 5](../../projects/hivebox#phase-5).
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={5} title="Module 5 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Track — IaC Governance, Dependency Reliability & Cost Control {#sre-dev-m5}
 
@@ -317,3 +380,5 @@ Review the interview questions related to [Module 5](../../interview/common-ques
 2. **Terraform State Lock & Drift Check:** Reproduce state drift manually on a safe tag/rule -> inspect `terraform plan` diff without blind `-auto-approve` -> remediate declaratively.
 3. **Orphan Cost Audit:** Run post-lab resource inventory verifying zero left-behind NAT Gateways (`~$32/mo` each), unattached EBS volumes, or idle Load Balancers.
 4. **Employability Output (`Gate R3`):** Unlocks `DevOps Engineer` & `Cloud Infrastructure Engineer` interviews with ATS `CV v2.0`, Terraform Plan/Destroy logs, and clean [HiveBox Phase 5](../../projects/hivebox) execution.
+
+</SupportingActivitiesDrawer>

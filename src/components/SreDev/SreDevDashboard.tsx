@@ -141,18 +141,21 @@ export const SreDevDashboard: React.FC = () => {
       {/* Top Answer Grid with Real Calculated Percentages */}
       <div className="sre-grid-4">
         <div className="sre-card">
-          <div className="sre-card-label">Core Modules (1–7)</div>
+          <div className="sre-card-label">Overall Dynamic Roadmap (M1–M7)</div>
           <div className="sre-card-value">
-            {counts.completedCore}/{counts.totalCore} Verified Closed
+            {metrics.overallRoadmapSummary.completed}/{metrics.overallRoadmapSummary.total} Official Sections
           </div>
           <ProgressBarCard
-            label="Core M1–M7"
-            strictPct={metrics.coreSummary.strictPct}
-            weightedPct={metrics.coreSummary.weightedPct}
-            detail={`In Progress: ${counts.inProgressCore} · Needs Review: ${counts.reviewCore}`}
+            label="Roadmap Sections"
+            strictPct={metrics.overallRoadmapSummary.strictPct}
+            weightedPct={metrics.overallRoadmapSummary.strictPct}
+            detail={`Modules Closed: ${counts.completedCore}/${counts.totalCore} · Needs Review: ${counts.reviewCore} · In Progress: ${counts.inProgressCore}`}
           />
           <div className="sre-card-links">
-            <Link className="button button--sm button--primary" to="/sre-dev/learning-progress">
+            <Link className="button button--sm button--primary" to="/foundations">
+              Roadmap Overview
+            </Link>
+            <Link className="button button--sm button--secondary" to="/sre-dev/learning-progress">
               Learning Progress
             </Link>
           </div>
@@ -161,17 +164,20 @@ export const SreDevDashboard: React.FC = () => {
         <div className="sre-card">
           <div className="sre-card-label">Active Stage: Module 2</div>
           <div className="sre-card-value">
-            {metrics.module2Summary.completed}/{metrics.module2Summary.total} Requirements Closed
+            {metrics.module2Summary.completed}/{metrics.module2Summary.total} Reviewed · {metrics.module2Breakdown.subtopicCoverage.checked}/{metrics.module2Breakdown.subtopicCoverage.total} Subtopics
           </div>
           <ProgressBarCard
-            label="Module 2"
+            label="Module 2 Sections"
             strictPct={metrics.module2Summary.strictPct}
-            weightedPct={metrics.module2Summary.weightedPct}
-            detail="Python Syntax · 6-Lib Recall · Bash · 8 RCA · Docker · Quiz"
+            weightedPct={metrics.module2Summary.studiedPct}
+            detail="Next Step: Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab"
           />
           <div className="sre-card-links">
+            <Link className="button button--sm button--secondary" to="/foundations/module-02">
+              Open Module 2
+            </Link>
             <Link className="button button--sm button--secondary" to="/sre-dev/next-actions">
-              Study &amp; Practice Now
+              Study &amp; Practice
             </Link>
           </div>
         </div>
@@ -185,7 +191,7 @@ export const SreDevDashboard: React.FC = () => {
             label="HiveBox"
             strictPct={metrics.hiveboxSummary.strictPct}
             weightedPct={metrics.hiveboxSummary.weightedPct}
-            detail="Phase 1 Fork Needs Review · Phase 2 CLI v0.0.1 Completed"
+            detail="Phase 1 Completed (fork governance: Needs Review) · Phase 2 CLI v0.0.1 Completed"
           />
           <div className="sre-card-links">
             <Link className="button button--sm button--secondary" to="/sre-dev/hivebox">

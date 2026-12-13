@@ -417,7 +417,7 @@ async def test_full_oauth_pkce_and_mcp_roundtrip(monkeypatch):
             )
             assert read_resp.status_code == 200
             read_data = _parse_mcp_response(read_resp)["result"]["structuredContent"]["progress"]
-            assert len(read_data["items"]) == 31
+            assert len(read_data["items"]) == len(ledger_doc["items"])
 
             progress_path = REPO_ROOT / "static" / "data" / "progress.json"
             progress_before = hashlib.sha256(progress_path.read_bytes()).hexdigest()

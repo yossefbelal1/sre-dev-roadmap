@@ -19,6 +19,9 @@ import { DashboardTabs, ProgressBarCard } from './DashboardTabs';
 const STATUS_FILTERS: Array<'All' | ProgressStatus> = [
   'All',
   'In Progress',
+  'Studied',
+  'Quiz Completed',
+  'Reviewed',
   'Needs Review',
   'Completed',
   'Not Started',
@@ -54,10 +57,8 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-banner-standard">
         <div>
-          <strong>Calculated Progress Formula (Transparent &amp; Uninflated):</strong>{' '}
-          <code>Verified %</code> counts <strong>Completed</strong> items only; <code>Active Coverage %</code> weights{' '}
-          <code>Completed=100% · Needs Review=50% · In Progress=25% · Blocked=15% · Not Started=0%</code>{' '}
-          (with Module 2 weighted directly from its 10 granular deliverables).
+          <strong>Personal Learning Workflow (`Study → Adaptive Section Assessment → Review → Interview → Lab → HiveBox`):</strong>{' '}
+          Official Roadmap percentage counts <strong>Reviewed/Completed official Sections / 51</strong> (while <code>Studied</code> tracks watched/read coverage separately). Explicit confirmation in ChatGPT updates learning progress with zero mandatory URLs or external evidence.
         </div>
         <div className="sre-banner-meta">
           <span>Active Stage: <strong>{PROGRESS_LEDGER.experience_summary.learning_stage}</strong></span>
@@ -70,45 +71,58 @@ export const LearningProgressView: React.FC = () => {
 
       <div className="sre-grid-4">
         <div className="sre-card">
-          <div className="sre-card-label">Core Roadmap (M1–M7)</div>
-          <div className="sre-card-value">{metrics.coreSummary.completed}/{metrics.coreSummary.total} Modules Closed</div>
+          <div className="sre-card-label">Dynamic DevOps Roadmap (M1–M7)</div>
+          <div className="sre-card-value">{metrics.overallRoadmapSummary.completed}/{metrics.overallRoadmapSummary.total} Reviewed Sections</div>
           <ProgressBarCard
-            label="Modules 1–7"
-            strictPct={metrics.coreSummary.strictPct}
-            weightedPct={metrics.coreSummary.weightedPct}
-            detail={`Needs Review: ${metrics.coreSummary.needsReview} · In Progress: ${metrics.coreSummary.inProgress} · Not Started: ${metrics.coreSummary.notStarted}`}
+            label="Overall Roadmap"
+            strictPct={metrics.overallRoadmapSummary.strictPct}
+            weightedPct={metrics.overallRoadmapSummary.studiedPct}
+            detail={`Studied: ${metrics.overallRoadmapSummary.studied}/${metrics.overallRoadmapSummary.total} (${metrics.overallRoadmapSummary.studiedPct}%) · Needs Review: ${metrics.overallRoadmapSummary.needsReview}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Module 2 Breakdown (10 Items)</div>
-          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Topics Closed</div>
+          <div className="sre-card-label">Module 2 Breakdown (8 Official Sections)</div>
+          <div className="sre-card-value">{metrics.module2Summary.completed}/{metrics.module2Summary.total} Sections Reviewed</div>
           <ProgressBarCard
             label="Module 2"
             strictPct={metrics.module2Summary.strictPct}
-            weightedPct={metrics.module2Summary.weightedPct}
-            detail={`In Progress: ${metrics.module2Summary.inProgress} · Needs Review: ${metrics.module2Summary.needsReview} · Not Started: ${metrics.module2Summary.notStarted}`}
+            weightedPct={metrics.module2Summary.studiedPct}
+            detail={`Studied: ${metrics.module2Summary.studied}/${metrics.module2Summary.total} · Subtopics: ${metrics.module2Breakdown.subtopicCoverage.checked}/${metrics.module2Breakdown.subtopicCoverage.total} · In Progress: ${metrics.module2Summary.inProgress}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">All 31 Ledger Requirements</div>
-          <div className="sre-card-value">{metrics.overallSummary.completed}/{metrics.overallSummary.total} Verified</div>
+          <div className="sre-card-label">SRE Dev Extension (Track B)</div>
+          <div className="sre-card-value">{metrics.extensionSummary.completed}/{metrics.extensionSummary.total} Extension Reviewed</div>
           <ProgressBarCard
-            label="Total Tracker"
-            strictPct={metrics.overallSummary.strictPct}
-            weightedPct={metrics.overallSummary.weightedPct}
-            detail={`In Progress: ${metrics.overallSummary.inProgress} · Needs Review: ${metrics.overallSummary.needsReview} · Not Started: ${metrics.overallSummary.notStarted}`}
+            label="Extension Track"
+            strictPct={metrics.extensionSummary.strictPct}
+            weightedPct={metrics.supportingSummary.strictPct}
+            detail={`Studied: ${metrics.extensionSummary.studied}/${metrics.extensionSummary.total} · Labs Closed: ${metrics.supportingSummary.completed}/${metrics.supportingSummary.total}`}
           />
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Next Module Closure</div>
-          <div className="sre-card-value">Module 2 -&gt; Gate R0</div>
+          <div className="sre-card-label">Exact Next Study Milestone</div>
+          <div className="sre-card-value">Python Libs Integrated Recall Lab</div>
           <p className="sre-card-note">
-            Close Python basics + 6-lib recall + Bash labs + 8 RCA scenarios + Docker check + M2 Quiz before entering Module 3.
+            Active checkpoint: Module 2 → Python DevOps Libraries Integrated Practical Recall Lab (theoretical coursework already Completed). Then complete Adaptive Section Assessments + Quiz + Interview to close Module 2.
           </p>
         </div>
+      </div>
+
+      <div className="sre-card">
+        <div className="sre-card-label">Adaptive Section Assessment Policy (100% Topic Coverage · ≥ 90% Review Gate)</div>
+        <p className="sre-mini-meta" style={{ marginBottom: '0.5rem' }}>
+          Question counts scale dynamically to cover every official section topic via a coverage matrix (Small: 10–12 · Medium: 15–20 · Large: 20–30 · Dense/Complex: 30–40+ questions). Delivered interactively section-by-section with no answer keys exposed before submission.
+        </p>
+        <ul className="sre-compact-list">
+          <li><strong>≥ 90% + 0 Critical Gaps + Full Topic Coverage + Mistakes Explained:</strong> Eligible for <code>Reviewed</code>.</li>
+          <li><strong>80%–89%:</strong> Targeted remediation and reassessment required before <code>Reviewed</code>.</li>
+          <li><strong>&lt; 80%:</strong> Concept review of weak topics required prior to another assessment.</li>
+          <li><strong>Practical Separation:</strong> Passing a theoretical assessment never replaces practical verification or HiveBox gates.</li>
+        </ul>
       </div>
 
       <div className="sre-toolbar">
@@ -142,8 +156,8 @@ export const LearningProgressView: React.FC = () => {
             </thead>
             <tbody>
               {filteredModules.map((mod) => {
-                const ledgerMod = metrics.coreModules.find((c) => c.id === `module-0${mod.id}`);
-                const pct = ledgerMod ? metrics.weightOf(ledgerMod) : 0;
+                const pct = metrics.pctOfModule(`module-0${mod.id}`);
+                const bd = metrics.moduleBreakdowns[mod.id - 1];
                 return (
                   <tr key={mod.id}>
                     <td>
@@ -152,7 +166,7 @@ export const LearningProgressView: React.FC = () => {
                     </td>
                     <td><StatusBadge status={mod.status} /></td>
                     <td><StatusBadge status={mod.trackBOperationalStatus} /></td>
-                    <td><strong>{mod.status === 'Completed' ? 100 : pct}%</strong></td>
+                    <td><strong>{pct}%</strong> <span className="sre-mini-meta">({bd ? `${bd.sectionSummary.completed}/${bd.sectionSummary.total}` : '0/0'})</span></td>
                     <td>
                       <div>{mod.evidenceSummary}</div>
                       <div className="sre-caveat">{mod.caveat}</div>
@@ -276,11 +290,11 @@ export const HiveBoxDashboardView: React.FC = () => {
         </div>
 
         <div className="sre-card">
-          <div className="sre-card-label">Phase 1 Audit Status</div>
-          <div className="sre-card-value">Governance Verified</div>
-          <StatusBadge status="Needs Review" />
+          <div className="sre-card-label">Phase 1 Completion &amp; Governance</div>
+          <div className="sre-card-value">Phase 1 {metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.status ?? 'Completed'}</div>
+          <StatusBadge status={metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.status ?? 'Completed'} />
           <p className="sre-card-note">
-            PRs #25/#27, Kanban board &amp; branch protection exist; flagged Needs Review due to <code>fork: false</code> check.
+            PRs #25/#27, Kanban board &amp; branch protection completed. Separate Governance Note ({metrics.hiveboxItems.find((i) => i.id === 'hivebox-phase-1')?.governance_note?.status ?? 'Needs Review'}): <code>fork: false</code>.
           </p>
         </div>
 
@@ -301,6 +315,19 @@ export const HiveBoxDashboardView: React.FC = () => {
             Starts only after Module 2 + Gate R0 closure: <code>/version</code>, <code>/temperature</code>, pytest, gitleaks, Trivy.
           </p>
         </div>
+      </div>
+
+      <div className="sre-card">
+        <div className="sre-card-label">Adaptive Section Assessment Policy (100% Topic Coverage · ≥ 90% Review Gate)</div>
+        <p className="sre-mini-meta" style={{ marginBottom: '0.5rem' }}>
+          Question counts scale dynamically to cover every official section topic via a coverage matrix (Small: 10–12 · Medium: 15–20 · Large: 20–30 · Dense/Complex: 30–40+ questions). Delivered interactively section-by-section with no answer keys exposed before submission.
+        </p>
+        <ul className="sre-compact-list">
+          <li><strong>≥ 90% + 0 Critical Gaps + Full Topic Coverage + Mistakes Explained:</strong> Eligible for <code>Reviewed</code>.</li>
+          <li><strong>80%–89%:</strong> Targeted remediation and reassessment required before <code>Reviewed</code>.</li>
+          <li><strong>&lt; 80%:</strong> Concept review of weak topics required prior to another assessment.</li>
+          <li><strong>Practical Separation:</strong> Passing a theoretical assessment never replaces practical verification or HiveBox gates.</li>
+        </ul>
       </div>
 
       <div className="sre-toolbar">
@@ -392,8 +419,8 @@ export const NextActionsView: React.FC = () => {
           <code>{CAREER_SEQUENCE_DIRECTIVE}</code>.
         </div>
         <div className="sre-banner-meta">
-          <span>Verified Modules: <strong>{metrics.coreSummary.strictPct}%</strong></span>
-          <span>Module 2 Active Coverage: <strong>{metrics.module2Summary.weightedPct}%</strong></span>
+          <span>Overall Roadmap: <strong>{metrics.overallRoadmapSummary.strictPct}%</strong></span>
+          <span>Module 2 Sections: <strong>{metrics.module2Summary.strictPct}%</strong></span>
           <span>HiveBox Progress: <strong>{metrics.hiveboxSummary.strictPct}%</strong></span>
           <span>Gates Unlocked: <strong>{metrics.gateSummary.strictPct}%</strong></span>
         </div>

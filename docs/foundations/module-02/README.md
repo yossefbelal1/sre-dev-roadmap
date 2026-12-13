@@ -32,6 +32,12 @@ import Quiz from '@site/src/components/Quiz';
 import QuizData from './module-02-quiz.json';
 import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 import {HttpRequestFlowDiagram} from '@site/src/components/SreDev/Diagrams';
+import {
+  ModuleGateSection,
+  ModuleOverviewPanel,
+  SectionAccordion,
+  SupportingActivitiesDrawer,
+} from '@site/src/components/Roadmap/ModuleExperience';
 
 <ModuleHeader />
 
@@ -40,18 +46,17 @@ import {HttpRequestFlowDiagram} from '@site/src/components/SreDev/Diagrams';
     src={require('./module-02-overview.png').default} />
 </p>
 
-## Module Overview
+## Module Overview {#module-overview}
 
-- Learn Python fundamentals, common development tools, and Git basics.
-- Gain Linux essentials, common tools, and bash scripting skills.
-- Cover Docker and containers fundamentals.
-- Implement the progressive hands-on project, HiveBox phase 2.
+<ModuleOverviewPanel
+  moduleNum={2}
+  focusAreasText="Code (40%), Operating System (40%), Containers (20%)"
+  objectives={["Learn Python fundamentals, common development tools, and Git basics.", "Gain Linux essentials, common CLI tools, and Bash scripting skills.", "Cover Docker and container fundamentals plus HiveBox Phase 2 CLI."]}
+/>
 
-:::tip Focus areas
-[Code](/tags/code) (40%), [Operating System](/tags/operating-system) (40%), [Containers](/tags/containers) (20%)
-:::
+<SectionAccordion sectionId="sec-2-1" anchorId="21-code---python-fundamentals" title="2.1 Code - Python Fundamentals" defaultOpen={true}>
 
-## 2.1 Code - Python Fundamentals
+## 2.1 Code - Python Fundamentals {#21-code---python-fundamentals}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/code.png"></img>
 
@@ -76,7 +81,11 @@ If you come from a development background, you can use any language you know. Py
 - [Learn Python - Codecademy](https://www.codecademy.com/learn/learn-python): Interactive learning step by step to acquire the essential Python knowledge (the course is for Python 2, but it's fine).
 - [Python Track - Exercism](https://exercism.org/tracks/python): More than 130 exercises grouped into 16 Python concepts with code analysis (finish only the `Learning Exercise`).
 
-## 2.2 Code - Common Development Tools
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-2-2" anchorId="22-code---common-development-tools" title="2.2 Code - Common Development Tools" defaultOpen={false}>
+
+## 2.2 Code - Common Development Tools {#22-code---common-development-tools}
 
 ### Audience {#22-audience}
 
@@ -97,8 +106,11 @@ If you come from a development background, you can use any language you know. Py
 - [Getting Started with Python in VS Code](https://code.visualstudio.com/docs/python/python-tutorial): How to use VS Code as a development tool for Python.
 - [Python extension for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-python.python): VS Code extension that provide essential features for Python like auto-completion, syntax checking, etc.
 
+</SectionAccordion>
 
-## 2.3 Code - Git Basics
+<SectionAccordion sectionId="sec-2-3" anchorId="23-code---git-basics" title="2.3 Code - Git Basics" defaultOpen={false}>
+
+## 2.3 Code - Git Basics {#23-code---git-basics}
 
 ### Audience {#23-audience}
 
@@ -117,7 +129,11 @@ If you come from a development background, you can use any language you know. Py
 - [Git cheat sheet](https://rogerdudler.github.io/git-guide/files/git_cheat_sheet.pdf): Quick reference for Git commands.
 - [Getting Git right - Atlassian](https://www.atlassian.com/git): Detailed guide to Git with many tutorials and tips.
 
-## 2.4 Operating System - Linux Fundamentals
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-2-4" anchorId="24-operating-system---linux-fundamentals" title="2.4 Operating System - Linux Fundamentals" defaultOpen={false}>
+
+## 2.4 Operating System - Linux Fundamentals {#24-operating-system---linux-fundamentals}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/operating-system.png"></img>
 
@@ -139,7 +155,11 @@ If you come from a development background, you can use any language you know. Py
 - [Introduction to Linux - LinuxFoundationX](https://www.edx.org/learn/linux/the-linux-foundation-introduction-to-linux): A good starting point to get familiar with Linux OS (this course was promoted by Linus Torvalds, the founder of the Linux kernel).
 - [Introduction to Linux - Chapters 1-6 - freeCodeCamp](https://www.freecodecamp.org/news/introduction-to-linux/): A great resource to learn all Linux fundamentals.
 
-## 2.5 Operating System - Common Tools and Commands
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-2-5" anchorId="25-operating-system---common-tools-and-commands" title="2.5 Operating System - Common Tools and Commands" defaultOpen={false}>
+
+## 2.5 Operating System - Common Tools and Commands {#25-operating-system---common-tools-and-commands}
 
 ### Audience {#25-audience}
 
@@ -158,7 +178,11 @@ If you come from a development background, you can use any language you know. Py
 - [Top 50+ Linux Commands You MUST Know - DigitalOcean](https://www.digitalocean.com/community/tutorials/linux-commands): Top Linux commands that everyone should know (but not memorize!).
 - [20 Linux commands every sysadmin should know - Opensource.com](https://opensource.com/article/17/7/20-sysadmin-commands): Another post about handy CLI tools.
 
-## 2.6 Operating System - Bash Scripting Basics
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-2-6" anchorId="26-operating-system---bash-scripting-basics" title="2.6 Operating System - Bash Scripting Basics" defaultOpen={false}>
+
+## 2.6 Operating System - Bash Scripting Basics {#26-operating-system---bash-scripting-basics}
 
 ### Audience {#26-audience}
 
@@ -177,8 +201,11 @@ If you come from a development background, you can use any language you know. Py
 - [Bash Scripting Tutorial – Linux Shell Script and Command Line for Beginners - freeCodeCamp](https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/): Pretty good and structured guide to start with Bash scripting.
 - [How to Write a Bash Script - A Simple Bash Scripting Tutorial - DataCamp](https://www.datacamp.com/tutorial/how-to-write-bash-script-tutorial): A simple getting started guide with integrated AI to explain the code.
 
+</SectionAccordion>
 
-## 2.7 Containers - Docker Fundamentals
+<SectionAccordion sectionId="sec-2-7" anchorId="27-containers---docker-fundamentals" title="2.7 Containers - Docker Fundamentals" defaultOpen={false}>
+
+## 2.7 Containers - Docker Fundamentals {#27-containers---docker-fundamentals}
 
 <img class="img-right" align="right" width="25%" src="/img/topics/containers.png"></img>
 
@@ -205,7 +232,11 @@ If you come from a development background, you can use any language you know. Py
 - [Get started guide - Docker Docs](https://docs.docker.com/get-started/): The official getting started guide for Docker.
 - [Learn Docker in 2 Hours - KodeKloud](https://www.youtube.com/watch?v=zJ6WbK9zFpI): A crash course covers a full overview of all the Docker fundamentals.
 
-## 2.8 Containers - Docker CLI Basics
+</SectionAccordion>
+
+<SectionAccordion sectionId="sec-2-8" anchorId="28-containers---docker-cli-basics" title="2.8 Containers - Docker CLI Basics" defaultOpen={false}>
+
+## 2.8 Containers - Docker CLI Basics {#28-containers---docker-cli-basics}
 
 ### Audience {#28-audience}
 
@@ -223,19 +254,51 @@ If you come from a development background, you can use any language you know. Py
 - [CLI Cheat Sheet - Docker Docs](https://docs.docker.com/get-started/docker_cheatsheet.pdf): One-page cheat sheet for Docker CLI commands.
 - [21 Essential Commands Every Docker User Should Know - Linux Handbook](https://linuxhandbook.com/essential-docker-commands/): Another good list of common Docker CLI commands.
 
-## Quiz
+</SectionAccordion>
+
+<ModuleGateSection
+  kind="quiz"
+  gateId="quiz-m2"
+  anchorId="quiz"
+  title="Module 2 Quiz"
+  subtitle="Complete and pass the Module Quiz after finishing all official Sections (2.1–2.8)."
+>
+
+## Module 2 Quiz {#quiz}
 
 <Quiz data={QuizData}/>
 
-## Hands-on
+</ModuleGateSection>
 
-Follow the instructions in the [HiveBox project phase 2](../../projects/hivebox#phase-2).
+<ModuleGateSection
+  kind="interview"
+  gateId="interview-m2"
+  anchorId="interview-questions"
+  title="Interview Questions"
+  subtitle="Review and practice all official interview questions after completing the Module Quiz."
+>
 
-## Interview Questions
+## Interview Questions {#interview-questions}
 
 Review the interview questions related to [Module 2](../../interview/common-questions#module-2).
 
----
+</ModuleGateSection>
+
+<ModuleGateSection
+  kind="hivebox"
+  gateId="hivebox-phase-2"
+  anchorId="hands-on"
+  title="Hands-on — HiveBox Phase 2"
+  subtitle="Explicit confirmation with project evidence/review is required — never auto-completed from GitHub issues or tasks."
+>
+
+## Hands-on — HiveBox Phase 2 {#hands-on}
+
+Follow the instructions in the [HiveBox project phase 2](../../projects/hivebox#phase-2).
+
+</ModuleGateSection>
+
+<SupportingActivitiesDrawer moduleNum={2} title="Module 2 Supporting SRE Dev Activities & Extensions">
 
 ## SRE Dev Extension — Operational Foundations, Security & Scenarios {#sre-dev-module-02}
 
@@ -297,16 +360,17 @@ Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Sy
 
 | Topic / Workstream | Track Classification | Depth (`L1–L6`) | Learner Status | Mastery Evidence / Gap |
 | --- | --- | --- | --- | --- |
-| Python Fundamentals (`Literals` onward) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `In Progress` | Complete KodeKloud Python Basics + independent control-flow/function exercises |
-| Python DevOps Libraries (`venv, pip, json, requests, os, subprocess`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | 5-question Checkpoint + Integrated Recall Lab pending (`Watching != Mastery`) |
-| Common Dev Tools & Git Basics | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow |
-| Linux Fundamentals & RHEL Storage/LVM | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `In Progress` | RH124 complete; RH134 practical storage/LVM done, full RH134 check pending |
-| Common Linux Tools & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Needs Review` | Structured recall check against official CLI list + 8 independent RCA scenarios |
-| Bash Scripting Practical Labs | Track A (Official) | `L3` (`Hands-on`) | `In Progress` | Finish KodeKloud `Shell Scripts for Beginners` labs |
+| Python Fundamentals (`14/14` subtopics checked) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `14/14` subtopics marked Studied; needs Adaptive Section Assessment (≥90%) + independent review |
+| **Python DevOps Libraries Coursework** (`os, json, subprocess, requests`) | Track B (SRE Dev Extension — Non-Official) | `L2` (`Understand`) | `Completed` | Theoretical coursework closed `2026-12-12` (separated from practical recall lab) |
+| **Python DevOps Libraries — Integrated Practical Recall Lab** (`os, json, subprocess, requests, venv, pip`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | **Exact Next Learning Step:** execute integrated recall lab independently |
+| Common Dev Tools (`10/10`) & Git Basics (`18/18`) | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow (`2/8` official sections reviewed/completed) |
+| Linux Fundamentals (`13/13` subtopics checked) | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `Studied` | `13/13` subtopics marked Studied (RH124/RH134 storage work); Adaptive Section Assessment (≥90%) & review pending |
+| Common Linux Tools (`14/14` subtopics checked) & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Studied` / `Needs Review` | `14/14` subtopics Studied; needs Adaptive Section Assessment (≥90%) + independent 8 RCA drills |
+| Bash Scripting Basics (`15/15` subtopics checked) | Track A (Official) | `L3` (`Hands-on`) | `Studied` | `15/15` subtopics marked Studied; Adaptive Section Assessment (≥90%) & Shell Scripts practical review pending |
 | **Bash Health Check Script on RHEL** | **Track B (Required SRE Dev Practice — Non-Official)** | `L3–L4` (`Hands-on -> Operational`) | `Not Started` | **Internal operational practice (NOT an official Module 2 / HiveBox Phase 2 gate)** |
-| Docker Fundamentals & CLI | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Needs Review` | Lifecycle check (`create/run/stop/rm`); Compose stays excluded per Official 2.8 |
-| Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `In Progress` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
-| Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch |
+| Docker Fundamentals (`16/16`) & Docker CLI (`11/11`) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `27/27` subtopics marked Studied + HiveBox CLI run; Adaptive Section Assessments (≥90%) & CLI lifecycle review pending (Compose excluded) |
+| Introductory AI Literacy (Concepts Only) | Track B (SRE Dev Extension) | `L1` (`Awareness`) | `Not Started` | Prompt/Token/Hallucination concepts & line-by-line shell command review |
+| Quiz & Interview Questions + Gate R0 Simulation | Track A + Gate R0 | `L4` (`Operational`) | `Not Started` | Final verification gate before Module 3 and `ATS CV v0.5` launch (`Module 2` stays `In Progress`) |
 
 #### Bounded Mini-Project (After Core Closure Checks — Track B): `Python System Inspector`
 - Collect selected RHEL system health signals safely using `os` / `subprocess` (no unsafe shell concatenation).
@@ -316,3 +380,4 @@ Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Sy
 
 See full five-dimension tracking on the [SRE Dev Dashboard](/sre-dev) and [Progress & Evidence Ledger](/sre-dev/progress-evidence).
 
+</SupportingActivitiesDrawer>
