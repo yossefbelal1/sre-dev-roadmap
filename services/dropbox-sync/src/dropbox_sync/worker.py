@@ -26,6 +26,11 @@ from dropbox_sync.integrity import (
     process_entries,
 )
 from dropbox_sync.logging_utils import scrub_text
+from dropbox_sync.master_profile import (
+    MasterProfileError,
+    MasterProfilePathError,
+    MasterProfileWriter,
+)
 from dropbox_sync.models import DropboxEntry, WebhookJob
 
 logger = logging.getLogger("dropbox_sync.worker")
@@ -41,6 +46,7 @@ class SyncWorker:
         store: SyncStore,
         client: DropboxClient,
         dispatcher: GitHubDispatcher | None = None,
+        master_profile_writer: MasterProfileWriter | None = None,
         base_backoff_seconds: float = 2.0,
         max_backoff_seconds: float = 60.0,
         max_attempts: int = 5,
@@ -49,6 +55,7 @@ class SyncWorker:
         self._store = store
         self._client = client
         self._dispatcher = dispatcher
+        self._master_profile_writer = master_profile_writer
         self._base_backoff_seconds = base_backoff_seconds
         self._max_backoff_seconds = max_backoff_seconds
         self._max_attempts = max_attempts
@@ -103,12 +110,23 @@ class SyncWorker:
                 except Exception:
                     logger.exception("Unexpected error draining GitHub outbox")
 
+            if not self._stop_event.is_set() and self._master_profile_writer is not None:
+                try:
+                    await self.dispatch_master_profile_once()
+                except Exception:
+                    logger.exception("Unexpected error draining Master Profile outbox")
+
             if self._stop_event.is_set():
                 break
 
             self._wake_event.clear()
-            if self._store.count_pending_jobs() > 0 or (
-                self._dispatcher is not None and self._store.list_due_outbox_items(limit=1)
+            if (
+                self._store.count_pending_jobs() > 0
+                or (self._dispatcher is not None and self._store.list_due_outbox_items(limit=1))
+                or (
+                    self._master_profile_writer is not None
+                    and self._store.list_due_master_profile_outbox_items(limit=1)
+                )
             ):
                 await asyncio.sleep(0.05)
                 continue
@@ -132,6 +150,8 @@ class SyncWorker:
             await self._execute_job(job)
             if self._dispatcher is not None:
                 await self._drain_due_outbox()
+            if self._master_profile_writer is not None:
+                await self._drain_due_master_profile_outbox()
             return True
 
     async def dispatch_outbox_once(self) -> int:
@@ -140,6 +160,84 @@ class SyncWorker:
             return 0
         async with self._lock:
             return await self._drain_due_outbox()
+
+    async def dispatch_master_profile_once(self) -> int:
+        """Drain due pending Master Profile outbox rows sequentially under the worker lock."""
+        if self._master_profile_writer is None:
+            return 0
+        async with self._lock:
+            return await self._drain_due_master_profile_outbox()
+
+    async def _drain_due_master_profile_outbox(self) -> int:
+        if self._master_profile_writer is None:
+            return 0
+        written_count = 0
+        due_items = self._store.list_due_master_profile_outbox_items()
+        for item in due_items:
+            if self._stop_event.is_set():
+                break
+            event = item.to_sanitized_event()
+            try:
+                result = await self._master_profile_writer.append_progress_event(event)
+            except MasterProfilePathError as exc:
+                updated = self._store.schedule_master_profile_outbox_retry(
+                    item.id,
+                    scrub_text(str(exc), self._settings.configured_secrets()),
+                    delay_seconds=0.0,
+                    max_attempts=self._max_attempts,
+                    dead_letter_immediately=True,
+                )
+                logger.error(
+                    "Master Profile update rejected due to invalid target path; dead-lettered",
+                    extra={
+                        "master_profile_outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "write_state": updated.write_state,
+                    },
+                )
+            except (MasterProfileError, DropboxError) as exc:
+                if isinstance(exc, DropboxTransientError) and exc.retry_after is not None:
+                    delay = min(self._max_backoff_seconds, max(0.1, exc.retry_after))
+                else:
+                    delay = min(
+                        self._max_backoff_seconds,
+                        self._base_backoff_seconds * (2 ** min(item.attempts, 6)),
+                    )
+                updated = self._store.schedule_master_profile_outbox_retry(
+                    item.id,
+                    scrub_text(str(exc), self._settings.configured_secrets()),
+                    delay_seconds=delay,
+                    max_attempts=self._max_attempts,
+                )
+                logger.warning(
+                    "Scheduled Master Profile outbox retry after error",
+                    extra={
+                        "master_profile_outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "attempts": updated.attempts,
+                        "write_state": updated.write_state,
+                        "delay_seconds": delay,
+                    },
+                )
+            else:
+                self._store.mark_master_profile_outbox_written(
+                    item.id,
+                    write_state=result.status,
+                    written_rev=result.new_rev,
+                    written_content_hash=result.content_hash,
+                )
+                written_count += 1
+                logger.info(
+                    "Synchronized progress event to Master Profile",
+                    extra={
+                        "master_profile_outbox_id": item.id,
+                        "item_id": item.item_id,
+                        "status": item.status,
+                        "write_state": result.status,
+                        "new_rev": result.new_rev,
+                    },
+                )
+        return written_count
 
     async def _drain_due_outbox(self) -> int:
         if self._dispatcher is None:

@@ -9,12 +9,13 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from dropbox_sync.logging_utils import scrub_text
 from dropbox_sync.models import (
     GitHubOutboxItem,
     IntegrityIncident,
+    MasterProfileOutboxItem,
     ProcessingEvent,
     TrackedFile,
     WatchdogAlertState,
@@ -196,11 +197,45 @@ CREATE TABLE IF NOT EXISTS watchdog_alert_state (
 );
 """
 
+_MIGRATION_V5_SQL = """
+CREATE TABLE IF NOT EXISTS master_profile_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_key TEXT NOT NULL UNIQUE,
+    processing_event_id INTEGER REFERENCES processing_events(id) ON DELETE SET NULL,
+    item_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    updated_at_iso TEXT NOT NULL,
+    evidence_url TEXT,
+    notes TEXT NOT NULL,
+    confirm_completed INTEGER NOT NULL DEFAULT 0,
+    source_path TEXT NOT NULL,
+    file_id TEXT,
+    rev TEXT,
+    content_hash TEXT,
+    recorded_at TEXT NOT NULL,
+    write_state TEXT NOT NULL CHECK (
+        write_state IN ('pending', 'appended', 'already_recorded', 'dead_letter')
+    ),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at TEXT NOT NULL,
+    last_error TEXT,
+    written_rev TEXT,
+    written_content_hash TEXT,
+    written_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_master_profile_outbox_state_next
+    ON master_profile_outbox(write_state, next_attempt_at, id);
+"""
+
 _MIGRATIONS: tuple[tuple[int, str, str], ...] = (
     (1, "initial_dropbox_sync_schema", _MIGRATION_V1_SQL),
     (2, "add_incident_key_idempotency", _MIGRATION_V2_SQL),
     (3, "add_github_outbox", _MIGRATION_V3_SQL),
     (4, "add_watchdog_alert_state", _MIGRATION_V4_SQL),
+    (5, "add_master_profile_outbox", _MIGRATION_V5_SQL),
 )
 
 
@@ -400,6 +435,39 @@ class SyncStore:
             next_attempt_at=_from_iso(str(row["next_attempt_at"])),
             last_error=str(row["last_error"]) if row["last_error"] is not None else None,
             dispatched_at=(_from_iso(str(row["dispatched_at"])) if row["dispatched_at"] else None),
+            created_at=_from_iso(str(row["created_at"])),
+            updated_at=_from_iso(str(row["updated_at"])),
+        )
+
+    def _row_to_master_profile_outbox_item(self, row: sqlite3.Row) -> MasterProfileOutboxItem:
+        return MasterProfileOutboxItem(
+            id=int(row["id"]),
+            event_key=str(row["event_key"]),
+            processing_event_id=(
+                int(row["processing_event_id"]) if row["processing_event_id"] is not None else None
+            ),
+            item_id=str(row["item_id"]),
+            status=str(row["status"]),
+            updated_at_iso=str(row["updated_at_iso"]),
+            evidence_url=(str(row["evidence_url"]) if row["evidence_url"] is not None else None),
+            notes=str(row["notes"]),
+            confirm_completed=bool(row["confirm_completed"]),
+            source_path=str(row["source_path"]),
+            file_id=(str(row["file_id"]) if row["file_id"] is not None else None),
+            rev=(str(row["rev"]) if row["rev"] is not None else None),
+            content_hash=(str(row["content_hash"]) if row["content_hash"] is not None else None),
+            recorded_at=_from_iso(str(row["recorded_at"])),
+            write_state=str(row["write_state"]),  # type: ignore[arg-type]
+            attempts=int(row["attempts"]),
+            next_attempt_at=_from_iso(str(row["next_attempt_at"])),
+            last_error=str(row["last_error"]) if row["last_error"] is not None else None,
+            written_rev=(str(row["written_rev"]) if row["written_rev"] is not None else None),
+            written_content_hash=(
+                str(row["written_content_hash"])
+                if row["written_content_hash"] is not None
+                else None
+            ),
+            written_at=(_from_iso(str(row["written_at"])) if row["written_at"] else None),
             created_at=_from_iso(str(row["created_at"])),
             updated_at=_from_iso(str(row["updated_at"])),
         )
@@ -927,6 +995,40 @@ class SyncStore:
                                 now_iso,
                             ),
                         )
+                        if "updated_at" in payload and "source_path" in payload:
+                            recorded_iso = str(payload.get("recorded_at") or _to_iso(ev.created_at))
+                            conn.execute(
+                                """
+                                INSERT OR IGNORE INTO master_profile_outbox (
+                                    event_key, processing_event_id, item_id, status,
+                                    updated_at_iso, evidence_url, notes, confirm_completed,
+                                    source_path, file_id, rev, content_hash, recorded_at,
+                                    write_state, attempts, next_attempt_at,
+                                    created_at, updated_at
+                                ) VALUES (
+                                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                                    'pending', 0, ?, ?, ?
+                                );
+                                """,
+                                (
+                                    ev.event_key,
+                                    cur.lastrowid,
+                                    str(payload["item_id"]),
+                                    str(payload["status"]),
+                                    str(payload["updated_at"]),
+                                    payload.get("evidence_url"),
+                                    str(payload["summary"]),
+                                    1 if bool(payload.get("confirm_completed", False)) else 0,
+                                    str(payload["source_path"]),
+                                    payload.get("file_id", ev.file_id),
+                                    payload.get("rev", ev.rev),
+                                    payload.get("content_hash", ev.content_hash),
+                                    recorded_iso,
+                                    now_iso,
+                                    now_iso,
+                                    now_iso,
+                                ),
+                            )
 
             for inc in incidents:
                 conn.execute(
@@ -1153,6 +1255,134 @@ class SyncStore:
                 raise RuntimeError("Failed to reload updated outbox item.")
             return self._row_to_outbox_item(updated)
 
+    def list_master_profile_outbox_items(
+        self,
+        *,
+        write_state: str | None = None,
+    ) -> list[MasterProfileOutboxItem]:
+        """List Master Profile outbox rows chronologically, optionally filtered by state."""
+        with self._lock:
+            if write_state is None:
+                rows = self._conn.execute(
+                    "SELECT * FROM master_profile_outbox ORDER BY id ASC;"
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT * FROM master_profile_outbox WHERE write_state = ? ORDER BY id ASC;",
+                    (write_state,),
+                ).fetchall()
+            return [self._row_to_master_profile_outbox_item(r) for r in rows]
+
+    def list_due_master_profile_outbox_items(
+        self,
+        *,
+        limit: int = 20,
+        now: datetime | None = None,
+    ) -> list[MasterProfileOutboxItem]:
+        """Return pending Master Profile outbox rows ready to be processed."""
+        now_iso = _to_iso(now or _utc_now())
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM master_profile_outbox
+                WHERE write_state = 'pending' AND next_attempt_at <= ?
+                ORDER BY id ASC
+                LIMIT ?;
+                """,
+                (now_iso, limit),
+            ).fetchall()
+            return [self._row_to_master_profile_outbox_item(r) for r in rows]
+
+    def count_pending_master_profile_outbox(self) -> int:
+        """Return the number of pending Master Profile outbox rows."""
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COUNT(*) AS cnt FROM master_profile_outbox WHERE write_state = 'pending';"
+            ).fetchone()
+            return int(row["cnt"]) if row is not None else 0
+
+    def mark_master_profile_outbox_written(
+        self,
+        outbox_id: int,
+        *,
+        write_state: Literal["appended", "already_recorded"],
+        written_rev: str | None,
+        written_content_hash: str | None,
+        now: datetime | None = None,
+    ) -> MasterProfileOutboxItem:
+        """Mark a Master Profile outbox row appended or already_recorded after verification."""
+        now_iso = _to_iso(now or _utc_now())
+        with self._transaction() as conn:
+            conn.execute(
+                """
+                UPDATE master_profile_outbox
+                SET write_state = ?,
+                    last_error = NULL,
+                    written_rev = ?,
+                    written_content_hash = ?,
+                    written_at = ?,
+                    updated_at = ?
+                WHERE id = ?;
+                """,
+                (write_state, written_rev, written_content_hash, now_iso, now_iso, outbox_id),
+            )
+            row = conn.execute(
+                "SELECT * FROM master_profile_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"MasterProfileOutboxItem {outbox_id} not found.")
+            return self._row_to_master_profile_outbox_item(row)
+
+    def schedule_master_profile_outbox_retry(
+        self,
+        outbox_id: int,
+        error: str,
+        delay_seconds: float,
+        *,
+        max_attempts: int = 5,
+        dead_letter_immediately: bool = False,
+        now: datetime | None = None,
+    ) -> MasterProfileOutboxItem:
+        """Reschedule or dead-letter a Master Profile outbox row after failure."""
+        now_dt = now or _utc_now()
+        now_iso = _to_iso(now_dt)
+        next_iso = _to_iso(now_dt + timedelta(seconds=max(0.0, delay_seconds)))
+        safe_error = scrub_text(error)[:500]
+        with self._transaction() as conn:
+            row = conn.execute(
+                "SELECT * FROM master_profile_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"MasterProfileOutboxItem {outbox_id} not found.")
+
+            new_attempts = int(row["attempts"]) + 1
+            new_state = (
+                "dead_letter"
+                if (dead_letter_immediately or new_attempts >= max_attempts)
+                else "pending"
+            )
+            conn.execute(
+                """
+                UPDATE master_profile_outbox
+                SET write_state = ?,
+                    attempts = ?,
+                    next_attempt_at = ?,
+                    last_error = ?,
+                    updated_at = ?
+                WHERE id = ?;
+                """,
+                (new_state, new_attempts, next_iso, safe_error, now_iso, outbox_id),
+            )
+            updated = conn.execute(
+                "SELECT * FROM master_profile_outbox WHERE id = ?;",
+                (outbox_id,),
+            ).fetchone()
+            if updated is None:
+                raise RuntimeError("Failed to reload updated Master Profile outbox item.")
+            return self._row_to_master_profile_outbox_item(updated)
+
     def _row_to_watchdog_alert_state(self, row: sqlite3.Row) -> WatchdogAlertState:
         return WatchdogAlertState(
             alert_key=str(row["alert_key"]),
@@ -1167,15 +1397,17 @@ class SyncStore:
             updated_at=_from_iso(str(row["updated_at"])),
         )
 
-    def _collect_stuck_outbox_ids(
+    def _collect_stuck_rows(
         self,
         *,
-        outbox_stuck_seconds: float,
+        table_name: Literal["github_outbox", "master_profile_outbox"],
+        state_col: Literal["dispatch_state", "write_state"],
+        stuck_seconds: float,
         now_dt: datetime,
     ) -> tuple[list[int], float | None]:
         rows = self._conn.execute(
-            "SELECT id, created_at FROM github_outbox "
-            "WHERE dispatch_state = 'pending' ORDER BY id ASC;"
+            f"SELECT id, created_at FROM {table_name} "
+            f"WHERE {state_col} = 'pending' ORDER BY id ASC;"
         ).fetchall()
         if not rows:
             return [], None
@@ -1185,9 +1417,35 @@ class SyncStore:
         for row in rows:
             age = max(0.0, (now_dt - _from_iso(str(row["created_at"]))).total_seconds())
             ages.append(age)
-            if age >= outbox_stuck_seconds:
+            if age >= stuck_seconds:
                 stuck_ids.append(int(row["id"]))
         return stuck_ids, round(max(ages), 3)
+
+    def _collect_stuck_outbox_ids(
+        self,
+        *,
+        outbox_stuck_seconds: float,
+        now_dt: datetime,
+    ) -> tuple[list[int], float | None]:
+        return self._collect_stuck_rows(
+            table_name="github_outbox",
+            state_col="dispatch_state",
+            stuck_seconds=outbox_stuck_seconds,
+            now_dt=now_dt,
+        )
+
+    def _collect_stuck_master_profile_outbox_ids(
+        self,
+        *,
+        outbox_stuck_seconds: float,
+        now_dt: datetime,
+    ) -> tuple[list[int], float | None]:
+        return self._collect_stuck_rows(
+            table_name="master_profile_outbox",
+            state_col="write_state",
+            stuck_seconds=outbox_stuck_seconds,
+            now_dt=now_dt,
+        )
 
     def _collect_unacknowledged_incident_rows(self) -> list[sqlite3.Row]:
         rebaseline_row = self._conn.execute(
@@ -1212,9 +1470,10 @@ class SyncStore:
         *,
         outbox_stuck_seconds: float = 300.0,
         incident_recent_seconds: float = 86400.0,
+        master_profile_enabled: bool = False,
         now: datetime | None = None,
     ) -> dict[str, Any]:
-        """Return a sanitized read-only health summary across jobs, outbox, and incidents."""
+        """Return a sanitized read-only health summary across jobs, outboxes, and incidents."""
         now_dt = _ensure_utc(now or _utc_now())
         with self._lock:
             job_counts: dict[str, int] = {
@@ -1248,6 +1507,25 @@ class SyncStore:
                 now_dt=now_dt,
             )
 
+            mp_counts: dict[str, int] = {
+                "pending": 0,
+                "appended": 0,
+                "already_recorded": 0,
+                "dead_letter": 0,
+            }
+            for row in self._conn.execute(
+                "SELECT write_state, COUNT(*) AS cnt FROM master_profile_outbox "
+                "GROUP BY write_state;"
+            ).fetchall():
+                mp_key = str(row["write_state"])
+                if mp_key in mp_counts:
+                    mp_counts[mp_key] = int(row["cnt"])
+
+            mp_stuck_ids, mp_oldest_pending_age = self._collect_stuck_master_profile_outbox_ids(
+                outbox_stuck_seconds=outbox_stuck_seconds,
+                now_dt=now_dt,
+            )
+
             all_incidents = self._conn.execute(
                 "SELECT id, incident_type, severity, created_at "
                 "FROM integrity_incidents ORDER BY id ASC;"
@@ -1272,6 +1550,10 @@ class SyncStore:
                 degraded_reasons.append("github_outbox_dead_letter")
             if len(stuck_ids) > 0:
                 degraded_reasons.append("github_outbox_stuck_pending")
+            if mp_counts["dead_letter"] > 0:
+                degraded_reasons.append("master_profile_outbox_dead_letter")
+            if master_profile_enabled and len(mp_stuck_ids) > 0:
+                degraded_reasons.append("master_profile_outbox_stuck_pending")
             if len(unack_rows) > 0:
                 degraded_reasons.append("integrity_incidents_unacknowledged")
 
@@ -1285,6 +1567,16 @@ class SyncStore:
                     "dead_letter": outbox_counts["dead_letter"],
                     "oldest_pending_age_seconds": oldest_pending_age,
                     "stuck_pending": len(stuck_ids),
+                    "stuck_threshold_seconds": outbox_stuck_seconds,
+                },
+                "master_profile_outbox": {
+                    "enabled": master_profile_enabled,
+                    "pending": mp_counts["pending"],
+                    "appended": mp_counts["appended"],
+                    "already_recorded": mp_counts["already_recorded"],
+                    "dead_letter": mp_counts["dead_letter"],
+                    "oldest_pending_age_seconds": mp_oldest_pending_age,
+                    "stuck_pending": len(mp_stuck_ids) if master_profile_enabled else 0,
                     "stuck_threshold_seconds": outbox_stuck_seconds,
                 },
                 "integrity_incidents": {
@@ -1302,6 +1594,7 @@ class SyncStore:
         self,
         *,
         outbox_stuck_seconds: float = 300.0,
+        master_profile_enabled: bool = False,
         now: datetime | None = None,
     ) -> dict[str, list[int]]:
         """Return sorted non-sensitive IDs of degraded jobs, outbox rows, and incidents."""
@@ -1330,6 +1623,20 @@ class SyncStore:
                 outbox_stuck_seconds=outbox_stuck_seconds,
                 now_dt=now_dt,
             )
+            dead_mp_ids = [
+                int(r["id"])
+                for r in self._conn.execute(
+                    "SELECT id FROM master_profile_outbox WHERE write_state = 'dead_letter' "
+                    "ORDER BY id ASC;"
+                ).fetchall()
+            ]
+            if master_profile_enabled:
+                stuck_mp_ids, _ = self._collect_stuck_master_profile_outbox_ids(
+                    outbox_stuck_seconds=outbox_stuck_seconds,
+                    now_dt=now_dt,
+                )
+            else:
+                stuck_mp_ids = []
             unack_incident_ids = [
                 int(r["id"]) for r in self._collect_unacknowledged_incident_rows()
             ]
@@ -1338,6 +1645,8 @@ class SyncStore:
                 "webhook_dead_letter_ids": dead_job_ids,
                 "outbox_dead_letter_ids": dead_outbox_ids,
                 "outbox_stuck_ids": stuck_outbox_ids,
+                "master_profile_dead_letter_ids": dead_mp_ids,
+                "master_profile_stuck_ids": stuck_mp_ids,
                 "unacknowledged_incident_ids": unack_incident_ids,
             }
 

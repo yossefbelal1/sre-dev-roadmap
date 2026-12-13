@@ -7,6 +7,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from dropbox_sync.master_profile import INTENDED_MASTER_PROFILE_PATH, validate_master_profile_path
+
 DEFAULT_FOLDER_PREFIX = "Documents/Progress Updates/"
 DEFAULT_DB_PATH = "./data/dropbox_sync.sqlite3"
 DEFAULT_WEBHOOK_MAX_BYTES = 65536
@@ -104,6 +106,8 @@ class SyncSettings:
     watchdog_telegram_enabled: bool = False
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    dropbox_master_profile_path: str = ""
+    expected_master_profile_path: str = INTENDED_MASTER_PROFILE_PATH
 
     def __post_init__(self) -> None:
         normalized_prefix = normalize_folder_prefix(self.dropbox_folder_prefix)
@@ -128,6 +132,12 @@ class SyncSettings:
             raise ValueError(
                 "DROPBOX_REFRESH_TOKEN requires both DROPBOX_APP_KEY and DROPBOX_APP_SECRET."
             )
+        if self.dropbox_master_profile_path.strip():
+            canonical_mp_path = validate_master_profile_path(
+                self.dropbox_master_profile_path,
+                expected_path=self.expected_master_profile_path,
+            )
+            object.__setattr__(self, "dropbox_master_profile_path", canonical_mp_path)
 
     @property
     def dropbox_api_folder_path(self) -> str:
@@ -155,6 +165,11 @@ class SyncSettings:
     def github_dispatch_enabled(self) -> bool:
         """Return whether outbound GitHub workflow_dispatch forwarding is configured."""
         return bool(self.github_token.strip() and self.github_repository.strip())
+
+    @property
+    def master_profile_enabled(self) -> bool:
+        """Return whether append-only Master Profile sync is configured."""
+        return bool(self.dropbox_master_profile_path.strip())
 
     @property
     def watchdog_telegram_configured(self) -> bool:
@@ -264,6 +279,7 @@ class SyncSettings:
         )
         telegram_bot_token = source.get("TELEGRAM_BOT_TOKEN", "").strip()
         telegram_chat_id = source.get("TELEGRAM_CHAT_ID", "").strip()
+        master_profile_path = source.get("DROPBOX_MASTER_PROFILE_PATH", "").strip()
 
         return cls(
             dropbox_app_key=app_key,
@@ -288,4 +304,5 @@ class SyncSettings:
             watchdog_telegram_enabled=watchdog_telegram_enabled,
             telegram_bot_token=telegram_bot_token,
             telegram_chat_id=telegram_chat_id,
+            dropbox_master_profile_path=master_profile_path,
         )

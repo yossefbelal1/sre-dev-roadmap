@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 DropboxEntryType = Literal["file", "folder", "deleted"]
 WebhookJobStatus = Literal["pending", "processing", "completed", "failed", "dead_letter"]
 OutboxDispatchState = Literal["pending", "dispatched", "dead_letter"]
+MasterProfileWriteState = Literal["pending", "appended", "already_recorded", "dead_letter"]
 TrackedFileStatus = Literal["active", "quarantined", "deleted"]
 IncidentType = Literal[
     "historical_modified",
@@ -184,6 +185,52 @@ class GitHubOutboxItem(BaseModel):
     dispatched_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class MasterProfileOutboxItem(BaseModel):
+    """Transactional outbox row representing a pending/appended Master Profile update."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id: int
+    event_key: str
+    processing_event_id: int | None = None
+    item_id: str
+    status: str
+    updated_at_iso: str
+    evidence_url: str | None = None
+    notes: str
+    confirm_completed: bool = False
+    source_path: str
+    file_id: str | None = None
+    rev: str | None = None
+    content_hash: str | None = None
+    recorded_at: datetime
+    write_state: MasterProfileWriteState
+    attempts: int
+    next_attempt_at: datetime
+    last_error: str | None = None
+    written_rev: str | None = None
+    written_content_hash: str | None = None
+    written_at: datetime | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    def to_sanitized_event(self) -> SanitizedProgressEvent:
+        """Convert this durable outbox row back into a SanitizedProgressEvent."""
+        return SanitizedProgressEvent(
+            item_id=self.item_id,
+            status=self.status,
+            updated_at=self.updated_at_iso,
+            summary=self.notes,
+            evidence_url=self.evidence_url,
+            confirm_completed=self.confirm_completed,
+            source_path=self.source_path,
+            file_id=self.file_id,
+            rev=self.rev,
+            content_hash=self.content_hash,
+            recorded_at=self.recorded_at,
+        )
 
 
 class WatchdogAlertState(BaseModel):

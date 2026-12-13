@@ -9,9 +9,10 @@ from fastapi import FastAPI
 
 from dropbox_sync.config import SyncSettings
 from dropbox_sync.db import SyncStore
-from dropbox_sync.dropbox_client import DropboxClient, HttpxDropboxClient
+from dropbox_sync.dropbox_client import DropboxClient, DropboxReadWriteClient, HttpxDropboxClient
 from dropbox_sync.github_dispatcher import GitHubDispatcher, HttpxGitHubDispatcher
 from dropbox_sync.logging_utils import configure_logging
+from dropbox_sync.master_profile import MasterProfileWriter
 from dropbox_sync.webhook import build_webhook_router
 from dropbox_sync.worker import SyncWorker
 
@@ -22,6 +23,7 @@ def create_app(
     store: SyncStore | None = None,
     client: DropboxClient | None = None,
     dispatcher: GitHubDispatcher | None = None,
+    master_profile_writer: MasterProfileWriter | None = None,
     worker: SyncWorker | None = None,
     start_worker: bool = True,
 ) -> FastAPI:
@@ -57,11 +59,25 @@ def create_app(
             api_base=resolved_settings.github_api_base,
         )
 
+    resolved_writer: MasterProfileWriter | None = master_profile_writer
+    if resolved_writer is None and resolved_settings.master_profile_enabled:
+        if not isinstance(resolved_client, DropboxReadWriteClient):
+            raise TypeError(
+                "Configured Dropbox client must implement DropboxReadWriteClient "
+                "when DROPBOX_MASTER_PROFILE_PATH is set."
+            )
+        resolved_writer = MasterProfileWriter(
+            resolved_client,
+            profile_path=resolved_settings.dropbox_master_profile_path,
+            expected_profile_path=resolved_settings.expected_master_profile_path,
+        )
+
     resolved_worker = worker or SyncWorker(
         settings=resolved_settings,
         store=resolved_store,
         client=resolved_client,
         dispatcher=resolved_dispatcher,
+        master_profile_writer=resolved_writer,
     )
 
     @asynccontextmanager
@@ -89,6 +105,7 @@ def create_app(
     application.state.store = resolved_store
     application.state.dropbox_client = resolved_client
     application.state.github_dispatcher = resolved_dispatcher
+    application.state.master_profile_writer = resolved_writer
     application.state.worker = resolved_worker
 
     application.include_router(
