@@ -21,24 +21,23 @@ from typing import Any
 from urllib.parse import urlencode, urlsplit
 
 import httpx
+from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import (
     AccessToken,
     AuthorizationCode,
     AuthorizationParams,
-    OAuthAuthorizationServerProvider,
     RefreshToken,
     construct_redirect_uri,
 )
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions
 from mcp.server.fastmcp import FastMCP
-from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
 from mcp.types import ToolAnnotations
 from pydantic import AnyHttpUrl, BaseModel
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse, Response
 from starlette.routing import Route
-from starlette.middleware.base import BaseHTTPMiddleware
 
 LOG = logging.getLogger("sre_dev_mcp")
 GITHUB_API = "https://api.github.com"
@@ -46,7 +45,16 @@ REPOSITORY = "yossefbelal1/sre-dev-roadmap"
 PROGRESS_URL = "https://raw.githubusercontent.com/yossefbelal1/sre-dev-roadmap/main/static/data/progress.json"
 WORKFLOW = "update-progress.yml"
 EVIDENCE_HOSTS = {"github.com", "www.github.com", "raw.githubusercontent.com", "github.io", "devopsroadmap.io"}
-ALLOWED_STATUSES = {"In Progress", "Needs Review", "Completed", "Blocked", "Not Started"}
+ALLOWED_STATUSES = {
+    "Not Started",
+    "In Progress",
+    "Studied",
+    "Quiz Completed",
+    "Reviewed",
+    "Needs Review",
+    "Completed",
+    "Blocked",
+}
 PRIVATE_PATTERNS = re.compile(
     r"(?i)(github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|"
     r"AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
@@ -54,7 +62,23 @@ PRIVATE_PATTERNS = re.compile(
     r"/Users/[A-Za-z0-9._-]+/|master[-_ ]profile|youssef[-_ ]kamel[-_ ]devops|"
     r"\b(?:salary|income|bank account|iban|passport|national id|medical|diagnosis|medication|family emergency|marital)\b)"
 )
-PUBLIC_ITEM_FIELDS = ("id", "category", "title", "track", "experience_scope", "status", "evidence_urls", "completion_date", "notes", "last_updated")
+PUBLIC_ITEM_FIELDS = (
+    "id",
+    "category",
+    "title",
+    "track",
+    "experience_scope",
+    "applicable",
+    "status",
+    "study_stages",
+    "subtopic_coverage",
+    "assessment_metadata",
+    "evidence_urls",
+    "governance_note",
+    "completion_date",
+    "notes",
+    "last_updated",
+)
 
 
 class OAuthState:
@@ -248,6 +272,8 @@ def _validate_evidence_url(value: str) -> str:
     clean = value.strip()
     if not clean:
         return ""
+    if any(ch.isspace() for ch in clean):
+        raise ProgressValidationError("evidence_url must not contain whitespace")
     parsed = urlsplit(clean)
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         raise ProgressValidationError("evidence_url must be a public HTTPS URL")
@@ -279,11 +305,25 @@ def _require_scope(scope: str) -> None:
         raise PermissionError(f"Missing required OAuth scope: {scope}")
 
 
-def _check_transition(old: str, new: str) -> None:
+def _check_transition(
+    old: str,
+    new: str,
+    *,
+    category: str | None = None,
+    applicable: bool = True,
+) -> None:
     if new not in ALLOWED_STATUSES:
         raise ProgressValidationError("status is not an allowed progress status")
-    if old in {"Not Started", "Blocked"} and new == "Completed":
-        raise ProgressValidationError(f"Invalid transition {old} -> Completed; move through In Progress or Needs Review first")
+    if not applicable:
+        raise ProgressValidationError("Cannot update Not Applicable item")
+    if category == "module" and new == "Completed":
+        raise ProgressValidationError(
+            "Cannot mark module Completed directly; complete its applicable learning workflow items instead"
+        )
+    if old == "Blocked" and new == "Completed":
+        raise ProgressValidationError(
+            "Invalid transition Blocked -> Completed; resolve blocker via In Progress or Needs Review first"
+        )
 
 
 def _validate_item_id(item_id: str, valid_ids: set[str]) -> str:
@@ -338,7 +378,7 @@ async def get_current_progress() -> GetProgressResult:
         return GetProgressResult(progress=await _get_progress(client))
 
 
-@mcp.tool(description="Requires roadmap:write. Validate and dispatch a progress update to the existing GitHub Actions workflow. Real updates require confirm_update=true; Completed also requires confirm_completed=true and an allowlisted public HTTPS evidence URL. Evidence URLs are validated without fetching them. Use dry_run=true for validation without changing the ledger.", annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False))
+@mcp.tool(description="Requires roadmap:write. Validate and dispatch a progress update to the existing GitHub Actions workflow. Real updates require confirm_update=true; Completed also requires confirm_completed=true (modules cannot be marked Completed directly). Optional evidence_url values must be allowlisted public HTTPS URLs and are validated without fetching them. Use dry_run=true for validation without changing the ledger.", annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False))
 async def update_progress(
     item_id: str,
     status: str,
@@ -357,13 +397,15 @@ async def update_progress(
         ledger = await _get_progress(client)
         items = {entry["id"]: entry for entry in ledger["items"]}
         clean_id = _validate_item_id(item_id, set(items))
-        old = items[clean_id]["status"]
-        _check_transition(old, status)
-        if status == "Completed":
-            if not confirm_completed:
-                raise ProgressValidationError("Completed requires explicit confirm_completed=true")
-            if not clean_evidence:
-                raise ProgressValidationError("Completed requires a public HTTPS evidence_url")
+        target = items[clean_id]
+        _check_transition(
+            target["status"],
+            status,
+            category=target.get("category"),
+            applicable=target.get("applicable", True),
+        )
+        if status == "Completed" and not confirm_completed:
+            raise ProgressValidationError("Completed requires explicit confirm_completed=true")
         if not dry_run and not confirm_update:
             raise ProgressValidationError("Real updates require explicit confirm_update=true")
         body = {

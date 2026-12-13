@@ -3,7 +3,7 @@
 - ChatGPT uses OAuth 2.1 authorization code with PKCE. The server publishes protected-resource and authorization-server metadata through the MCP SDK.
 - A private passphrase gates OAuth consent. Store a random value of at least 24 characters in the host secret manager. The server compares it in constant time and never returns it to tools. Login attempts are rate limited per source IP; OAuth state and codes expire.
 - GitHub credential is provided only by `GITHUB_TOKEN` at runtime. Minimum permissions are Actions read/write and Contents read-only on this one repository. The MCP process sends it only to the fixed GitHub API host and fixed repository/workflow paths.
-- Write calls require authenticated OAuth scopes. `update_progress` also requires `confirm_update=true` for non-dry-run; `Completed` requires the separate `confirm_completed=true` and verified evidence URL.
+- Write calls require authenticated OAuth scopes. `update_progress` also requires `confirm_update=true` for non-dry-run; `Completed` requires the separate `confirm_completed=true`, and any supplied `evidence_url` must pass public HTTPS allowlist and DNS checks.
 - Tool inputs are length/format checked. Item IDs are loaded from the live ledger. Status transitions are validated locally and again by `scripts/update_progress.py` in the workflow.
 - User supplied notes are checked for credential patterns, email, local paths and private profile references. The output exposes an allowlist of ledger fields, omits history, and scans returned text before sending.
 - GitHub API errors are reduced to status-only messages; auth headers and request bodies are not logged. Never enable HTTP header logging at the host.

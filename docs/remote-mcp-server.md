@@ -19,10 +19,10 @@ The service reads only the public sanitized ledger. It does not mount or call Dr
 | Tool | Purpose |
 | --- | --- |
 | `get_current_progress` | Read decoded, field-filtered public progress. Private top-level fields and history are omitted. |
-| `update_progress` | Validate inputs and dispatch the existing workflow. `dry_run=true` validates and builds without committing or deploying. A real change additionally requires `confirm_update=true`; `Completed` requires `confirm_completed=true` plus a reachable public HTTPS evidence URL. |
+| `update_progress` | Validate inputs and dispatch the existing workflow. `dry_run=true` validates and builds without committing or deploying. A real change additionally requires `confirm_update=true`; `Completed` requires `confirm_completed=true` (and optional `evidence_url` values must pass public HTTPS allowlist/SSRF validation). |
 | `get_workflow_status` | Return recent run ID, status, conclusion, URL and timestamps. |
 
-`Not Started -> Completed` and `Blocked -> Completed` are rejected before dispatch. The existing Python validator remains authoritative and repeats the validation in Actions.
+`Blocked -> Completed` and direct `Completed` updates to `category == "module"` (as well as `applicable == false` items) are rejected before dispatch. The existing Python validator remains authoritative and repeats the validation in Actions.
 
 ## Health and runtime
 
