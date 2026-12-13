@@ -33,6 +33,10 @@ class DropboxNotFoundError(DropboxError):
     """Raised when a requested Dropbox path does not exist."""
 
 
+class DropboxConflictError(DropboxError):
+    """Raised on Dropbox HTTP 409 revision or path conflict."""
+
+
 class DropboxTransientError(DropboxError):
     """Raised on transient 429/5xx/network failures eligible for retry."""
 
@@ -61,6 +65,28 @@ class DropboxClient(Protocol):
 
     async def download_file(self, path: str) -> bytes:
         """Download raw file bytes from Dropbox."""
+        ...
+
+
+@runtime_checkable
+class DropboxReadWriteClient(DropboxClient, Protocol):
+    """Extended protocol supporting metadata-aware download and revision-locked upload."""
+
+    async def download_file_with_metadata(self, path: str) -> tuple[DropboxEntry, bytes]:
+        """Download raw file bytes alongside authoritative Dropbox entry metadata."""
+        ...
+
+    async def upload_file(
+        self,
+        path: str,
+        content: bytes,
+        *,
+        rev: str,
+        autorename: bool = False,
+        strict_conflict: bool = True,
+        mute: bool = True,
+    ) -> DropboxEntry:
+        """Upload raw file bytes using an exact Dropbox revision update lock."""
         ...
 
 
@@ -297,6 +323,10 @@ class HttpxDropboxClient:
                 raise DropboxNotFoundError(
                     f"Dropbox path not found at {endpoint}: {summary or tag}."
                 )
+            if "conflict" in summary or tag == "path":
+                raise DropboxConflictError(
+                    f"Dropbox conflict at {endpoint}: {summary or tag or '409'}."
+                )
             raise DropboxError(f"Dropbox conflict at {endpoint}: {summary or tag or '409'}.")
         raise DropboxError(f"Dropbox API request failed at {endpoint} (status={status}).")
 
@@ -373,6 +403,11 @@ class HttpxDropboxClient:
 
     async def download_file(self, path: str) -> bytes:
         """Call Dropbox /2/files/download and return raw bytes."""
+        _, content = await self.download_file_with_metadata(path)
+        return content
+
+    async def download_file_with_metadata(self, path: str) -> tuple[DropboxEntry, bytes]:
+        """Call Dropbox /2/files/download and return parsed metadata plus raw bytes."""
         normalized_path = _normalize_dropbox_api_path(path)
         if not normalized_path:
             raise DropboxNotFoundError("Cannot download empty Dropbox path.")
@@ -397,7 +432,93 @@ class HttpxDropboxClient:
             raise DropboxTransientError("Network error downloading Dropbox file.") from exc
 
         self._raise_for_response(response, endpoint="/2/files/download")
-        return response.content
+        raw_result = response.headers.get("Dropbox-API-Result", "")
+        if raw_result:
+            try:
+                parsed_meta = json.loads(raw_result)
+            except ValueError as exc:
+                raise DropboxError(
+                    "Dropbox /2/files/download returned invalid metadata header."
+                ) from exc
+            if not isinstance(parsed_meta, dict):
+                raise DropboxError("Dropbox /2/files/download metadata header must be an object.")
+            entry = _parse_entry({".tag": "file", **parsed_meta})
+        else:
+            name = normalized_path.rsplit("/", 1)[-1]
+            entry = DropboxEntry(
+                entry_type="file",
+                name=name,
+                path_lower=normalized_path.lower(),
+                path_display=normalized_path,
+                size=len(response.content),
+            )
+        return entry, response.content
+
+    async def upload_file(
+        self,
+        path: str,
+        content: bytes,
+        *,
+        rev: str,
+        autorename: bool = False,
+        strict_conflict: bool = True,
+        mute: bool = True,
+    ) -> DropboxEntry:
+        """Call Dropbox /2/files/upload using strict revision-locked update mode."""
+        normalized_path = _normalize_dropbox_api_path(path)
+        if not normalized_path:
+            raise DropboxError("Cannot upload empty Dropbox path.")
+        clean_rev = rev.strip()
+        if not clean_rev:
+            raise ValueError("rev must be a non-empty Dropbox revision string.")
+
+        api_arg = json.dumps(
+            {
+                "path": normalized_path,
+                "mode": {".tag": "update", "update": clean_rev},
+                "autorename": autorename,
+                "strict_conflict": strict_conflict,
+                "mute": mute,
+            },
+            ensure_ascii=True,
+        )
+        token_used = await self._ensure_access_token()
+        headers = {
+            "Authorization": f"Bearer {token_used}",
+            "Dropbox-API-Arg": api_arg,
+            "Content-Type": "application/octet-stream",
+        }
+        try:
+            response = await self._client.post(
+                f"{DROPBOX_CONTENT_BASE}/2/files/upload",
+                headers=headers,
+                content=content,
+            )
+            if response.status_code == 401 and self.has_refresh_credentials:
+                refreshed = await self._refresh_access_token(failed_token=token_used)
+                headers["Authorization"] = f"Bearer {refreshed}"
+                response = await self._client.post(
+                    f"{DROPBOX_CONTENT_BASE}/2/files/upload",
+                    headers=headers,
+                    content=content,
+                )
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            raise DropboxTransientError("Network error uploading Dropbox file.") from exc
+
+        if response.status_code == 409:
+            tag, summary = _extract_error_tag_and_summary(response)
+            raise DropboxConflictError(
+                f"Dropbox upload conflict at /2/files/upload: {summary or tag or '409'}."
+            )
+        self._raise_for_response(response, endpoint="/2/files/upload")
+
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise DropboxError("Dropbox /2/files/upload returned invalid JSON.") from exc
+        if not isinstance(payload, dict):
+            raise DropboxError("Dropbox /2/files/upload returned unexpected payload.")
+        return _parse_entry({".tag": "file", **payload})
 
     async def get_current_account(self) -> dict[str, str]:
         """Call Dropbox /2/users/get_current_account (requires account_info.read)."""
