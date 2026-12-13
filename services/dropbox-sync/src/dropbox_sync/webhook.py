@@ -172,15 +172,34 @@ def build_webhook_router(
 
     @router.get("/healthz")
     async def healthz() -> JSONResponse:
-        db_ok = store.ping()
+        try:
+            db_ok = store.ping()
+        except Exception:
+            db_ok = False
         if not db_ok:
-            raise HTTPException(status_code=503, detail="Database unavailable.")
+            return JSONResponse(
+                status_code=503,
+                content={"status": "degraded", "detail": "Database unavailable."},
+            )
+
+        summary = store.get_health_summary(
+            outbox_stuck_seconds=settings.outbox_stuck_seconds,
+            incident_recent_seconds=settings.incident_recent_seconds,
+        )
+        is_degraded = bool(summary["degraded"])
+        pending_jobs = int(summary["webhook_jobs"]["pending"]) + int(
+            summary["webhook_jobs"]["processing"]
+        )
         return JSONResponse(
-            status_code=200,
+            status_code=503 if is_degraded else 200,
             content={
-                "status": "ok",
+                "status": "degraded" if is_degraded else "ok",
                 "baseline_initialized": store.is_baseline_initialized(),
-                "pending_jobs": store.count_pending_jobs(),
+                "pending_jobs": pending_jobs,
+                "degraded_reasons": summary["degraded_reasons"],
+                "webhook_jobs": summary["webhook_jobs"],
+                "github_outbox": summary["github_outbox"],
+                "integrity_incidents": summary["integrity_incidents"],
             },
         )
 

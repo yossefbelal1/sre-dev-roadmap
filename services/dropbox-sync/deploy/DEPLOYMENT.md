@@ -103,10 +103,22 @@ sudo systemctl status dropbox-sync.service --no-pager
 
 ```bash
 curl -fsS http://127.0.0.1:8090/healthz
-# Expected: {"status":"ok","baseline_initialized":false,"pending_jobs":0}
+# Expected (200 OK when healthy, 503 Service Unavailable when degraded):
+# {"status":"ok","baseline_initialized":false,"pending_jobs":0,"degraded_reasons":[],...}
 
 curl -fsS "http://127.0.0.1:8090/webhooks/dropbox?challenge=health_probe_01"
 # Expected: health_probe_01
+```
+
+### Watchdog Timer (`dropbox-sync-watchdog.timer`)
+
+Install the optional periodic watchdog timer (Telegram operational alerting remains disabled unless `DROPBOX_SYNC_WATCHDOG_TELEGRAM_ENABLED=true` and `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` are set in `/etc/dropbox-sync/dropbox-sync.env`):
+
+```bash
+sudo cp /opt/dropbox-sync/repo/services/dropbox-sync/deploy/dropbox-sync-watchdog.service /etc/systemd/system/dropbox-sync-watchdog.service
+sudo cp /opt/dropbox-sync/repo/services/dropbox-sync/deploy/dropbox-sync-watchdog.timer /etc/systemd/system/dropbox-sync-watchdog.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now dropbox-sync-watchdog.timer
 ```
 
 ### HTTPS Reverse Proxy Requirement (Before Enabling Dropbox Webhook)

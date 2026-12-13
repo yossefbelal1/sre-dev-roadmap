@@ -12,6 +12,7 @@ from dropbox_sync.models import (
     ProcessingEvent,
     SanitizedProgressEvent,
     TrackedFile,
+    WatchdogAlertState,
     WebhookJob,
 )
 
@@ -29,5 +30,6 @@ __all__ = [
     "SyncStore",
     "TrackedFile",
     "UnauthorizedRebaselineError",
+    "WatchdogAlertState",
     "WebhookJob",
 ]
