@@ -19,10 +19,10 @@ The service reads only the public sanitized ledger. It does not mount or call Dr
 | Tool | Purpose |
 | --- | --- |
 | `get_current_progress` | Read decoded, field-filtered public progress. Private top-level fields and history are omitted. |
-| `update_progress` | Validate inputs and dispatch the existing workflow. `dry_run=true` validates and builds without committing or deploying. A real change additionally requires `confirm_update=true`; `Completed` requires `confirm_completed=true` plus a reachable public HTTPS evidence URL. |
+| `update_progress` | Validate inputs and dispatch the existing workflow. `dry_run=true` validates and builds without committing or deploying. A real change additionally requires `confirm_update=true`; `Completed` requires `confirm_completed=true` (and optional `evidence_url` values must pass public HTTPS allowlist/SSRF validation). |
 | `get_workflow_status` | Return recent run ID, status, conclusion, URL and timestamps. |
 
-`Not Started -> Completed` and `Blocked -> Completed` are rejected before dispatch. The existing Python validator remains authoritative and repeats the validation in Actions.
+`Blocked -> Completed` and direct `Completed` updates to `category == "module"` (as well as `applicable == false` items) are rejected before dispatch. The existing Python validator remains authoritative and repeats the validation in Actions.
 
 ## Health and runtime
 
@@ -42,3 +42,9 @@ Run validation tests with `pytest -q integrations/mcp/test_server.py` from this 
 ## Operational limits
 
 The OAuth authorization page uses a host-stored passphrase as a simple single-user gate. OAuth access tokens are short lived and in-memory; restart requires reconnecting. For multi-user or multi-replica production, replace the passphrase gate and in-memory OAuth store with a managed identity provider and shared token store. The GitHub credential is held only in the host secret manager and must be scoped to this repository.
+
+## Engineering review addendum (2026-12-12)
+
+- The server enforces separate `roadmap:read` and `roadmap:write` scopes at each tool entry point. `get_current_progress` and `get_workflow_status` require only read access; `update_progress` requires write access.
+- Evidence URL validation is HTTPS-only, uses approved hosts and port 443, resolves hostnames and rejects any non-global DNS answer. It does not make outbound requests or follow redirects, so it is SSRF resistant but does not establish link reachability. Tool output distinguishes `dispatch_accepted`, `in_progress`, `succeeded` and `failed`; only a verified completed workflow result is called successful.
+- OAuth state is in memory and the process enforces exactly one worker. Back up only the hosting secret values securely; OAuth registrations and grants cannot be backed up. A process restart requires the ChatGPT connection to reconnect and complete OAuth again. Configure one replica and one worker until a shared durable OAuth store is introduced.
