@@ -1,0 +1,30 @@
+[Unit]
+Description=SRE Dev Dropbox Sync Watchdog (Health Evaluation & Deduplicated Alerting)
+After=dropbox-sync.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=dropboxsync
+Group=dropboxsync
+WorkingDirectory=/opt/dropbox-sync
+EnvironmentFile=/etc/dropbox-sync/dropbox-sync.env
+StateDirectory=dropbox-sync
+StateDirectoryMode=0750
+ExecStart=/opt/dropbox-sync/.venv/bin/dropbox-sync --env-file /etc/dropbox-sync/dropbox-sync.env watchdog
+
+# Security hardening (least privilege, matching dropbox-sync.service)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/dropbox-sync
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dropbox-sync-watchdog

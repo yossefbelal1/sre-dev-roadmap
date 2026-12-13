@@ -20,6 +20,7 @@ from dropbox_sync.integrity import (
 )
 from dropbox_sync.logging_utils import configure_logging, scrub_text
 from dropbox_sync.models import DropboxEntry
+from dropbox_sync.watchdog import TelegramNotifier, run_watchdog
 
 
 def _load_env_file_defaults(env_file: Path) -> dict[str, str]:
@@ -83,6 +84,31 @@ def build_parser() -> argparse.ArgumentParser:
         "--secret",
         required=True,
         help="Authorization secret verified against DROPBOX_REBASELINE_SECRET.",
+    )
+
+    watchdog_parser = subparsers.add_parser(
+        "watchdog",
+        help=(
+            "Evaluate outbox/job/incident health, deduplicate alerts, "
+            "and optionally notify Telegram."
+        ),
+    )
+    watchdog_parser.add_argument(
+        "--fail-on-degraded",
+        action="store_true",
+        help="Exit with code 1 when health status is degraded (for monitoring probes).",
+    )
+    watchdog_parser.add_argument(
+        "--outbox-stuck-seconds",
+        type=float,
+        default=None,
+        help="Override DROPBOX_SYNC_OUTBOX_STUCK_SECONDS threshold.",
+    )
+    watchdog_parser.add_argument(
+        "--cooldown-seconds",
+        type=float,
+        default=None,
+        help="Override DROPBOX_SYNC_WATCHDOG_COOLDOWN_SECONDS deduplication window.",
     )
     return parser
 
@@ -158,20 +184,39 @@ async def _run_command(
     *,
     store: SyncStore | None = None,
     client: DropboxClient | None = None,
+    notifier: TelegramNotifier | None = None,
 ) -> dict[str, object]:
     owns_store = store is None
-    owns_client = client is None
+    owns_client = client is None and args.command != "watchdog"
     resolved_store = store or SyncStore(
         settings.db_path,
         folder_prefix=settings.dropbox_folder_prefix,
     )
-    resolved_client: DropboxClient = client or HttpxDropboxClient(
-        settings.dropbox_access_token,
-        app_key=settings.dropbox_app_key,
-        app_secret=settings.dropbox_app_secret,
-        refresh_token=settings.dropbox_refresh_token,
-    )
+    resolved_client: DropboxClient | None = client
+    if resolved_client is None and args.command != "watchdog":
+        resolved_client = HttpxDropboxClient(
+            settings.dropbox_access_token,
+            app_key=settings.dropbox_app_key,
+            app_secret=settings.dropbox_app_secret,
+            refresh_token=settings.dropbox_refresh_token,
+        )
     try:
+        if args.command == "watchdog":
+            stuck_override = getattr(args, "outbox_stuck_seconds", None)
+            cooldown_override = getattr(args, "cooldown_seconds", None)
+            if stuck_override is not None and stuck_override <= 0:
+                raise ValueError("--outbox-stuck-seconds must be greater than zero.")
+            if cooldown_override is not None and cooldown_override < 0:
+                raise ValueError("--cooldown-seconds must be greater than or equal to zero.")
+            return await run_watchdog(
+                resolved_store,
+                settings,
+                notifier=notifier,
+                outbox_stuck_seconds=stuck_override,
+                cooldown_seconds=cooldown_override,
+            )
+
+        assert resolved_client is not None
         if args.command == "preflight":
             return await run_preflight(resolved_client, resolved_store, settings)
 
@@ -239,6 +284,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     print(json.dumps(result, ensure_ascii=True))
+    if (
+        args.command == "watchdog"
+        and getattr(args, "fail_on_degraded", False)
+        and result.get("status") == "degraded"
+    ):
+        return 1
     return 0
 
 

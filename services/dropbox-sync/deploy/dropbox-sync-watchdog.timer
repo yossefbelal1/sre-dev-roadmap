@@ -1,0 +1,12 @@
+[Unit]
+Description=Run SRE Dev Dropbox Sync Watchdog every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Persistent=true
+Unit=dropbox-sync-watchdog.service
+
+[Install]
+WantedBy=timers.target

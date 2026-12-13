@@ -18,6 +18,7 @@ IncidentType = Literal[
     "unexpected_baseline_mismatch",
 ]
 IncidentSeverity = Literal["high", "critical"]
+WatchdogStatus = Literal["healthy", "degraded"]
 
 
 class DropboxEntry(BaseModel):
@@ -182,4 +183,19 @@ class GitHubOutboxItem(BaseModel):
     last_error: str | None = None
     dispatched_at: datetime | None = None
     created_at: datetime
+    updated_at: datetime
+
+
+class WatchdogAlertState(BaseModel):
+    """Persisted deduplication and cooldown state for watchdog alerts."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    alert_key: str
+    status: WatchdogStatus
+    fingerprint: str
+    last_alert_at: datetime | None = None
+    last_recovered_at: datetime | None = None
+    last_evaluated_at: datetime
+    consecutive_degraded_runs: int = 0
     updated_at: datetime

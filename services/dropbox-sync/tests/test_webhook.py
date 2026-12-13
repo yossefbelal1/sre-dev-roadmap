@@ -228,8 +228,86 @@ async def test_post_webhook_rejects_invalid_json_or_schema(
 async def test_healthz_endpoint(http_client: httpx.AsyncClient) -> None:
     response = await http_client.get("/healthz")
     assert response.status_code == 200
-    assert response.json() == {
-        "status": "ok",
-        "baseline_initialized": False,
-        "pending_jobs": 0,
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["baseline_initialized"] is False
+    assert data["pending_jobs"] == 0
+    assert data["degraded_reasons"] == []
+    assert data["webhook_jobs"] == {
+        "pending": 0,
+        "processing": 0,
+        "completed": 0,
+        "failed": 0,
+        "dead_letter": 0,
     }
+    assert data["github_outbox"] == {
+        "pending": 0,
+        "dispatched": 0,
+        "dead_letter": 0,
+        "oldest_pending_age_seconds": None,
+        "stuck_pending": 0,
+        "stuck_threshold_seconds": 300.0,
+    }
+    assert data["integrity_incidents"] == {
+        "total": 0,
+        "unacknowledged": 0,
+        "recent": 0,
+        "recent_window_seconds": 86400.0,
+        "latest_at": None,
+        "latest_kind": None,
+        "latest_severity": None,
+    }
+
+
+async def test_healthz_returns_503_when_degraded_and_sanitizes_incident_paths(
+    http_client: httpx.AsyncClient,
+    sync_store: SyncStore,
+) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from dropbox_sync.models import IntegrityIncident
+
+    job, _ = sync_store.enqueue_webhook_job("deliv-fail", ["dbid:1"], "sha-fail")
+    sync_store.fail_job(job.id, "Baseline not initialized")
+
+    secret_path = "/documents/progress updates/2026-12-12-sensitive-name.md"
+    incident = IntegrityIncident(
+        incident_type="historical_modified",
+        severity="critical",
+        path_lower=secret_path,
+        file_id="id:secret-1",
+        expected_rev="rev-1",
+        observed_rev="rev-2",
+        details=f"Modified {secret_path}",
+        alert_payload_json=f'{{"path":"{secret_path}"}}',
+        created_at=datetime.now(timezone.utc) - timedelta(seconds=30),
+    )
+    sync_store.commit_sync_batch(incidents=[incident])
+
+    response = await http_client.get("/healthz")
+    assert response.status_code == 503
+    data = response.json()
+    assert data["status"] == "degraded"
+    assert data["baseline_initialized"] is False
+    assert data["pending_jobs"] == 0
+    assert set(data["degraded_reasons"]) == {
+        "webhook_jobs_failed",
+        "integrity_incidents_unacknowledged",
+    }
+    assert data["webhook_jobs"]["failed"] == 1
+    assert data["integrity_incidents"]["total"] == 1
+    assert data["integrity_incidents"]["unacknowledged"] == 1
+    assert data["integrity_incidents"]["latest_kind"] == "historical_modified"
+    assert data["integrity_incidents"]["latest_severity"] == "critical"
+    assert secret_path not in response.text
+
+
+async def test_healthz_returns_503_when_db_ping_fails(
+    http_client: httpx.AsyncClient,
+    sync_store: SyncStore,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sync_store, "ping", lambda: False)
+    response = await http_client.get("/healthz")
+    assert response.status_code == 503
+    assert response.json() == {"status": "degraded", "detail": "Database unavailable."}

@@ -17,12 +17,19 @@ from dropbox_sync.models import (
     IntegrityIncident,
     ProcessingEvent,
     TrackedFile,
+    WatchdogAlertState,
     WebhookJob,
 )
 
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _ensure_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
 
 
 def _to_iso(dt: datetime) -> str:
@@ -176,10 +183,24 @@ CREATE INDEX IF NOT EXISTS idx_github_outbox_state_next
     ON github_outbox(dispatch_state, next_attempt_at, id);
 """
 
+_MIGRATION_V4_SQL = """
+CREATE TABLE IF NOT EXISTS watchdog_alert_state (
+    alert_key TEXT PRIMARY KEY,
+    status TEXT NOT NULL CHECK (status IN ('healthy', 'degraded')),
+    fingerprint TEXT NOT NULL,
+    last_alert_at TEXT,
+    last_recovered_at TEXT,
+    last_evaluated_at TEXT NOT NULL,
+    consecutive_degraded_runs INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);
+"""
+
 _MIGRATIONS: tuple[tuple[int, str, str], ...] = (
     (1, "initial_dropbox_sync_schema", _MIGRATION_V1_SQL),
     (2, "add_incident_key_idempotency", _MIGRATION_V2_SQL),
     (3, "add_github_outbox", _MIGRATION_V3_SQL),
+    (4, "add_watchdog_alert_state", _MIGRATION_V4_SQL),
 )
 
 
@@ -1131,3 +1152,240 @@ class SyncStore:
             if updated is None:
                 raise RuntimeError("Failed to reload updated outbox item.")
             return self._row_to_outbox_item(updated)
+
+    def _row_to_watchdog_alert_state(self, row: sqlite3.Row) -> WatchdogAlertState:
+        return WatchdogAlertState(
+            alert_key=str(row["alert_key"]),
+            status=str(row["status"]),  # type: ignore[arg-type]
+            fingerprint=str(row["fingerprint"]),
+            last_alert_at=(_from_iso(str(row["last_alert_at"])) if row["last_alert_at"] else None),
+            last_recovered_at=(
+                _from_iso(str(row["last_recovered_at"])) if row["last_recovered_at"] else None
+            ),
+            last_evaluated_at=_from_iso(str(row["last_evaluated_at"])),
+            consecutive_degraded_runs=int(row["consecutive_degraded_runs"]),
+            updated_at=_from_iso(str(row["updated_at"])),
+        )
+
+    def _collect_stuck_outbox_ids(
+        self,
+        *,
+        outbox_stuck_seconds: float,
+        now_dt: datetime,
+    ) -> tuple[list[int], float | None]:
+        rows = self._conn.execute(
+            "SELECT id, created_at FROM github_outbox "
+            "WHERE dispatch_state = 'pending' ORDER BY id ASC;"
+        ).fetchall()
+        if not rows:
+            return [], None
+
+        ages: list[float] = []
+        stuck_ids: list[int] = []
+        for row in rows:
+            age = max(0.0, (now_dt - _from_iso(str(row["created_at"]))).total_seconds())
+            ages.append(age)
+            if age >= outbox_stuck_seconds:
+                stuck_ids.append(int(row["id"]))
+        return stuck_ids, round(max(ages), 3)
+
+    def _collect_unacknowledged_incident_rows(self) -> list[sqlite3.Row]:
+        rebaseline_row = self._conn.execute(
+            "SELECT MAX(created_at) AS latest_rebaseline FROM rebaseline_audit;"
+        ).fetchone()
+        latest_rebaseline_raw = (
+            str(rebaseline_row["latest_rebaseline"])
+            if rebaseline_row is not None and rebaseline_row["latest_rebaseline"] is not None
+            else None
+        )
+        rows = self._conn.execute(
+            "SELECT id, incident_type, severity, created_at "
+            "FROM integrity_incidents ORDER BY id ASC;"
+        ).fetchall()
+        if latest_rebaseline_raw is None:
+            return rows
+        cutoff_dt = _from_iso(latest_rebaseline_raw)
+        return [row for row in rows if _from_iso(str(row["created_at"])) > cutoff_dt]
+
+    def get_health_summary(
+        self,
+        *,
+        outbox_stuck_seconds: float = 300.0,
+        incident_recent_seconds: float = 86400.0,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Return a sanitized read-only health summary across jobs, outbox, and incidents."""
+        now_dt = _ensure_utc(now or _utc_now())
+        with self._lock:
+            job_counts: dict[str, int] = {
+                "pending": 0,
+                "processing": 0,
+                "completed": 0,
+                "failed": 0,
+                "dead_letter": 0,
+            }
+            for row in self._conn.execute(
+                "SELECT status, COUNT(*) AS cnt FROM webhook_jobs GROUP BY status;"
+            ).fetchall():
+                status_key = str(row["status"])
+                if status_key in job_counts:
+                    job_counts[status_key] = int(row["cnt"])
+
+            outbox_counts: dict[str, int] = {
+                "pending": 0,
+                "dispatched": 0,
+                "dead_letter": 0,
+            }
+            for row in self._conn.execute(
+                "SELECT dispatch_state, COUNT(*) AS cnt FROM github_outbox GROUP BY dispatch_state;"
+            ).fetchall():
+                state_key = str(row["dispatch_state"])
+                if state_key in outbox_counts:
+                    outbox_counts[state_key] = int(row["cnt"])
+
+            stuck_ids, oldest_pending_age = self._collect_stuck_outbox_ids(
+                outbox_stuck_seconds=outbox_stuck_seconds,
+                now_dt=now_dt,
+            )
+
+            all_incidents = self._conn.execute(
+                "SELECT id, incident_type, severity, created_at "
+                "FROM integrity_incidents ORDER BY id ASC;"
+            ).fetchall()
+            unack_rows = self._collect_unacknowledged_incident_rows()
+            recent_cutoff = now_dt - timedelta(seconds=max(0.0, incident_recent_seconds))
+            recent_count = sum(
+                1 for row in all_incidents if _from_iso(str(row["created_at"])) >= recent_cutoff
+            )
+
+            latest_row = all_incidents[-1] if all_incidents else None
+            latest_at = str(latest_row["created_at"]) if latest_row is not None else None
+            latest_kind = str(latest_row["incident_type"]) if latest_row is not None else None
+            latest_severity = str(latest_row["severity"]) if latest_row is not None else None
+
+            degraded_reasons: list[str] = []
+            if job_counts["failed"] > 0:
+                degraded_reasons.append("webhook_jobs_failed")
+            if job_counts["dead_letter"] > 0:
+                degraded_reasons.append("webhook_jobs_dead_letter")
+            if outbox_counts["dead_letter"] > 0:
+                degraded_reasons.append("github_outbox_dead_letter")
+            if len(stuck_ids) > 0:
+                degraded_reasons.append("github_outbox_stuck_pending")
+            if len(unack_rows) > 0:
+                degraded_reasons.append("integrity_incidents_unacknowledged")
+
+            return {
+                "degraded": bool(degraded_reasons),
+                "degraded_reasons": degraded_reasons,
+                "webhook_jobs": job_counts,
+                "github_outbox": {
+                    "pending": outbox_counts["pending"],
+                    "dispatched": outbox_counts["dispatched"],
+                    "dead_letter": outbox_counts["dead_letter"],
+                    "oldest_pending_age_seconds": oldest_pending_age,
+                    "stuck_pending": len(stuck_ids),
+                    "stuck_threshold_seconds": outbox_stuck_seconds,
+                },
+                "integrity_incidents": {
+                    "total": len(all_incidents),
+                    "unacknowledged": len(unack_rows),
+                    "recent": recent_count,
+                    "recent_window_seconds": incident_recent_seconds,
+                    "latest_at": latest_at,
+                    "latest_kind": latest_kind,
+                    "latest_severity": latest_severity,
+                },
+            }
+
+    def get_degraded_item_ids(
+        self,
+        *,
+        outbox_stuck_seconds: float = 300.0,
+        now: datetime | None = None,
+    ) -> dict[str, list[int]]:
+        """Return sorted non-sensitive IDs of degraded jobs, outbox rows, and incidents."""
+        now_dt = _ensure_utc(now or _utc_now())
+        with self._lock:
+            failed_job_ids = [
+                int(r["id"])
+                for r in self._conn.execute(
+                    "SELECT id FROM webhook_jobs WHERE status = 'failed' ORDER BY id ASC;"
+                ).fetchall()
+            ]
+            dead_job_ids = [
+                int(r["id"])
+                for r in self._conn.execute(
+                    "SELECT id FROM webhook_jobs WHERE status = 'dead_letter' ORDER BY id ASC;"
+                ).fetchall()
+            ]
+            dead_outbox_ids = [
+                int(r["id"])
+                for r in self._conn.execute(
+                    "SELECT id FROM github_outbox WHERE dispatch_state = 'dead_letter' "
+                    "ORDER BY id ASC;"
+                ).fetchall()
+            ]
+            stuck_outbox_ids, _ = self._collect_stuck_outbox_ids(
+                outbox_stuck_seconds=outbox_stuck_seconds,
+                now_dt=now_dt,
+            )
+            unack_incident_ids = [
+                int(r["id"]) for r in self._collect_unacknowledged_incident_rows()
+            ]
+            return {
+                "webhook_failed_ids": failed_job_ids,
+                "webhook_dead_letter_ids": dead_job_ids,
+                "outbox_dead_letter_ids": dead_outbox_ids,
+                "outbox_stuck_ids": stuck_outbox_ids,
+                "unacknowledged_incident_ids": unack_incident_ids,
+            }
+
+    def get_watchdog_alert_state(
+        self,
+        alert_key: str = "dropbox_sync_watchdog",
+    ) -> WatchdogAlertState | None:
+        """Fetch persisted watchdog alert deduplication state, if present."""
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM watchdog_alert_state WHERE alert_key = ?;",
+                (alert_key,),
+            ).fetchone()
+            return self._row_to_watchdog_alert_state(row) if row is not None else None
+
+    def upsert_watchdog_alert_state(self, state: WatchdogAlertState) -> WatchdogAlertState:
+        """Insert or update persisted watchdog alert deduplication state atomically."""
+        with self._transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO watchdog_alert_state (
+                    alert_key, status, fingerprint, last_alert_at, last_recovered_at,
+                    last_evaluated_at, consecutive_degraded_runs, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(alert_key) DO UPDATE SET
+                    status = excluded.status,
+                    fingerprint = excluded.fingerprint,
+                    last_alert_at = excluded.last_alert_at,
+                    last_recovered_at = excluded.last_recovered_at,
+                    last_evaluated_at = excluded.last_evaluated_at,
+                    consecutive_degraded_runs = excluded.consecutive_degraded_runs,
+                    updated_at = excluded.updated_at;
+                """,
+                (
+                    state.alert_key,
+                    state.status,
+                    state.fingerprint,
+                    _to_iso(state.last_alert_at) if state.last_alert_at else None,
+                    _to_iso(state.last_recovered_at) if state.last_recovered_at else None,
+                    _to_iso(state.last_evaluated_at),
+                    state.consecutive_degraded_runs,
+                    _to_iso(state.updated_at),
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM watchdog_alert_state WHERE alert_key = ?;",
+                (state.alert_key,),
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("Failed to reload watchdog_alert_state row.")
+            return self._row_to_watchdog_alert_state(row)

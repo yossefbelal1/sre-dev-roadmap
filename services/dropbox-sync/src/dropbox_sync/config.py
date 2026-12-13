@@ -17,6 +17,9 @@ DEFAULT_GITHUB_REPOSITORY = "yossefbelal1/sre-dev-roadmap"
 DEFAULT_GITHUB_WORKFLOW_ID = "update-progress.yml"
 DEFAULT_GITHUB_WORKFLOW_REF = "main"
 DEFAULT_GITHUB_API_BASE = "https://api.github.com"
+DEFAULT_OUTBOX_STUCK_SECONDS = 300.0
+DEFAULT_WATCHDOG_COOLDOWN_SECONDS = 900.0
+DEFAULT_INCIDENT_RECENT_SECONDS = 86400.0
 
 _VALID_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
@@ -54,6 +57,27 @@ def _parse_positive_float(raw: str, name: str) -> float:
     return value
 
 
+def _parse_non_negative_float(raw: str, name: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a number.") from exc
+    if value < 0:
+        raise ValueError(f"{name} must be greater than or equal to zero.")
+    return value
+
+
+def _parse_bool(raw: str, name: str, *, default: bool = False) -> bool:
+    normalized = raw.strip().lower()
+    if not normalized:
+        return default
+    if normalized in {"true", "1", "yes", "on"}:
+        return True
+    if normalized in {"false", "0", "no", "off"}:
+        return False
+    raise ValueError(f"{name} must be a boolean ('true' or 'false').")
+
+
 @dataclass(frozen=True)
 class SyncSettings:
     """Validated settings loaded from environment variables."""
@@ -74,6 +98,12 @@ class SyncSettings:
     github_workflow_id: str = DEFAULT_GITHUB_WORKFLOW_ID
     github_workflow_ref: str = DEFAULT_GITHUB_WORKFLOW_REF
     github_api_base: str = DEFAULT_GITHUB_API_BASE
+    outbox_stuck_seconds: float = DEFAULT_OUTBOX_STUCK_SECONDS
+    watchdog_cooldown_seconds: float = DEFAULT_WATCHDOG_COOLDOWN_SECONDS
+    incident_recent_seconds: float = DEFAULT_INCIDENT_RECENT_SECONDS
+    watchdog_telegram_enabled: bool = False
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
 
     def __post_init__(self) -> None:
         normalized_prefix = normalize_folder_prefix(self.dropbox_folder_prefix)
@@ -84,6 +114,12 @@ class SyncSettings:
             raise ValueError("dropbox_worker_poll_seconds must be positive.")
         if self.max_markdown_bytes <= 0:
             raise ValueError("max_markdown_bytes must be positive.")
+        if self.outbox_stuck_seconds <= 0:
+            raise ValueError("outbox_stuck_seconds must be positive.")
+        if self.watchdog_cooldown_seconds < 0:
+            raise ValueError("watchdog_cooldown_seconds must be non-negative.")
+        if self.incident_recent_seconds <= 0:
+            raise ValueError("incident_recent_seconds must be positive.")
         level = self.log_level.upper().strip()
         if level not in _VALID_LOG_LEVELS:
             raise ValueError(f"Unsupported LOG_LEVEL: {self.log_level!r}")
@@ -120,6 +156,15 @@ class SyncSettings:
         """Return whether outbound GitHub workflow_dispatch forwarding is configured."""
         return bool(self.github_token.strip() and self.github_repository.strip())
 
+    @property
+    def watchdog_telegram_configured(self) -> bool:
+        """Return whether watchdog Telegram alerting is explicitly enabled and configured."""
+        return bool(
+            self.watchdog_telegram_enabled
+            and self.telegram_bot_token.strip()
+            and self.telegram_chat_id.strip()
+        )
+
     def configured_secrets(self) -> tuple[str, ...]:
         """Return non-empty secret strings for log scrubbing."""
         return tuple(
@@ -130,6 +175,7 @@ class SyncSettings:
                 self.dropbox_access_token,
                 self.dropbox_rebaseline_secret,
                 self.github_token,
+                self.telegram_bot_token,
             )
             if secret
         )
@@ -193,6 +239,31 @@ class SyncSettings:
             source.get("GITHUB_API_BASE", DEFAULT_GITHUB_API_BASE).strip().rstrip("/")
             or DEFAULT_GITHUB_API_BASE
         )
+        outbox_stuck_seconds = _parse_positive_float(
+            source.get("DROPBOX_SYNC_OUTBOX_STUCK_SECONDS", str(DEFAULT_OUTBOX_STUCK_SECONDS)),
+            "DROPBOX_SYNC_OUTBOX_STUCK_SECONDS",
+        )
+        watchdog_cooldown_seconds = _parse_non_negative_float(
+            source.get(
+                "DROPBOX_SYNC_WATCHDOG_COOLDOWN_SECONDS",
+                str(DEFAULT_WATCHDOG_COOLDOWN_SECONDS),
+            ),
+            "DROPBOX_SYNC_WATCHDOG_COOLDOWN_SECONDS",
+        )
+        incident_recent_seconds = _parse_positive_float(
+            source.get(
+                "DROPBOX_SYNC_INCIDENT_RECENT_SECONDS",
+                str(DEFAULT_INCIDENT_RECENT_SECONDS),
+            ),
+            "DROPBOX_SYNC_INCIDENT_RECENT_SECONDS",
+        )
+        watchdog_telegram_enabled = _parse_bool(
+            source.get("DROPBOX_SYNC_WATCHDOG_TELEGRAM_ENABLED", "false"),
+            "DROPBOX_SYNC_WATCHDOG_TELEGRAM_ENABLED",
+            default=False,
+        )
+        telegram_bot_token = source.get("TELEGRAM_BOT_TOKEN", "").strip()
+        telegram_chat_id = source.get("TELEGRAM_CHAT_ID", "").strip()
 
         return cls(
             dropbox_app_key=app_key,
@@ -211,4 +282,10 @@ class SyncSettings:
             github_workflow_id=github_workflow_id,
             github_workflow_ref=github_workflow_ref,
             github_api_base=github_api_base,
+            outbox_stuck_seconds=outbox_stuck_seconds,
+            watchdog_cooldown_seconds=watchdog_cooldown_seconds,
+            incident_recent_seconds=incident_recent_seconds,
+            watchdog_telegram_enabled=watchdog_telegram_enabled,
+            telegram_bot_token=telegram_bot_token,
+            telegram_chat_id=telegram_chat_id,
         )
