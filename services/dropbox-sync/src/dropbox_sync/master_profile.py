@@ -15,12 +15,16 @@ from dropbox_sync.models import SanitizedProgressEvent
 
 logger = logging.getLogger("dropbox_sync.master_profile")
 
-DEFAULT_MASTER_PROFILE_PATH = "/Documents/Private-Learning-Profile.md"
+INTENDED_MASTER_PROFILE_PATH = "/Documents/Youssef-Kamel-DevOps-Master-Profile.md"
 DROPBOX_CONTENT_HASH_BLOCK_SIZE = 4 * 1024 * 1024
 
 
 class MasterProfileError(RuntimeError):
     """Base error for Master Profile append and verification operations."""
+
+
+class MasterProfilePathError(MasterProfileError, ValueError):
+    """Raised when configured Master Profile path is missing, malformed, or unintended."""
 
 
 class MasterProfileConflictError(MasterProfileError):
@@ -125,6 +129,39 @@ def build_appended_master_profile_bytes(
     return updated_bytes, event_key, False
 
 
+def _normalize_dropbox_md_path(path: str, *, field_name: str) -> str:
+    if not isinstance(path, str) or not path.strip():
+        raise MasterProfilePathError(f"{field_name} must be a non-empty Dropbox Markdown path.")
+    if "\x00" in path or "\\" in path or any(ord(ch) < 32 for ch in path):
+        raise MasterProfilePathError(
+            f"{field_name} contains invalid characters or backslashes: {path!r}."
+        )
+    segments = path.strip().lstrip("/").split("/")
+    if any(seg in {"", ".", ".."} for seg in segments):
+        raise MasterProfilePathError(
+            f"{field_name} contains empty or path-traversal segments: {path!r}."
+        )
+    filename = segments[-1]
+    if not filename.lower().endswith(".md") or len(filename) <= 3:
+        raise MasterProfilePathError(f"{field_name} must point to a .md Markdown file: {path!r}.")
+    return "/" + "/".join(segments)
+
+
+def validate_master_profile_path(
+    profile_path: str,
+    *,
+    expected_path: str = INTENDED_MASTER_PROFILE_PATH,
+) -> str:
+    """Validate an explicit profile_path against the intended Dropbox Master Profile path."""
+    canonical = _normalize_dropbox_md_path(profile_path, field_name="profile_path")
+    expected_canonical = _normalize_dropbox_md_path(expected_path, field_name="expected_path")
+    if canonical.lower() != expected_canonical.lower():
+        raise MasterProfilePathError(
+            f"Refusing profile_path {canonical!r}: must match intended path {expected_canonical!r}."
+        )
+    return canonical
+
+
 class MasterProfileWriter:
     """Revision-aware append-only writer for Dropbox Master Profile with verification."""
 
@@ -132,13 +169,17 @@ class MasterProfileWriter:
         self,
         client: DropboxReadWriteClient,
         *,
-        profile_path: str = DEFAULT_MASTER_PROFILE_PATH,
+        profile_path: str,
+        expected_profile_path: str = INTENDED_MASTER_PROFILE_PATH,
         max_conflict_retries: int = 3,
     ) -> None:
         if max_conflict_retries < 1:
             raise ValueError("max_conflict_retries must be >= 1.")
         self._client = client
-        self._profile_path = profile_path
+        self._profile_path = validate_master_profile_path(
+            profile_path,
+            expected_path=expected_profile_path,
+        )
         self._max_conflict_retries = max_conflict_retries
 
     @property

@@ -17,7 +17,9 @@ from dropbox_sync.dropbox_client import (
 )
 from dropbox_sync.master_profile import (
     DROPBOX_CONTENT_HASH_BLOCK_SIZE,
+    INTENDED_MASTER_PROFILE_PATH,
     MasterProfileConflictError,
+    MasterProfilePathError,
     MasterProfileVerificationError,
     MasterProfileWriter,
     build_event_key,
@@ -54,7 +56,7 @@ def _make_event(
 class FakeReadWriteDropboxClient:
     """In-memory mock implementing DropboxReadWriteClient with revision-lock semantics."""
 
-    path_display: str = "/Documents/Private-Learning-Profile.md"
+    path_display: str = INTENDED_MASTER_PROFILE_PATH
     file_id: str = "id:master-profile-001"
     rev: str = "rev-001"
     content: bytes = b"# Master Profile\n\n## Section 1\nHistorical record intact.\n"
@@ -170,7 +172,7 @@ def test_compute_dropbox_content_hash_single_and_multi_block() -> None:
 async def test_successful_append_and_post_upload_verification() -> None:
     client = FakeReadWriteDropboxClient()
     original_bytes = client.content
-    writer = MasterProfileWriter(client)
+    writer = MasterProfileWriter(client, profile_path=INTENDED_MASTER_PROFILE_PATH)
     event = _make_event(evidence_url="https://github.com/yossefbelal1/Hivebox/pull/6")
 
     result = await writer.append_progress_event(event)
@@ -193,7 +195,7 @@ async def test_successful_append_and_post_upload_verification() -> None:
 @pytest.mark.asyncio
 async def test_duplicate_event_prevented_idempotently() -> None:
     client = FakeReadWriteDropboxClient()
-    writer = MasterProfileWriter(client)
+    writer = MasterProfileWriter(client, profile_path=INTENDED_MASTER_PROFILE_PATH)
     event = _make_event()
 
     first = await writer.append_progress_event(event)
@@ -211,7 +213,11 @@ async def test_duplicate_event_prevented_idempotently() -> None:
 @pytest.mark.asyncio
 async def test_revision_conflict_exhausts_retries() -> None:
     client = FakeReadWriteDropboxClient(always_conflict=True)
-    writer = MasterProfileWriter(client, max_conflict_retries=3)
+    writer = MasterProfileWriter(
+        client,
+        profile_path=INTENDED_MASTER_PROFILE_PATH,
+        max_conflict_retries=3,
+    )
 
     with pytest.raises(MasterProfileConflictError, match="Exceeded max_conflict_retries"):
         await writer.append_progress_event(_make_event())
@@ -226,7 +232,11 @@ async def test_concurrent_modification_already_recorded_returns_idempotently() -
     marker = build_event_marker(build_event_key(event))
     concurrent_chunk = f"\n<!-- concurrent -->\n{marker}\n### Already written\n".encode()
     client = FakeReadWriteDropboxClient(concurrent_append_on_first_upload=concurrent_chunk)
-    writer = MasterProfileWriter(client, max_conflict_retries=3)
+    writer = MasterProfileWriter(
+        client,
+        profile_path=INTENDED_MASTER_PROFILE_PATH,
+        max_conflict_retries=3,
+    )
 
     result = await writer.append_progress_event(event)
 
@@ -241,7 +251,11 @@ async def test_recovery_after_concurrent_unrelated_edit_conflict() -> None:
     concurrent_note = b"\n### Unrelated Concurrent Note\nDo not lose this line.\n"
     client = FakeReadWriteDropboxClient(concurrent_append_on_first_upload=concurrent_note)
     original_prefix = client.content
-    writer = MasterProfileWriter(client, max_conflict_retries=3)
+    writer = MasterProfileWriter(
+        client,
+        profile_path=INTENDED_MASTER_PROFILE_PATH,
+        max_conflict_retries=3,
+    )
     event = _make_event(item_id="m2-python-libs-recall", status="In Progress")
 
     result = await writer.append_progress_event(event)
@@ -260,7 +274,7 @@ async def test_failed_upload_propagates_without_verification() -> None:
     client = FakeReadWriteDropboxClient(
         fail_upload_with=DropboxTransientError("Dropbox upload failed (503)")
     )
-    writer = MasterProfileWriter(client)
+    writer = MasterProfileWriter(client, profile_path=INTENDED_MASTER_PROFILE_PATH)
 
     with pytest.raises(DropboxTransientError, match="503"):
         await writer.append_progress_event(_make_event())
@@ -275,22 +289,26 @@ async def test_failed_post_upload_verification_cases() -> None:
     # Case 1: Post-download returns tampered bytes
     c1 = FakeReadWriteDropboxClient(corrupt_post_download_bytes=b"tampered payload")
     with pytest.raises(MasterProfileVerificationError, match="do not match uploaded"):
-        await MasterProfileWriter(c1).append_progress_event(event)
+        await MasterProfileWriter(
+            c1, profile_path=INTENDED_MASTER_PROFILE_PATH
+        ).append_progress_event(event)
 
     # Case 2: Post-download metadata rev fails to advance / mismatches upload rev
     c2 = FakeReadWriteDropboxClient()
     c2.corrupt_post_download_entry = DropboxEntry(
         entry_type="file",
-        name="Private-Learning-Profile.md",
-        path_lower="/documents/private-learning-profile.md",
-        path_display="/Documents/Private-Learning-Profile.md",
+        name="Youssef-Kamel-DevOps-Master-Profile.md",
+        path_lower="/documents/youssef-kamel-devops-master-profile.md",
+        path_display=INTENDED_MASTER_PROFILE_PATH,
         file_id="id:master-profile-001",
         rev="rev-001",
         content_hash=None,
         size=10,
     )
     with pytest.raises(MasterProfileVerificationError, match="rev mismatch"):
-        await MasterProfileWriter(c2).append_progress_event(event)
+        await MasterProfileWriter(
+            c2, profile_path=INTENDED_MASTER_PROFILE_PATH
+        ).append_progress_event(event)
 
     # Case 3: Post-download reports wrong file_id identity
     c3 = FakeReadWriteDropboxClient()
@@ -302,7 +320,7 @@ async def test_failed_post_upload_verification_cases() -> None:
         c3.download_calls += 1
         bad = DropboxEntry(
             entry_type="file",
-            name="Private-Learning-Profile.md",
+            name="Youssef-Kamel-DevOps-Master-Profile.md",
             path_lower=c3.path_display.lower(),
             path_display=c3.path_display,
             file_id="id:different-file-999",
@@ -314,7 +332,52 @@ async def test_failed_post_upload_verification_cases() -> None:
 
     c3.download_file_with_metadata = _bad_identity_download  # type: ignore[method-assign]
     with pytest.raises(MasterProfileVerificationError, match="identity changed"):
-        await MasterProfileWriter(c3).append_progress_event(event)
+        await MasterProfileWriter(
+            c3, profile_path=INTENDED_MASTER_PROFILE_PATH
+        ).append_progress_event(event)
+
+
+def test_writer_requires_explicit_validated_master_profile_path() -> None:
+    client = FakeReadWriteDropboxClient()
+
+    # Must require explicit profile_path (no silent default)
+    with pytest.raises(TypeError):
+        MasterProfileWriter(client)  # type: ignore[call-arg]
+
+    # Must reject accidental writes to arbitrary, placeholder, or progress-update markdown files
+    for wrong_path in (
+        "",
+        "   ",
+        "/Documents/other.md",
+        "/Documents/Private-Learning-Profile.md",
+        "/Documents/Progress Updates/2026-12-13-update.md",
+        "/Documents/../Youssef-Kamel-DevOps-Master-Profile.md",
+        "\\Documents\\Youssef-Kamel-DevOps-Master-Profile.md",
+        "/Documents/Youssef-Kamel-DevOps-Master-Profile.txt",
+    ):
+        with pytest.raises(MasterProfilePathError):
+            MasterProfileWriter(client, profile_path=wrong_path)
+
+    # Rejects mismatch even when an explicit isolated test path is configured
+    with pytest.raises(MasterProfilePathError):
+        MasterProfileWriter(
+            client,
+            profile_path="/Documents/other-temp.md",
+            expected_profile_path="/Documents/_isolated_temp_test.md",
+        )
+
+    # Accepts intended path (case-insensitive) and explicit matching isolated temp paths
+    prod_writer = MasterProfileWriter(
+        client, profile_path="/documents/youssef-kamel-devops-master-profile.md"
+    )
+    assert prod_writer.profile_path == "/documents/youssef-kamel-devops-master-profile.md"
+
+    isolated_writer = MasterProfileWriter(
+        FakeReadWriteDropboxClient(path_display="/Documents/_isolated_temp_test.md"),
+        profile_path="/Documents/_isolated_temp_test.md",
+        expected_profile_path="/Documents/_isolated_temp_test.md",
+    )
+    assert isolated_writer.profile_path == "/Documents/_isolated_temp_test.md"
 
 
 @pytest.mark.asyncio
