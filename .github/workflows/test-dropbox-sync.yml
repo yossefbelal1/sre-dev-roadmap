@@ -42,7 +42,7 @@ jobs:
         run: |
           python scripts/privacy_guard.py
           python scripts/update_progress.py --validate-only
-          python scripts/test_progress_scripts.py
+          pytest -v scripts/test_progress_scripts.py scripts/test_notify_telegram.py
 
       - name: Run formatting and lint checks
         run: |

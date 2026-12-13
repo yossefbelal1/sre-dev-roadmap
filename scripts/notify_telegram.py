@@ -9,34 +9,68 @@ content for Telegram HTML mode, and never leaks secrets.
 
 from __future__ import annotations
 
+import contextlib
 import html
 import json
 import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 TELEGRAM_MAX_TEXT = 4096
 DEFAULT_PROGRESS_PATH = Path(__file__).resolve().parent.parent / "static" / "data" / "progress.json"
+DEFAULT_MAX_ATTEMPTS = 4
+DEFAULT_BASE_BACKOFF_SECONDS = 1.0
+DEFAULT_MAX_BACKOFF_SECONDS = 16.0
+DEFAULT_MAX_RETRY_AFTER_SECONDS = 30.0
+RETRYABLE_HTTP_STATUS_CODES = frozenset({408, 429})
 
 _SECRET_SCRUB_PATTERNS = (
+    re.compile(r"(?<=api\.telegram\.org/bot)[^/\s]+"),
     re.compile(r"\b\d{6,}:[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"\bsl\.[A-Za-z0-9._\-]{12,}"),
 )
 
+_LAST_SEND_ATTEMPTS = 0
+
+
+class TelegramDeliveryError(RuntimeError):
+    """Sanitized Telegram delivery failure carrying non-secret diagnostics."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        http_status: int | None = None,
+        error_class: str = "DeliveryError",
+        attempts: int = 1,
+        retryable: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.http_status = http_status
+        self.error_class = error_class
+        self.attempts = attempts
+        self.retryable = retryable
+
 
 def scrub_notification_text(text: str, extra_secrets: tuple[str, ...] = ()) -> str:
     """Redact bot tokens or credential patterns before formatting or logging."""
     cleaned = text
     for secret in extra_secrets:
-        if secret:
-            cleaned = cleaned.replace(secret, "[REDACTED]")
+        if not secret:
+            continue
+        cleaned = cleaned.replace(secret, "[REDACTED]")
+        stripped = secret.strip()
+        if stripped and stripped != secret:
+            cleaned = cleaned.replace(stripped, "[REDACTED]")
     for pattern in _SECRET_SCRUB_PATTERNS:
         cleaned = pattern.sub("[REDACTED]", cleaned)
     return cleaned
@@ -49,7 +83,7 @@ def _esc(value: object) -> str:
 
 def _js_math_round(value: float) -> int:
     """Match JavaScript Math.round() behavior used by the Dashboard TypeScript metrics."""
-    return int(math.floor(value + 0.5))
+    return math.floor(value + 0.5)
 
 
 def _is_section_satisfied(item: dict[str, Any]) -> bool:
@@ -237,11 +271,14 @@ def _next_recommended_step(
     cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
     cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
 
-    # Priority 1: Active supporting practical recall lab / checkpoint (e.g. Python DevOps Libraries Recall Lab)
+    # Priority 1: Active supporting practical recall lab / checkpoint
     for it in items:
-        if it.get("category") in {"supporting", "topic", "lab"} and it.get("status") == "In Progress":
-            if cur_num is None or _module_number(str(it.get("id", ""))) in (None, cur_num):
-                return f"{it.get('title')} ({it.get('status')})"
+        if (
+            it.get("category") in {"supporting", "topic", "lab"}
+            and it.get("status") == "In Progress"
+            and (cur_num is None or _module_number(str(it.get("id", ""))) in (None, cur_num))
+        ):
+            return f"{it.get('title')} ({it.get('status')})"
 
     # Priority 2: Quiz Completed / Studied sections waiting for Adaptive Section Assessment or answer review
     for it in cur_sections:
@@ -504,6 +541,75 @@ def build_telegram_message(
     )
 
 
+def _is_retryable_http_status(code: int) -> bool:
+    return code in RETRYABLE_HTTP_STATUS_CODES or 500 <= code < 600
+
+
+def _extract_retry_after_seconds(
+    exc: urllib.error.HTTPError,
+    max_retry_after_seconds: float,
+) -> float | None:
+    """Parse bounded Retry-After seconds from HTTP header or Telegram JSON body."""
+    headers = getattr(exc, "headers", None)
+    if headers is not None and hasattr(headers, "get"):
+        raw_header = headers.get("Retry-After")
+        if raw_header is not None:
+            try:
+                parsed_header = float(str(raw_header).strip())
+            except ValueError:
+                parsed_header = math.nan
+            if math.isfinite(parsed_header) and parsed_header >= 0:
+                return min(parsed_header, max_retry_after_seconds)
+
+    if hasattr(exc, "read"):
+        try:
+            body_raw = exc.read()
+        except OSError:
+            body_raw = b""
+        if body_raw:
+            body_text = (
+                body_raw.decode("utf-8", errors="replace")
+                if isinstance(body_raw, bytes)
+                else str(body_raw)
+            )
+            try:
+                body_json = json.loads(body_text)
+            except json.JSONDecodeError:
+                body_json = None
+            if isinstance(body_json, dict):
+                params = body_json.get("parameters")
+                if isinstance(params, dict):
+                    retry_after = params.get("retry_after")
+                    if (
+                        isinstance(retry_after, (int, float))
+                        and not isinstance(retry_after, bool)
+                        and math.isfinite(float(retry_after))
+                        and float(retry_after) >= 0
+                    ):
+                        return min(float(retry_after), max_retry_after_seconds)
+    return None
+
+
+def _compute_retry_delay(
+    *,
+    attempt: int,
+    http_status: int | None,
+    exc: BaseException,
+    base_backoff_seconds: float,
+    max_backoff_seconds: float,
+    max_retry_after_seconds: float,
+) -> float:
+    exp_delay = min(
+        max(0.0, base_backoff_seconds) * (2 ** max(0, attempt - 1)),
+        max(0.0, max_backoff_seconds),
+    )
+    if http_status == 429 and isinstance(exc, urllib.error.HTTPError):
+        retry_after = _extract_retry_after_seconds(exc, max(0.0, max_retry_after_seconds))
+        if retry_after is not None:
+            return retry_after
+    return exp_delay
+
+
 def send_telegram_message(
     *,
     bot_token: str,
@@ -511,9 +617,20 @@ def send_telegram_message(
     text: str,
     parse_mode: str = "HTML",
     timeout_seconds: float = 15.0,
+    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+    base_backoff_seconds: float = DEFAULT_BASE_BACKOFF_SECONDS,
+    max_backoff_seconds: float = DEFAULT_MAX_BACKOFF_SECONDS,
+    max_retry_after_seconds: float = DEFAULT_MAX_RETRY_AFTER_SECONDS,
+    sleep_fn: Callable[[float], None] | None = None,
 ) -> dict[str, Any]:
-    """Post an HTML-formatted message to Telegram Bot API sendMessage."""
-    url = f"https://api.telegram.org/bot{bot_token.strip()}/sendMessage"
+    """Post an HTML-formatted message to Telegram Bot API with bounded retries."""
+    global _LAST_SEND_ATTEMPTS
+    token = bot_token.strip()
+    secret_tuple = (bot_token, token) if token != bot_token else (bot_token,)
+    attempts_limit = max(1, max_attempts)
+    sleeper = sleep_fn if sleep_fn is not None else time.sleep
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload_obj: dict[str, Any] = {
         "chat_id": chat_id.strip(),
         "text": text[:TELEGRAM_MAX_TEXT],
@@ -523,56 +640,301 @@ def send_telegram_message(
         payload_obj["parse_mode"] = parse_mode
 
     payload = json.dumps(payload_obj, ensure_ascii=True).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
+    _LAST_SEND_ATTEMPTS = 0
+
+    for attempt in range(1, attempts_limit + 1):
+        _LAST_SEND_ATTEMPTS = attempt
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+                raw_status = getattr(resp, "status", None)
+                if raw_status is None and hasattr(resp, "getcode"):
+                    raw_status = resp.getcode()
+                http_status = int(raw_status) if isinstance(raw_status, int) else 200
+                raw_resp = resp.read().decode("utf-8", errors="replace")
+                try:
+                    parsed = json.loads(raw_resp)
+                except json.JSONDecodeError:
+                    raise TelegramDeliveryError(
+                        "Telegram API returned invalid JSON response.",
+                        http_status=http_status,
+                        error_class="InvalidJSONResponse",
+                        attempts=attempt,
+                        retryable=False,
+                    ) from None
+                if not isinstance(parsed, dict) or not parsed.get("ok"):
+                    raise TelegramDeliveryError(
+                        "Telegram API returned non-ok response.",
+                        http_status=http_status,
+                        error_class="NonOkResponse",
+                        attempts=attempt,
+                        retryable=False,
+                    )
+                return parsed
+        except urllib.error.HTTPError as exc:
+            code = int(exc.code)
+            retryable = _is_retryable_http_status(code)
+            delay = 0.0
+            if retryable and attempt < attempts_limit:
+                delay = _compute_retry_delay(
+                    attempt=attempt,
+                    http_status=code,
+                    exc=exc,
+                    base_backoff_seconds=base_backoff_seconds,
+                    max_backoff_seconds=max_backoff_seconds,
+                    max_retry_after_seconds=max_retry_after_seconds,
+                )
+            with contextlib.suppress(OSError):
+                exc.close()
+            if not retryable or attempt >= attempts_limit:
+                raise TelegramDeliveryError(
+                    f"Telegram API HTTP error: status={code} (attempts={attempt})",
+                    http_status=code,
+                    error_class=f"HTTPError_{code}",
+                    attempts=attempt,
+                    retryable=retryable,
+                ) from None
+            sleeper(delay)
+        except urllib.error.URLError as exc:
+            safe_reason = scrub_notification_text(str(exc.reason), secret_tuple)
+            if attempt >= attempts_limit:
+                raise TelegramDeliveryError(
+                    f"Telegram API network error after {attempt} attempt(s): {safe_reason}",
+                    http_status=None,
+                    error_class="URLError",
+                    attempts=attempt,
+                    retryable=True,
+                ) from None
+            delay = _compute_retry_delay(
+                attempt=attempt,
+                http_status=None,
+                exc=exc,
+                base_backoff_seconds=base_backoff_seconds,
+                max_backoff_seconds=max_backoff_seconds,
+                max_retry_after_seconds=max_retry_after_seconds,
+            )
+            sleeper(delay)
+        except (TimeoutError, OSError) as exc:
+            safe_err = scrub_notification_text(str(exc), secret_tuple)
+            err_cls = type(exc).__name__
+            if attempt >= attempts_limit:
+                raise TelegramDeliveryError(
+                    f"Telegram API transport error ({err_cls}) after {attempt} attempt(s): {safe_err}",
+                    http_status=None,
+                    error_class=err_cls,
+                    attempts=attempt,
+                    retryable=True,
+                ) from None
+            delay = _compute_retry_delay(
+                attempt=attempt,
+                http_status=None,
+                exc=exc,
+                base_backoff_seconds=base_backoff_seconds,
+                max_backoff_seconds=max_backoff_seconds,
+                max_retry_after_seconds=max_retry_after_seconds,
+            )
+            sleeper(delay)
+
+    raise TelegramDeliveryError(
+        "Telegram API delivery exhausted retry budget.",
+        http_status=None,
+        error_class="RetryExhausted",
+        attempts=attempts_limit,
+        retryable=True,
     )
+
+
+def build_operational_summary(
+    *,
+    outcome: str,
+    job_status: str,
+    item_id: str,
+    status: str,
+    dry_run: bool,
+    attempts: int,
+    http_status: int | None = None,
+    error_class: str | None = None,
+    extra_secrets: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Create a sanitized operational summary record safe for logs and GITHUB_STEP_SUMMARY."""
+    return {
+        "outcome": scrub_notification_text(outcome, extra_secrets),
+        "job_status": scrub_notification_text(job_status.strip() or "unknown", extra_secrets),
+        "mode": "dry_run" if dry_run else "live",
+        "item_id": scrub_notification_text(item_id.strip() or "unknown", extra_secrets),
+        "target_status": scrub_notification_text(status.strip() or "unknown", extra_secrets),
+        "attempts": attempts,
+        "http_status": http_status,
+        "error_class": (
+            scrub_notification_text(error_class, extra_secrets) if error_class else None
+        ),
+    }
+
+
+def format_step_summary_markdown(summary: dict[str, Any]) -> str:
+    """Render a sanitized Markdown summary block for GITHUB_STEP_SUMMARY."""
+    http_val = summary["http_status"] if summary.get("http_status") is not None else "n/a"
+    err_val = summary["error_class"] if summary.get("error_class") else "none"
+    lines = [
+        "### Telegram Notification Summary",
+        "",
+        f"- **Outcome:** `{summary['outcome']}`",
+        f"- **Upstream Job Status:** `{summary['job_status']}`",
+        f"- **Mode:** `{summary['mode']}`",
+        f"- **Target:** `{summary['item_id']}` -> `{summary['target_status']}`",
+        f"- **Attempts:** `{summary['attempts']}`",
+        f"- **HTTP Status:** `{http_val}`",
+        f"- **Error Class:** `{err_val}`",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_github_step_summary(
+    summary: dict[str, Any],
+    summary_path: str | Path | None = None,
+) -> bool:
+    """Append sanitized operational summary to GITHUB_STEP_SUMMARY when configured."""
+    raw_path = (
+        str(summary_path).strip()
+        if summary_path is not None
+        else os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    )
+    if not raw_path:
+        return False
+    target = Path(raw_path)
     try:
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-            raw_resp = resp.read().decode("utf-8", errors="replace")
-            parsed = json.loads(raw_resp)
-            if not isinstance(parsed, dict) or not parsed.get("ok"):
-                raise RuntimeError("Telegram API returned non-ok response.")
-            return parsed
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"Telegram API HTTP error: status={exc.code}") from None
-    except urllib.error.URLError as exc:
-        safe_reason = scrub_notification_text(str(exc.reason), (bot_token,))
-        raise RuntimeError(f"Telegram API network error: {safe_reason}") from None
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a", encoding="utf-8") as fh:
+            fh.write(format_step_summary_markdown(summary))
+        return True
+    except OSError as exc:
+        print(
+            f"[TELEGRAM WARN] Failed to write GITHUB_STEP_SUMMARY: {type(exc).__name__}",
+            file=sys.stderr,
+        )
+        return False
+
+
+def _emit_summary(summary: dict[str, Any]) -> None:
+    print(f"[TELEGRAM SUMMARY] {json.dumps(summary, sort_keys=True)}")
+    write_github_step_summary(summary)
 
 
 def main() -> int:
+    global _LAST_SEND_ATTEMPTS
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not bot_token or not chat_id:
-        print("[TELEGRAM SKIPPED] TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured.")
-        return 0
+    secrets = tuple(
+        s for s in (bot_token, chat_id if len(chat_id) >= 6 else "") if s
+    )
+
+    job_status = os.environ.get("JOB_STATUS", "failure")
+    item_id = os.environ.get("INPUT_ITEM_ID", "")
+    status = os.environ.get("INPUT_STATUS", "")
+    evidence_url = os.environ.get("INPUT_EVIDENCE_URL", "")
+    dry_run = os.environ.get("INPUT_DRY_RUN", "false").strip().lower() == "true"
 
     raw_progress_path = os.environ.get("PROGRESS_JSON_PATH", "").strip()
     progress_path = Path(raw_progress_path) if raw_progress_path else DEFAULT_PROGRESS_PATH
     progress_data = load_progress_snapshot(progress_path)
 
-    dry_run = os.environ.get("INPUT_DRY_RUN", "false").strip().lower() == "true"
     message = build_telegram_message(
-        job_status=os.environ.get("JOB_STATUS", "failure"),
-        item_id=os.environ.get("INPUT_ITEM_ID", ""),
-        status=os.environ.get("INPUT_STATUS", ""),
-        evidence_url=os.environ.get("INPUT_EVIDENCE_URL", ""),
+        job_status=job_status,
+        item_id=item_id,
+        status=status,
+        evidence_url=evidence_url,
         dry_run=dry_run,
         workflow_url=os.environ.get("WORKFLOW_URL", ""),
         dashboard_url=os.environ.get("DASHBOARD_URL", ""),
         progress_data=progress_data,
     )
+
+    if dry_run:
+        summary = build_operational_summary(
+            outcome="skipped_dry_run",
+            job_status=job_status,
+            item_id=item_id,
+            status=status,
+            dry_run=True,
+            attempts=0,
+            extra_secrets=secrets,
+        )
+        print(
+            "[TELEGRAM SKIPPED] Dry-run mode enabled; "
+            f"formatted preview ({len(message)} chars) without sending."
+        )
+        _emit_summary(summary)
+        return 0
+
+    if not bot_token or not chat_id:
+        summary = build_operational_summary(
+            outcome="skipped_unconfigured",
+            job_status=job_status,
+            item_id=item_id,
+            status=status,
+            dry_run=False,
+            attempts=0,
+            extra_secrets=secrets,
+        )
+        print("[TELEGRAM SKIPPED] TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured.")
+        _emit_summary(summary)
+        return 0
+
+    _LAST_SEND_ATTEMPTS = 0
     try:
         send_telegram_message(bot_token=bot_token, chat_id=chat_id, text=message)
+    except TelegramDeliveryError as exc:
+        safe_msg = scrub_notification_text(str(exc), secrets)
+        summary = build_operational_summary(
+            outcome="failed",
+            job_status=job_status,
+            item_id=item_id,
+            status=status,
+            dry_run=False,
+            attempts=exc.attempts,
+            http_status=exc.http_status,
+            error_class=exc.error_class,
+            extra_secrets=secrets,
+        )
+        _emit_summary(summary)
+        print(f"[TELEGRAM ERROR] {safe_msg}", file=sys.stderr)
+        return 1
     except RuntimeError as exc:
-        safe_msg = scrub_notification_text(str(exc), (bot_token,))
+        safe_msg = scrub_notification_text(str(exc), secrets)
+        summary = build_operational_summary(
+            outcome="failed",
+            job_status=job_status,
+            item_id=item_id,
+            status=status,
+            dry_run=False,
+            attempts=max(1, _LAST_SEND_ATTEMPTS),
+            http_status=None,
+            error_class=type(exc).__name__,
+            extra_secrets=secrets,
+        )
+        _emit_summary(summary)
         print(f"[TELEGRAM ERROR] {safe_msg}", file=sys.stderr)
         return 1
 
+    summary = build_operational_summary(
+        outcome="sent",
+        job_status=job_status,
+        item_id=item_id,
+        status=status,
+        dry_run=False,
+        attempts=max(1, _LAST_SEND_ATTEMPTS),
+        http_status=200,
+        error_class=None,
+        extra_secrets=secrets,
+    )
     print("[TELEGRAM OK] Workflow notification delivered.")
+    _emit_summary(summary)
     return 0
 
 

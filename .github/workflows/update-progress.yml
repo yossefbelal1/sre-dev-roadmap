@@ -41,9 +41,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
@@ -53,6 +51,12 @@ jobs:
   update_and_deploy:
     name: Validate, Update Progress, Build & Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    outputs:
+      committed_sha: ${{ steps.commit_push.outputs.committed_sha }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -113,6 +117,7 @@ jobs:
           test -f build/sre-dev/index.html
 
       - name: Commit & push validated progress.json
+        id: commit_push
         if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         env:
           INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
@@ -128,6 +133,7 @@ jobs:
           git commit -m "chore(progress): update ${INPUT_ITEM_ID} -> ${INPUT_STATUS} [skip ci]"
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "committed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Configure GitHub Pages
         if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
@@ -144,13 +150,29 @@ jobs:
         if: ${{ inputs.dry_run != true && github.event.inputs.dry_run != 'true' }}
         uses: actions/deploy-pages@v4
 
+  notify_telegram:
+    name: Send Telegram Notification
+    needs: update_and_deploy
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout target progress snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update_and_deploy.outputs.committed_sha || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Send Telegram notification (if configured)
-        if: always()
-        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          JOB_STATUS: ${{ job.status }}
+          JOB_STATUS: ${{ needs.update_and_deploy.result }}
           INPUT_ITEM_ID: ${{ github.event.inputs.item_id }}
           INPUT_STATUS: ${{ github.event.inputs.status }}
           INPUT_EVIDENCE_URL: ${{ github.event.inputs.evidence_url }}
