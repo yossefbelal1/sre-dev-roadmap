@@ -165,6 +165,9 @@ class OAuthState:
         self.refresh[replacement] = RefreshToken(token=replacement, client_id=client_id, scopes=granted, expires_at=int(time.time() + 30 * 24 * 3600))
         self.refresh_resources[replacement] = self.refresh_resources.pop(refresh_token.token, None)
         self.access[access].resource = self.refresh_resources[replacement]
+        old_access = self.refresh_access.pop(refresh_token.token, None)
+        if old_access:
+            self.access_refresh.pop(old_access, None)
         self.access_refresh[access] = replacement
         self.refresh_access[replacement] = access
         return OAuthToken(access_token=access, token_type="Bearer", expires_in=3600, refresh_token=replacement, scope=" ".join(granted))
@@ -228,7 +231,7 @@ def _safe_public_payload(document: dict[str, Any]) -> dict[str, Any]:
         raise ProgressValidationError("Progress ledger schema is invalid")
     items = []
     for item in document["items"]:
-        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not isinstance(item.get("status"), str):
             raise ProgressValidationError("Progress ledger contains an invalid item")
         safe_item = {key: item[key] for key in PUBLIC_ITEM_FIELDS if key in item}
         encoded = json.dumps(safe_item, ensure_ascii=False)
@@ -420,8 +423,8 @@ async def update_progress(
             },
         }
         started = datetime.now(timezone.utc)
-        target = f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/dispatches"
-        dispatched = await client.post(target, headers=_github_headers(), json=body, timeout=15)
+        dispatch_url = f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/dispatches"
+        dispatched = await client.post(dispatch_url, headers=_github_headers(), json=body, timeout=15)
         if dispatched.status_code != 204:
             LOG.warning("workflow_dispatch rejected status=%s", dispatched.status_code)
             raise RuntimeError(f"GitHub rejected workflow dispatch with HTTP {dispatched.status_code}")

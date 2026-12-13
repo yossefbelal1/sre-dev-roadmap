@@ -625,6 +625,8 @@ async def test_oauth_refresh_rotation_expiry_and_revoke():
     rotated = await state.exchange_refresh_token(client, await state.load_refresh_token(client, old_refresh), [])
     assert rotated.refresh_token != old_refresh
     assert await state.load_refresh_token(client, old_refresh) is None
+    assert old_refresh not in state.refresh_access
+    assert token.access_token not in state.access_refresh
     assert await state.load_access_token(rotated.access_token) is not None
     await state.revoke_token(await state.load_refresh_token(client, rotated.refresh_token))
     assert await state.load_refresh_token(client, rotated.refresh_token) is None
@@ -880,3 +882,8 @@ async def test_update_progress_policy_rejections_before_dispatch(monkeypatch):
             confirm_completed=True,
             confirm_update=True,
         )
+
+
+def test_safe_public_payload_rejects_item_missing_status():
+    with pytest.raises(server.ProgressValidationError, match="invalid item"):
+        server._safe_public_payload({"project": "sre-dev-roadmap", "items": [{"id": "module-01"}]})
