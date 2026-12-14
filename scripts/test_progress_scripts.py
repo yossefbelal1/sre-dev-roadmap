@@ -631,6 +631,48 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertIn("Python Fundamentals", next_step)
         self.assertNotIn("Python DevOps Libraries Integrated Practical Lab", next_step)
 
+    def test_track_b_labs_do_not_block_track_a_module_2_completion(self) -> None:
+        doc = copy.deepcopy(self.base_doc)
+        module_spec = doc["completion_manifest"]["modules"]["module-02"]
+
+        # Close only the official Track A sections, quiz, and interview.
+        for section_id in module_spec["official_sections"]:
+            section = next(i for i in doc["items"] if i["id"] == section_id)
+            if section["status"] not in {"Reviewed", "Completed"}:
+                doc = update_progress.apply_update(
+                    doc,
+                    item_id=section_id,
+                    status="Reviewed",
+                    evidence_url="",
+                    notes=f"Completed the official adaptive review for {section_id}.",
+                    confirm_completed=False,
+                    actor="tester",
+                    run_id=f"m2-{section_id}",
+                    source="workflow_dispatch",
+                    now_utc=self.now,
+                )
+
+        for gate_id in ("quiz-m2", "interview-m2"):
+            doc = update_progress.apply_update(
+                doc,
+                item_id=gate_id,
+                status="Completed",
+                evidence_url="",
+                notes=f"Completed official Track A gate {gate_id}.",
+                confirm_completed=True,
+                actor="tester",
+                run_id=f"m2-{gate_id}",
+                source="workflow_dispatch",
+                now_utc=self.now,
+            )
+
+        items_by_id = {item["id"]: item for item in doc["items"]}
+        self.assertEqual(items_by_id["module-02"]["status"], "Completed")
+        self.assertEqual(items_by_id["m2-linux-tools-rca"]["status"], "Needs Review")
+        self.assertEqual(items_by_id["m2-bash-healthcheck-lab"]["status"], "Not Started")
+        self.assertEqual(items_by_id["m2-api-security-inspector"]["status"], "In Progress")
+        self.assertEqual(items_by_id["gate-r0"]["status"], "Not Started")
+
     def test_adaptive_section_assessment_metadata_and_90_percent_gate(self) -> None:
         doc = copy.deepcopy(self.base_doc)
         sec = next(i for i in doc["items"] if i["id"] == "sec-2-1")
