@@ -18,8 +18,8 @@ import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 | Dimension | What It Measures | Baseline State (`2026-12-12`) | Strict Rule |
 | --- | --- | --- | --- |
 | **1. Roadmap Content Status** | Documentation updates published in local site | `P0 Done` · `P1-A Done` · `P1-B Done` · `P2 Done` | Site updates never convert into study progress. |
-| **2. Learning Progress (Track A)** | Official `devopsroadmap.io` deliverables | M1 `Needs Review` · M2 `In Progress` · M3-M7 `Not Started` | Measured only against official modules/quizzes/HiveBox. |
-| **3. Engineering Readiness (Track B)** | Operational SRE Dev extensions | M1 Gate `Needs Review` · M2 Operational Proof `In Progress` · M3-M7 `Not Started` | Never attributed to Original Roadmap; never lowered for our personal bar. |
+| **2. Learning Progress (Track A)** | Official `devopsroadmap.io` deliverables | M1 `Completed` · M2 `In Progress` · M3-M7 `Not Started` | Measured only against official modules/quizzes/HiveBox. |
+| **3. Engineering Readiness (Track B)** | Operational SRE Dev extensions | M1 Extension `Needs Review` · M2 Operational Proof `In Progress` (Python libraries lab Completed; remaining drills open) · M3-M7 `Not Started` | Never attributed to Original Roadmap; never lowered for our personal bar. |
 | **4. Skill Mastery & Evidence** | Runnable commands, PRs, failing+passing test logs, RCA notes, ADRs | Evidenced only where verified (`Watched != Completed`) | Unverified watching or tutorial notes remain activity, not mastery. |
 | **5. Production Experience** | Live user-facing production operations & on-call ownership | `0 years` (labs & portfolio baseline) | Stated honestly on CVs and interviews without inflations. |
 
@@ -29,8 +29,8 @@ import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 
 | Item | Learner Status | Track & Origin | Evidence & Clarification |
 | --- | --- | --- | --- |
-| **Module 1 Coursework (1.1–1.7 & Final Quiz)** | <StatusBadge status="Needs Review" /> | <SourceBadge type="original" /> | Sections 1.1–1.7 studied; checkpoints 1.6 (`6/8`), 1.7 (`5/5`), and Final Quiz (`20/20`) recorded. Closure remains `Needs Review` until Module 1 Interview Questions review + short Track B AI gate note are documented. |
-| **HiveBox Phase 1 (Repo & Kanban Setup)** | <StatusBadge status="Needs Review" /> | <SourceBadge type="original" /> | Public repo `yossefbelal1/Hivebox` verified live (`main` ruleset, `README.md`, `TODO.md`, GitHub Project #2 Kanban, PRs #25 & #27, 3 senseBox IDs). Tracked independently as `Needs Review` solely due to `fork: false`. |
+| **Module 1 Coursework (1.1–1.7, Quiz, Interview & Lab)** | <StatusBadge status="Completed" /> | <SourceBadge type="original" /> | Original Module 1 closure confirmed in the Dropbox Master Profile: Sections 1.1–1.7, Quiz, Interview Questions, practical lab, and HiveBox Phase 1 functional work are Completed. The separate Track B Extension 1.1 and `fork: false` repository governance note remain `Needs Review`; neither downgrades the original Module 1 status. |
+| **HiveBox Phase 1 (Repo & Kanban Setup)** | <StatusBadge status="Completed" /> | <SourceBadge type="original" /> | Functional Phase 1 work is Completed. The repository `fork: false` governance discrepancy remains a separate `Needs Review` note and does not block the functional phase or Module 1 closure. |
 
 ---
 
@@ -51,7 +51,7 @@ import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 ## 4. Module 2 Granular Topic Audit (`Track A` vs. `Track B`)
 
 - **Track A — Official Module 2 Requirements:** Python Fundamentals (`2.1`), Dev Tools (`2.2`), Git Basics (`2.3`), Linux Fundamentals (`2.4`), Common Tools (`2.5`), Bash Scripting (`2.6`), Docker Fundamentals & CLI (`2.7–2.8`), Official Quiz, HiveBox Phase 2 (`CLI v0.0.1`), and Official Interview Questions. *(Docker Compose is explicitly excluded from Official 2.8).*
-- **Track B — SRE Dev Operational Extensions (Non-Official):** HTTP/DNS/REST/JSON fundamentals, Python 6-library integrated recall (`venv, pip, json, requests, os, subprocess`), 8 Linux/Network RCA scenarios, Day-1 Operational Security, **`Bash Health Check Script`** (`Required SRE Dev Practice`), and `Python System Inspector`. Passing our internal **Gate R0** requires both Track A and Track B proofs without mislabeling Track B as official original syllabus.
+- **Track B — SRE Dev Operational Extensions (Non-Official):** HTTP/DNS/REST/JSON fundamentals, Python DevOps Libraries integrated practical lab (`os, json, subprocess, requests`) — Completed 2026-12-13 with 10/10 unit tests passing; this evidence does not claim independent `venv`/`pip` mastery., 8 Linux/Network RCA scenarios, Day-1 Operational Security, **`Bash Health Check Script`** (`Required SRE Dev Practice`), and `Python System Inspector`. Passing our internal **Gate R0** requires both Track A and Track B proofs without mislabeling Track B as official original syllabus.
 
 ---
 
