@@ -271,7 +271,22 @@ def _next_recommended_step(
     cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
     cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
 
-    # Priority 1: Active supporting practical recall lab / checkpoint
+    # Prioritize the official curriculum before optional Track B work.
+    for it in cur_sections:
+        if it.get("status") == "Quiz Completed":
+            return f"Review Adaptive Section Assessment answers for {it.get('title')}"
+    for it in cur_sections:
+        if it.get("status") == "Studied":
+            return f"Complete Adaptive Section Assessment for {it.get('title')}"
+    for it in cur_sections:
+        if it.get("status") == "In Progress":
+            return f"{it.get('title')} (Official Section - In Progress)"
+    for preferred in ("Needs Review", "Not Started"):
+        for it in cur_sections:
+            if it.get("status") == preferred:
+                return f"{it.get('title')} ({it.get('status')})"
+
+    # Only recommend Track B supporting work after outstanding official section reviews.
     for it in items:
         if (
             it.get("category") in {"supporting", "topic", "lab"}
@@ -280,26 +295,7 @@ def _next_recommended_step(
         ):
             return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 2: Quiz Completed / Studied sections waiting for Adaptive Section Assessment or answer review
-    for it in cur_sections:
-        if it.get("status") == "Quiz Completed":
-            return f"Review Adaptive Section Assessment answers for {it.get('title')}"
-    for it in cur_sections:
-        if it.get("status") == "Studied":
-            return f"Complete Adaptive Section Assessment for {it.get('title')}"
-
-    # Priority 3: Active In Progress official Section in current module
-    for it in cur_sections:
-        if it.get("status") == "In Progress":
-            return f"{it.get('title')} (Official Section - In Progress)"
-
-    # Priority 4: Remaining official Needs Review / Not Started sections in current module
-    for preferred in ("Needs Review", "Not Started"):
-        for it in cur_sections:
-            if it.get("status") == preferred:
-                return f"{it.get('title')} ({it.get('status')})"
-
-    # Priority 4: Unfinished module gates or R0
+    # Unfinished official module gates or R0.
     for gate_id in ("quiz-m2", "interview-m2", "interview-m1", "hivebox-phase-1", "gate-r0", "hivebox-phase-3", "module-03"):
         for it in items:
             if it.get("id") == gate_id and it.get("status") != "Completed":
