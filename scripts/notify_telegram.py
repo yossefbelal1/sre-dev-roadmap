@@ -235,8 +235,9 @@ def _latest_confirmed_achievement(data: dict[str, Any]) -> str:
     for entry in reversed(history):
         if entry.get("new_status") == "Completed":
             item_id = str(entry.get("item_id", ""))
-            title = str(items_by_id.get(item_id, {}).get("title") or item_id)
-            ts = str(entry.get("timestamp", ""))[:10]
+            completed_item = items_by_id.get(item_id, {})
+            title = str(completed_item.get("title") or item_id)
+            ts = str(completed_item.get("completion_date") or entry.get("timestamp", "")[:10])
             return f"{title} ({ts})" if ts else title
 
     # Fallback: completed item with completion_date
@@ -375,11 +376,7 @@ def build_progress_dashboard_message(
 
         if target_item and target_item.get("category") == "section":
             section_label = str(target_item.get("title") or stage_label)
-            topic_label = (
-                str(active_supporting.get("title"))
-                if active_supporting
-                else str(target_item.get("track") or "Official Section")
-            )
+            topic_label = str(target_item.get("track") or "Official Section")
         else:
             section_label = (
                 str(active_sec.get("title"))
