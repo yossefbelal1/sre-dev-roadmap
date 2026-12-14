@@ -2098,10 +2098,11 @@
         ],
         "module_quiz": "quiz-m1",
         "module_interview": "interview-m1",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-1",
+        "official_practical_labs": [],
+        "extension_labs": [
           "lab-m1"
-        ],
-        "hivebox_phase": "hivebox-phase-1"
+        ]
       },
       "module-02": {
         "official_sections": [
@@ -2123,13 +2124,14 @@
         ],
         "module_quiz": "quiz-m2",
         "module_interview": "interview-m2",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-2",
+        "official_practical_labs": [],
+        "extension_labs": [
           "m2-python-libs-recall",
           "m2-linux-tools-rca",
           "m2-bash-healthcheck-lab",
           "m2-api-security-inspector"
-        ],
-        "hivebox_phase": "hivebox-phase-2"
+        ]
       },
       "module-03": {
         "official_sections": [
@@ -2147,10 +2149,11 @@
         ],
         "module_quiz": "quiz-m3",
         "module_interview": "interview-m3",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-3",
+        "official_practical_labs": [],
+        "extension_labs": [
           "lab-m3"
-        ],
-        "hivebox_phase": "hivebox-phase-3"
+        ]
       },
       "module-04": {
         "official_sections": [
@@ -2168,10 +2171,11 @@
         ],
         "module_quiz": "quiz-m4",
         "module_interview": "interview-m4",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-4",
+        "official_practical_labs": [],
+        "extension_labs": [
           "lab-m4"
-        ],
-        "hivebox_phase": "hivebox-phase-4"
+        ]
       },
       "module-05": {
         "official_sections": [
@@ -2189,10 +2193,11 @@
         ],
         "module_quiz": "quiz-m5",
         "module_interview": "interview-m5",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-5",
+        "official_practical_labs": [],
+        "extension_labs": [
           "lab-m5"
-        ],
-        "hivebox_phase": "hivebox-phase-5"
+        ]
       },
       "module-06": {
         "official_sections": [
@@ -2210,10 +2215,11 @@
         ],
         "module_quiz": "quiz-m6",
         "module_interview": "interview-m6",
-        "practical_labs": [
+        "hivebox_phase": "hivebox-phase-6",
+        "official_practical_labs": [],
+        "extension_labs": [
           "lab-m6"
-        ],
-        "hivebox_phase": "hivebox-phase-6"
+        ]
       },
       "module-07": {
         "official_sections": [
@@ -2227,8 +2233,9 @@
         ],
         "module_quiz": null,
         "module_interview": "interview-m7",
-        "practical_labs": [],
-        "hivebox_phase": "hivebox-phase-7"
+        "hivebox_phase": "hivebox-phase-7",
+        "official_practical_labs": [],
+        "extension_labs": []
       }
     }
   }
