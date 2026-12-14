@@ -8,7 +8,7 @@ toc_max_heading_level: 3
 
 import {SourceBadge, StatusBadge} from '@site/src/components/SreDev/Badges';
 
-> **Documented Learning Baseline Date:** `2026-12-14` (derived from `Youssef-Kamel-DevOps-Master-Profile.md`, Dropbox `Progress Updates/`, and live GitHub inspection of [`yossefbelal1/Hivebox`](https://github.com/yossefbelal1/Hivebox)).  
+> **Documented Learning Baseline Date:** `2026-12-14` (derived from `Youssef-Kamel-DevOps-Master-Profile.md`, Dropbox `Progress Updates/`, and live GitHub inspection of [`yossefbelal1/Hivebox`](https://github.com/yossefbelal1/Hivebox)).
 > **Critical Correction:** Delivering `P0`–`P2` documentation updates completes **Roadmap Content Status** on this website — it does **NOT** mark `Module 1`, `Module 2`, or any `M3–M7` module as learned or mastered.
 
 ---
