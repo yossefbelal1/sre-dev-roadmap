@@ -68,7 +68,7 @@ The official learning baseline remains:
 - Module 2 official quiz/interview and remaining section reviews: still open.
 - Modules 3–7: **Not Started**.
 
-## 4. Confirmed structural issue: Track A and Track B closure gates
+## 4. Resolved structural issue: Track A and Track B closure gates
 
 The current `completion_manifest.modules.module-02.practical_labs` contains these Track B supporting items:
 
@@ -79,17 +79,15 @@ The current `completion_manifest.modules.module-02.practical_labs` contains thes
 
 However, `scripts/update_progress.py` treats every entry in `practical_labs` as a component of the Original Roadmap module-completion gate. Its helper is explicitly described as returning **Original Roadmap closure gate IDs**, while the manifest currently mixes in Track B labs.
 
-This creates a governance mismatch: Track B practice can block a Track A module status even though the website's stated policy says the two tracks are independently tracked.
+This was a real governance bug: Track B practice could block a Track A module status despite the stated independent-track policy. It is corrected in this branch:
 
-**Required correction (next engineering change):**
+1. The manifest now separates `official_practical_labs` from `extension_labs`.
+2. The Track A module validator consumes only official sections, official practical labs, quiz, interview, and the relevant HiveBox phase.
+3. Extension sections and labs are still validated as existing ledger references, but they do not participate in Track A module closure.
+4. The TypeScript manifest type and public JSON Schema were updated to the same contract.
+5. Regression coverage now checks that Module 3 can close its Track A requirements while `lab-m3` remains Not Started.
 
-1. Separate original-roadmap practical deliverables from Track B required practice in the manifest schema.
-2. Make the Track A module validator consume only Track A sections, official quiz/interview, official practical deliverables, and the relevant HiveBox phase.
-3. Keep Gate R0 responsible for the additional Track B operational proofs.
-4. Add regression tests proving that a completed Track A module is not blocked by an unfinished Track B extension, while Gate R0 remains blocked until its own evidence is complete.
-5. Update the TypeScript manifest type and the deployment/schema documentation together.
-
-Do not change module statuses merely to make the dashboard look complete.
+Gate R0 remains a separate career-readiness gate; it must not be confused with Original Roadmap module completion. Do not change module statuses merely to make the dashboard look complete.
 
 ## 5. Prerequisite dependency review
 
@@ -110,7 +108,7 @@ These are audit candidates, not yet approved changes to the official curriculum.
 
 ## 6. Recommended implementation order
 
-1. **Fix manifest track separation** and add regression tests.
+1. **Finish and verify manifest track separation** with the full automated test suite and production build.
 2. **Complete source-to-site crosswalk** for every proposed new prerequisite, identifying whether it belongs in Track A, Track B, or a post-Core specialization.
 3. **Patch only verified gaps** in the existing module pages; do not duplicate concepts already covered.
 4. **Add prerequisite links and dependency diagrams** where they improve sequencing.
