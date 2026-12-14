@@ -41,7 +41,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(statuses["hivebox-phase-2"], "Completed")
         self.assertEqual(statuses["hivebox-phase-3"], "Not Started")
         self.assertEqual(statuses["m2-python-libs-coursework"], "Completed")
-        self.assertEqual(statuses["m2-python-libs-recall"], "In Progress")
+        self.assertEqual(statuses["m2-python-libs-recall"], "Completed")
         self.assertEqual(statuses["gate-r0"], "Not Started")
         self.assertEqual(self.base_doc["experience_summary"]["operational_experience_years"], 0)
 
