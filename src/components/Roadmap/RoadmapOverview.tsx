@@ -158,9 +158,14 @@ export const RoadmapOverview: React.FC = () => {
                     Interview: <strong>{bd.interviewItem.status}</strong>
                   </span>
                 )}
-                {bd.practicalLabs.length > 0 && (
+                {bd.officialPracticalLabs.length > 0 && (
                   <span className="rm-gate-chip">
-                    Labs: <strong>{bd.practicalLabs.filter((l) => l.status === 'Completed').length}/{bd.practicalLabs.length}</strong>
+                    Official Labs: <strong>{bd.officialPracticalLabs.filter((l) => l.status === 'Completed').length}/{bd.officialPracticalLabs.length}</strong>
+                  </span>
+                )}
+                {bd.extensionLabs.length > 0 && (
+                  <span className="rm-gate-chip">
+                    Track B Labs: <strong>{bd.extensionLabs.filter((l) => l.status === 'Completed').length}/{bd.extensionLabs.length}</strong>
                   </span>
                 )}
                 {bd.hiveboxItem && (

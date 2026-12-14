@@ -25,6 +25,25 @@ export type ProgressStatus =
   | 'Planned'
   | 'Not Applicable';
 
+/** Derive the extension status from all relevant Track B items, not one lab. */
+function deriveTrackBModuleStatus(moduleNum: number): ProgressStatus {
+  const prefixIds = [`ext-${moduleNum}-`, `m${moduleNum}-`];
+  const relevant = PROGRESS_LEDGER.items.filter(
+    (item) =>
+      item.track !== 'Track A: Original Roadmap' &&
+      (prefixIds.some((prefix) => item.id.startsWith(prefix)) || item.id === `lab-m${moduleNum}`),
+  );
+  if (relevant.length === 0) return 'Not Started';
+  const statuses = relevant.map((item) => item.status);
+  if (statuses.includes('Blocked')) return 'Blocked';
+  if (statuses.includes('In Progress')) return 'In Progress';
+  if (statuses.includes('Needs Review')) return 'Needs Review';
+  if (statuses.every((status) => status === 'Completed')) return 'Completed';
+  if (statuses.includes('Studied') || statuses.includes('Quiz Completed')) return 'Studied';
+  if (statuses.includes('Not Started')) return 'In Progress';
+  return 'Not Started';
+}
+
 export type CapabilityLevel =
   | 'Understand'
   | 'Implement'
@@ -76,7 +95,7 @@ export const FIVE_DIMENSION_PROGRESS_MODEL: DimensionStatusItem[] = [
   {
     dimension: '3. Engineering Readiness (Track B — SRE Dev Standard)',
     whatItMeasures: 'Practical operational extensions (API/HTTP flow, 6 Python libs, 8 RCA scenarios, CI gitleaks/Trivy, ADRs, SRE drills)',
-    currentState: 'M1 Ext 1.1: Needs Review · M2 Python Libs Coursework: Completed · M2 Practical Recall Lab: In Progress · M3-M7 Extensions: Not Started',
+    currentState: 'M1 Extension 1.1: Needs Review · M2 Python Libraries Coursework: Completed · M2 Integrated Practical Lab: Completed (10/10 tests; healthy runtime) · Remaining M2 operational drills and extensions: In Progress · M3-M7 Extensions: Not Started',
     strictRule: 'Track B Extensions stay independent of Original Module closure, while personal job-readiness requires passing BOTH Track A and Track B Essential.',
   },
   {
@@ -114,7 +133,7 @@ export const CORE_MODULE_PROGRESS: ModuleProgressItem[] = [
     route: '/foundations/module-01',
     source: 'original',
     status: syncLedgerStatus('module-01', 'Completed'),
-    trackBOperationalStatus: syncLedgerStatus('ext-1-1', 'Needs Review'),
+    trackBOperationalStatus: deriveTrackBModuleStatus(1),
     targetCapability: 'Understand',
     lastReviewed: syncLedgerUpdated('module-01', BASELINE_DATE),
     evidenceSummary:
@@ -129,15 +148,15 @@ export const CORE_MODULE_PROGRESS: ModuleProgressItem[] = [
     route: '/foundations/module-02',
     source: 'original',
     status: syncLedgerStatus('module-02', 'In Progress'),
-    trackBOperationalStatus: syncLedgerStatus('m2-python-libs-recall', 'In Progress'),
+    trackBOperationalStatus: deriveTrackBModuleStatus(2),
     targetCapability: 'Implement',
     lastReviewed: syncLedgerUpdated('module-02', BASELINE_DATE),
     evidenceSummary:
-      'Subtopic Tracker: 111/111 checked across 2.1–2.8 (8/8 Studied, 2/8 Completed/Reviewed: 2.2 & 2.3). Python DevOps Libraries coursework Completed; HiveBox Phase 2 CLI Completed.',
+      'Subtopic Tracker: 111/111 checked across 2.1–2.8 (8/8 Studied, 2/8 Completed/Reviewed: 2.2 & 2.3). Python DevOps Libraries coursework and integrated practical lab Completed (10/10 tests); HiveBox Phase 2 CLI Completed.',
     caveat:
-      '111/111 subtopic coverage reflects Studied coverage ONLY — NOT independent mastery. Adaptive Section Assessments (2.1, 2.4–2.8), Integrated Practical Recall Lab, Module Quiz, Interview Questions, and RCA/Bash/Inspector drills remain open.',
+      '111/111 subtopic coverage reflects Studied coverage ONLY — NOT independent mastery. Adaptive Section Assessments (2.1, 2.4–2.8), Official Module Quiz, Interview Questions, and remaining RCA/Bash/Inspector operational drills remain open. The Python libraries integrated lab is Completed and is not a pending action.',
     nextAction:
-      'Complete Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab first, then close Adaptive Section Assessments and Module 2 Quiz/Interview.',
+      'Continue with the Python Fundamentals (2.1) adaptive review and practical recall; then complete the remaining 2.4–2.8 section reviews, Track B operational drills, and finally the official Module 2 Quiz and Interview Questions.',
   },
   {
     id: 3,
@@ -303,16 +322,16 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
     activityLevel: ['Watched', 'Read', 'Discussed'],
     targetCapability: 'Understand',
     evidenceOrGap:
-      'Theoretical coursework closed 2026-12-12 in documented Progress Updates; Integrated Practical Recall Lab stays open separately.',
+      'Theoretical coursework closed 2026-12-12; the separate integrated practical lab was completed 2026-12-13 and is tracked independently.',
   },
   {
-    topic: 'Module 2 -> Python DevOps Libraries Integrated Practical Recall Lab (os, json, subprocess, requests, venv, pip)',
+    topic: 'Python DevOps Libraries Integrated Practical Lab (os, json, subprocess, requests)',
     classification: 'Track B: SRE Dev Extension',
-    status: syncLedgerStatus('m2-python-libs-recall', 'In Progress'),
-    activityLevel: ['Practised with Guidance'],
+    status: syncLedgerStatus('m2-python-libs-recall', 'Completed'),
+    activityLevel: ['Practised with Guidance', 'Tested'],
     targetCapability: 'Implement',
     evidenceOrGap:
-      'Exact Next Learning Step: complete Integrated Practical Recall Lab independently (theoretical coursework already Completed).',
+      'Completed 2026-12-13: os/json/subprocess/requests integration, healthy runtime, HTTP 200, Git/Docker checks, and 10/10 unit tests passed. This lab does not claim separate venv/pip mastery.',
   },
   {
     topic: '8 Linux & Networking RCA Scenarios',
@@ -341,9 +360,9 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
 ];
 
 export const MODULE_2_CLOSURE_SEQUENCE: string[] = [
-  'Complete Python DevOps Libraries Checkpoint [Track B].',
-  'Execute Integrated Recall Lab (venv, pip, json, requests, os, subprocess) logging real gaps [Track B].',
-  'Finish KodeKloud Python Basics after Literals (types, control flow, loops, functions) [Track A].',
+  'Python DevOps Libraries theoretical checkpoint [Track B] — Completed 2026-12-12.',
+  'Python DevOps Libraries integrated practical lab (os, json, subprocess, requests) [Track B] — Completed 2026-12-13; 10/10 tests passed. venv/pip mastery is not claimed by this lab.',
+  'Review Python Fundamentals (2.1): data types, control flow, loops, functions, and complete the adaptive section assessment [Track A].',
   'Complete KodeKloud Shell Scripts for Beginners practical labs [Track A].',
   'Build & verify Bash Health Check Script on RHEL VM (Required SRE Dev Practice, non-official) [Track B].',
   'Pass Official Linux Tools check [Track A] + diagnose 8 Linux/Networking RCA Scenarios independently [Track B].',

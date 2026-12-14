@@ -326,9 +326,9 @@ def validate_document(data: Any) -> None:
 
 
 def _iter_module_component_ids(spec: dict[str, Any]) -> list[str]:
-    """Return Original Roadmap closure gate IDs (Track B extensions are tracked separately)."""
+    """Return Track A closure IDs only; Track B extension sections/labs never block it."""
     ids: list[str] = []
-    for key in ("official_sections", "practical_labs"):
+    for key in ("official_sections", "official_practical_labs"):
         vals = spec.get(key, [])
         if isinstance(vals, list):
             ids.extend(str(v) for v in vals)
@@ -359,16 +359,39 @@ def validate_module_completion_gates(
             continue
         if not isinstance(spec, dict):
             raise ProgressValidationError(f"Invalid manifest spec for {mod_id}.")
+        expected_keys = {
+            "official_sections",
+            "extension_sections",
+            "official_practical_labs",
+            "extension_labs",
+            "module_quiz",
+            "module_interview",
+            "hivebox_phase",
+        }
+        if set(spec) != expected_keys:
+            raise ProgressValidationError(
+                f"Manifest spec for {mod_id} must contain exactly {sorted(expected_keys)}."
+            )
         mod_item = items_by_id.get(mod_id)
         if mod_item is None:
             raise ProgressValidationError(f"Manifest references unknown module {mod_id!r}.")
 
+        # Validate both tracks' references, but only Track A IDs participate in module closure.
+        for key in ("official_sections", "extension_sections", "official_practical_labs", "extension_labs"):
+            values = spec[key]
+            if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
+                raise ProgressValidationError(f"Manifest {mod_id}.{key} must be a list of item IDs.")
+            for cid in values:
+                if cid not in items_by_id:
+                    raise ProgressValidationError(f"Manifest for {mod_id} references unknown item {cid!r}.")
+        for key in ("module_quiz", "module_interview", "hivebox_phase"):
+            value = spec[key]
+            if value is not None and (not isinstance(value, str) or value not in items_by_id):
+                raise ProgressValidationError(f"Manifest for {mod_id} references unknown {key} {value!r}.")
+
         component_ids = _iter_module_component_ids(spec)
         if not component_ids:
-            raise ProgressValidationError(f"Manifest defines zero components for {mod_id}.")
-        for cid in component_ids:
-            if cid not in items_by_id:
-                raise ProgressValidationError(f"Manifest for {mod_id} references unknown item {cid!r}.")
+            raise ProgressValidationError(f"Manifest defines zero Track A components for {mod_id}.")
 
         if mod_item.get("status") != "Completed":
             continue

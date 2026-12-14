@@ -41,7 +41,8 @@ export interface ModuleProgressBreakdown {
   extensionSummary: CategoryProgressSummary;
   quizItem: ProgressLedgerItem | undefined;
   interviewItem: ProgressLedgerItem | undefined;
-  practicalLabs: ProgressLedgerItem[];
+  officialPracticalLabs: ProgressLedgerItem[];
+  extensionLabs: ProgressLedgerItem[];
   hiveboxItem: ProgressLedgerItem | undefined;
   governanceNote: GovernanceNote | null;
   allGatesCompleted: boolean;
@@ -150,8 +151,14 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
       : undefined
     : getLedgerItem(`interview-m${moduleNum}`);
 
-  const practicalLabs = manifestSpec
-    ? manifestSpec.practical_labs
+  const officialPracticalLabs = manifestSpec
+    ? manifestSpec.official_practical_labs
+        .map((id) => getLedgerItem(id))
+        .filter((it): it is ProgressLedgerItem => Boolean(it))
+    : [];
+
+  const extensionLabs = manifestSpec
+    ? manifestSpec.extension_labs
         .map((id) => getLedgerItem(id))
         .filter((it): it is ProgressLedgerItem => Boolean(it))
     : [];
@@ -165,7 +172,7 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
   const sectionsDone = sections.every((s) => !s.applicable || isSectionMastered(s));
   const quizDone = !quizItem || !quizItem.applicable || quizItem.status === 'Completed';
   const interviewDone = !interviewItem || !interviewItem.applicable || interviewItem.status === 'Completed';
-  const labsDone = practicalLabs.every((l) => !l.applicable || l.status === 'Completed');
+  const labsDone = officialPracticalLabs.every((l) => !l.applicable || l.status === 'Completed');
   const hiveboxDone = !hiveboxItem || !hiveboxItem.applicable || hiveboxItem.status === 'Completed';
 
   const subtopicTotals = sections.reduce(
@@ -197,7 +204,8 @@ export function computeModuleBreakdown(moduleNum: number): ModuleProgressBreakdo
     extensionSummary,
     quizItem,
     interviewItem,
-    practicalLabs,
+    officialPracticalLabs,
+    extensionLabs,
     hiveboxItem,
     governanceNote: hiveboxItem?.governance_note ?? null,
     // Track B extension sections stay strictly independent of Original Roadmap module closure gates.

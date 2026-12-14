@@ -74,7 +74,8 @@ export interface ModuleManifestSpec {
   extension_sections: string[];
   module_quiz: string | null;
   module_interview: string | null;
-  practical_labs: string[];
+  official_practical_labs: string[];
+  extension_labs: string[];
   hivebox_phase: string | null;
 }
 

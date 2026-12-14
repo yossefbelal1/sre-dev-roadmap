@@ -35,8 +35,9 @@ Public progress lives in [`static/data/progress.json`](pathname:///sre-dev-roadm
 
 | Capability | Design Guarantee |
 | --- | --- |
-| **Five Allowed Statuses** | `Completed`, `In Progress`, `Not Started`, `Needs Review`, `Blocked` |
-| **Scope Separation** | Explicit `experience_scope` (`learning` vs `practical_implementation` vs `operational_experience`) with live `operational_experience_years: 0` |
+| **Eight Learning Statuses** | `Not Started`, `In Progress`, `Studied`, `Quiz Completed`, `Reviewed`, `Completed`, `Needs Review`, `Blocked` |
+| **Scope Separation** | Explicit `experience_scope` (`learning`, `practical_implementation`, `operational_experience`) plus Track A/Track B classification |
+| **Track A / Track B Gate Separation** | `official_sections`, `official_practical_labs`, quiz, interview, and HiveBox phase control Original Roadmap closure; `extension_sections` and `extension_labs` are validated but do not block Track A module completion. Gate `R0` handles additional Track B evidence. |
 | **Tracked Milestones** | Modules `1–7`, granular Module 2 topics/labs, `HiveBox Phases 1–7`, standalone `Module 7 Capstone`, and Career Gates `R0–R5` |
 | **Append-Only Audit Log** | `history[]` records `entry_id`, UTC `timestamp`, `previous_status -> new_status`, `evidence_url`, `source`, `actor`, and `workflow_run_id` |
 | **No Premature Completions** | Infrastructure rollout (`P0–P2` + Pages automation) adds zero unearned module closures |

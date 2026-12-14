@@ -235,8 +235,9 @@ def _latest_confirmed_achievement(data: dict[str, Any]) -> str:
     for entry in reversed(history):
         if entry.get("new_status") == "Completed":
             item_id = str(entry.get("item_id", ""))
-            title = str(items_by_id.get(item_id, {}).get("title") or item_id)
-            ts = str(entry.get("timestamp", ""))[:10]
+            completed_item = items_by_id.get(item_id, {})
+            title = str(completed_item.get("title") or item_id)
+            ts = str(completed_item.get("completion_date") or entry.get("timestamp", "")[:10])
             return f"{title} ({ts})" if ts else title
 
     # Fallback: completed item with completion_date
@@ -271,7 +272,22 @@ def _next_recommended_step(
     cur_num = _module_number(str(current_module.get("id", ""))) if current_module else None
     cur_sections = _get_module_sections(items, cur_num) if cur_num is not None else []
 
-    # Priority 1: Active supporting practical recall lab / checkpoint
+    # Prioritize the official curriculum before optional Track B work.
+    for it in cur_sections:
+        if it.get("status") == "Quiz Completed":
+            return f"Review Adaptive Section Assessment answers for {it.get('title')}"
+    for it in cur_sections:
+        if it.get("status") == "Studied":
+            return f"Complete Adaptive Section Assessment for {it.get('title')}"
+    for it in cur_sections:
+        if it.get("status") == "In Progress":
+            return f"{it.get('title')} (Official Section - In Progress)"
+    for preferred in ("Needs Review", "Not Started"):
+        for it in cur_sections:
+            if it.get("status") == preferred:
+                return f"{it.get('title')} ({it.get('status')})"
+
+    # Only recommend Track B supporting work after outstanding official section reviews.
     for it in items:
         if (
             it.get("category") in {"supporting", "topic", "lab"}
@@ -280,26 +296,7 @@ def _next_recommended_step(
         ):
             return f"{it.get('title')} ({it.get('status')})"
 
-    # Priority 2: Quiz Completed / Studied sections waiting for Adaptive Section Assessment or answer review
-    for it in cur_sections:
-        if it.get("status") == "Quiz Completed":
-            return f"Review Adaptive Section Assessment answers for {it.get('title')}"
-    for it in cur_sections:
-        if it.get("status") == "Studied":
-            return f"Complete Adaptive Section Assessment for {it.get('title')}"
-
-    # Priority 3: Active In Progress official Section in current module
-    for it in cur_sections:
-        if it.get("status") == "In Progress":
-            return f"{it.get('title')} (Official Section - In Progress)"
-
-    # Priority 4: Remaining official Needs Review / Not Started sections in current module
-    for preferred in ("Needs Review", "Not Started"):
-        for it in cur_sections:
-            if it.get("status") == preferred:
-                return f"{it.get('title')} ({it.get('status')})"
-
-    # Priority 4: Unfinished module gates or R0
+    # Unfinished official module gates or R0.
     for gate_id in ("quiz-m2", "interview-m2", "interview-m1", "hivebox-phase-1", "gate-r0", "hivebox-phase-3", "module-03"):
         for it in items:
             if it.get("id") == gate_id and it.get("status") != "Completed":
@@ -379,11 +376,7 @@ def build_progress_dashboard_message(
 
         if target_item and target_item.get("category") == "section":
             section_label = str(target_item.get("title") or stage_label)
-            topic_label = (
-                str(active_supporting.get("title"))
-                if active_supporting
-                else str(target_item.get("track") or "Official Section")
-            )
+            topic_label = str(target_item.get("track") or "Official Section")
         else:
             section_label = (
                 str(active_sec.get("title"))

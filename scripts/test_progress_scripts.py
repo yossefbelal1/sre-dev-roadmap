@@ -41,7 +41,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(statuses["hivebox-phase-2"], "Completed")
         self.assertEqual(statuses["hivebox-phase-3"], "Not Started")
         self.assertEqual(statuses["m2-python-libs-coursework"], "Completed")
-        self.assertEqual(statuses["m2-python-libs-recall"], "In Progress")
+        self.assertEqual(statuses["m2-python-libs-recall"], "Completed")
         self.assertEqual(statuses["gate-r0"], "Not Started")
         self.assertEqual(self.base_doc["experience_summary"]["operational_experience_years"], 0)
 
@@ -344,7 +344,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         )
         self.assertIn("<b>SRE Dev Progress Update</b>", msg)
         self.assertIn(
-            "Module 2: Basics - DevOps Core -&gt; 2.1 Code - Python Fundamentals -&gt; Module 2 -&gt; Python DevOps Libraries Integrated Practical Recall Lab (os, json, subprocess, requests, venv, pip)",
+            "Module 2: Basics - DevOps Core -&gt; 2.1 Code - Python Fundamentals -&gt; Track A: Original Roadmap",
             msg,
         )
         # Strict official-Section math from static/data/progress.json (no fractional weights):
@@ -355,9 +355,9 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertIn("M1: Completed (7/7 sections)", msg)
         self.assertIn("M2: In Progress (2/8 reviewed,", msg)
         self.assertIn("M7: Not Started (0/4 sections)", msg)
-        self.assertIn("Module 1: Welcome to the DevOps World (2026-12-12)", msg)
+        self.assertIn("Python DevOps Libraries Integrated Practical Lab (os, json, subprocess, requests) (2026-12-13)", msg)
         self.assertIn("<b>Latest Confirmed Update:</b>", msg)
-        self.assertIn("<b>Next Recommended Step:</b> Module 2 -&gt; Python DevOps Libraries Integrated Practical Recall Lab", msg)
+        self.assertIn("<b>Next Recommended Step:</b> Complete Adaptive Section Assessment for 2.1 Code - Python Fundamentals", msg)
         self.assertIn("not video completion alone", msg)
         self.assertIn('<a href="https://yossefbelal1.github.io/sre-dev-roadmap/sre-dev">SRE Dev Dashboard</a>', msg)
         self.assertNotIn(token, msg)
@@ -551,7 +551,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(before_track_a, after_track_a)
 
         # 3. Module 3 derivation test: closing ext-3-1 alone keeps module-03 Not Started/unchanged,
-        #    and closing Original gates (sections, quiz, interview, lab, hivebox) derives Completed even if ext-3-1 stays Needs Review.
+        #    and closing Track A gates (sections, quiz, interview, HiveBox) derives Completed even if ext-3-1 stays Needs Review.
         doc = update_progress.apply_update(
             self.base_doc,
             item_id="ext-3-1",
@@ -579,7 +579,7 @@ class ProgressGovernanceTests(unittest.TestCase):
                 source="workflow_dispatch",
                 now_utc=self.now,
             )
-        for gate_id in ("quiz-m3", "interview-m3", "lab-m3", "hivebox-phase-3"):
+        for gate_id in ("quiz-m3", "interview-m3", "hivebox-phase-3"):
             doc = update_progress.apply_update(
                 doc,
                 item_id=gate_id,
@@ -596,6 +596,8 @@ class ProgressGovernanceTests(unittest.TestCase):
         ext3 = next(i for i in doc["items"] if i["id"] == "ext-3-1")
         self.assertEqual(m3["status"], "Completed")
         self.assertEqual(ext3["status"], "Needs Review")
+        self.assertEqual(next(i for i in doc["items"] if i["id"] == "lab-m3")["status"], "Not Started")
+        self.assertEqual(next(i for i in doc["items"] if i["id"] == "gate-r0")["status"], "Not Started")
         self.assertTrue(any(h["item_id"] == "module-03" and h["source"] == "gate-derivation-engine" for h in doc["history"]))
 
     def test_module_2_reconciliation_111_subtopics_and_python_libs_split(self) -> None:
@@ -624,9 +626,52 @@ class ProgressGovernanceTests(unittest.TestCase):
         # Coursework vs Integrated Practical Recall Lab remain strictly separated
         items_by_id = {i["id"]: i for i in studied_all["items"]}
         self.assertEqual(items_by_id["m2-python-libs-coursework"]["status"], "Completed")
-        self.assertEqual(items_by_id["m2-python-libs-recall"]["status"], "In Progress")
+        self.assertEqual(items_by_id["m2-python-libs-recall"]["status"], "Completed")
         next_step = notify_telegram._next_recommended_step(studied_all["items"], items_by_id["module-02"])
-        self.assertIn("Python DevOps Libraries Integrated Practical Recall Lab", next_step)
+        self.assertIn("Python Fundamentals", next_step)
+        self.assertNotIn("Python DevOps Libraries Integrated Practical Lab", next_step)
+
+    def test_track_b_labs_do_not_block_track_a_module_2_completion(self) -> None:
+        doc = copy.deepcopy(self.base_doc)
+        module_spec = doc["completion_manifest"]["modules"]["module-02"]
+
+        # Close only the official Track A sections, quiz, and interview.
+        for section_id in module_spec["official_sections"]:
+            section = next(i for i in doc["items"] if i["id"] == section_id)
+            if section["status"] not in {"Reviewed", "Completed"}:
+                doc = update_progress.apply_update(
+                    doc,
+                    item_id=section_id,
+                    status="Reviewed",
+                    evidence_url="",
+                    notes=f"Completed the official adaptive review for {section_id}.",
+                    confirm_completed=False,
+                    actor="tester",
+                    run_id=f"m2-{section_id}",
+                    source="workflow_dispatch",
+                    now_utc=self.now,
+                )
+
+        for gate_id in ("quiz-m2", "interview-m2"):
+            doc = update_progress.apply_update(
+                doc,
+                item_id=gate_id,
+                status="Completed",
+                evidence_url="",
+                notes=f"Completed official Track A gate {gate_id}.",
+                confirm_completed=True,
+                actor="tester",
+                run_id=f"m2-{gate_id}",
+                source="workflow_dispatch",
+                now_utc=self.now,
+            )
+
+        items_by_id = {item["id"]: item for item in doc["items"]}
+        self.assertEqual(items_by_id["module-02"]["status"], "Completed")
+        self.assertEqual(items_by_id["m2-linux-tools-rca"]["status"], "Needs Review")
+        self.assertEqual(items_by_id["m2-bash-healthcheck-lab"]["status"], "Not Started")
+        self.assertEqual(items_by_id["m2-api-security-inspector"]["status"], "In Progress")
+        self.assertEqual(items_by_id["gate-r0"]["status"], "Not Started")
 
     def test_adaptive_section_assessment_metadata_and_90_percent_gate(self) -> None:
         doc = copy.deepcopy(self.base_doc)
