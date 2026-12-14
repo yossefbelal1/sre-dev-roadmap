@@ -43,6 +43,8 @@ The repository already contains the following major components:
 
 **Conclusion:** the website is already the correct working project. No replacement roadmap or second tracker is needed.
 
+The upstream [Dynamic DevOps Roadmap repository](https://github.com/DevOpsHiveHQ/dynamic-devops-roadmap) currently shows its latest commit on 2026-09-11, titled `changed: misc aesthetic styling`. No newer upstream curriculum/module-content commit was found in the recent history inspected. Therefore, any separate “new roadmap update” being incorporated must be verified against its exact external source before we alter the official sequence.
+
 ## 3. Verified learning baseline and synchronization changes
 
 The latest verified private Dropbox Progress Update dated 2026-12-13 confirms that the Python DevOps Libraries integrated practical lab is Completed:
@@ -84,8 +86,8 @@ This was a real governance bug: Track B practice could block a Track A module st
 1. The manifest now separates `official_practical_labs` from `extension_labs`.
 2. The Track A module validator consumes only official sections, official practical labs, quiz, interview, and the relevant HiveBox phase.
 3. Extension sections and labs are still validated as existing ledger references, but they do not participate in Track A module closure.
-4. The TypeScript manifest type and public JSON Schema were updated to the same contract.
-5. Regression coverage now checks that Module 3 can close its Track A requirements while `lab-m3` remains Not Started.
+4. The TypeScript manifest type, progress metrics, Module Experience UI, and public JSON Schema were updated to the same contract. The page now displays Official Practical Labs separately from Track B Supporting Labs.
+5. Regression coverage checks that Module 2 can close Track A while its Track B RCA/Bash/System Inspector work remains open, and Module 3 can close Track A while `lab-m3` remains Not Started.
 
 Gate R0 remains a separate career-readiness gate; it must not be confused with Original Roadmap module completion. Do not change module statuses merely to make the dashboard look complete.
 
@@ -113,7 +115,7 @@ These are audit candidates, not yet approved changes to the official curriculum.
 3. **Patch only verified gaps** in the existing module pages; do not duplicate concepts already covered.
 4. **Add prerequisite links and dependency diagrams** where they improve sequencing.
 5. **Update dashboard and next-actions data** from the canonical progress ledger.
-6. **Run privacy, schema, typecheck, and production build checks** before merging or publishing.
+6. **Run privacy, JSON Schema, Python governance tests, TypeScript checks, and production build checks** before merging or publishing.
 
 ## 7. Change-control rules
 
