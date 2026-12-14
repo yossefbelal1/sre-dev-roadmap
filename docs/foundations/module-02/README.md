@@ -304,15 +304,16 @@ Follow the instructions in the [HiveBox project phase 2](../../projects/hivebox#
 
 <p><SourceBadge type="extension" /> <StatusBadge status="In Progress" /></p>
 
-> **Prerequisites & Scope Guardrail:** **Prerequisites:** `Module 1` (SDLC, DevSecOps pillars & AI SDLC Gate review) + local Linux/RHEL VM and container runtime access. Strengthens the official **Code (40%) · Operating System (40%) · Containers (20%)** core with essential operational literacy. Does **not** add Docker Compose as a closure requirement and does **not** pull GPU clusters, model training, or Kubernetes internals into Module 2.
+> **Prerequisites & Scope Guardrail (Lean Module 2):** **Prerequisites:** `Module 1` (SDLC, DevSecOps pillars & AI SDLC Gate review) + local Linux/RHEL VM and container runtime access. Strengthens the official **Code (40%) · Operating System (40%) · Containers (20%)** core **without** overloading Module 2 with `Nginx`, `Databases`, `OOP/DSA`, `Docker Compose`, or Kubernetes internals (`Nginx` & `DB Basics` move cleanly to Modules 3–4 when REST APIs exist).
 
-**Last Documented Baseline (`2026-12-12`):** Module 2 is **In Progress**. Completing **HiveBox Phase 2** (`v0.0.1` CLI + Dockerfile) is verified, but does **not** close Module 2.
+**Last Documented Baseline (`2026-12-14`):** Module 2 is **In Progress** (`111/111` subtopics Studied, `2/8` official sections Completed/Reviewed: `2.2` & `2.3`). **HiveBox Phase 2** (`v0.0.1` CLI) and **Python DevOps Libraries Integrated Lab** (`os, json, subprocess, requests` on `2026-12-13`) are **Completed**, while `venv/pip` isolation, `2.1` + `2.4–2.8` reviews, Quiz, and Interview stay open.
 
 ---
 
-### A. API, HTTP, DNS & Network Foundations {#sre-dev-api}
+### A. API, HTTP, DNS & APIs-Before-Cloud Mental Model {#sre-dev-api}
 - **Request Path Recap:** Client app -> DNS lookup -> TCP/TLS handshake -> HTTP Request (`Method`, `Headers`, `Body`, `Auth/Bearer Token`) -> Backend endpoint -> HTTP Response (`2xx/3xx/4xx/5xx`) + JSON payload.
-- **Reliability Habits:** Always set explicit `timeout` values, inspect HTTP status codes and response schemas before using data, and understand retries with backoff and rate limits.
+- **APIs Before Cloud (`Conceptual`):** Understand that Cloud Consoles, CLIs (`aws`), and SDKs are simply authenticated HTTP API clients underneath.
+- **Reliability Habits:** Always set explicit `timeout` values, inspect HTTP status codes and response schemas before using data, and understand retries with exponential backoff. *(Nginx Reverse Proxy routing moves to the `M3 -> M4` bridge once your first FastAPI backend exists).*
 
 <HttpRequestFlowDiagram />
 
@@ -320,7 +321,7 @@ Follow the instructions in the [HiveBox project phase 2](../../projects/hivebox#
 
 ### B. Python Operational Integration & Core Engineering Literacy {#sre-dev-python}
 - **Operational Python Libraries (`venv`, `pip`, `json`, `requests`, `os`, `subprocess`):** Isolate project dependencies with `venv`, parse and validate JSON safely against missing/malformed keys, read secrets from environment variables (never hardcoded), invoke external commands via list args (`subprocess.run([...])`) avoiding shell injection, and return meaningful exit codes.
-- **Core Code Literacy:** Read unfamiliar Python/Bash scripts and trace execution flow; review Git diffs and AI-generated diffs carefully; separate a quick throwaway script from a resilient operational tool with logs and error paths.
+- **Core Code Literacy & OS-to-Container Link:** Read unfamiliar Python/Bash scripts and trace execution flow; review Git/AI diffs carefully; connect Linux processes, filesystems (`df -i`), and `namespaces`/`cgroups` (`Conceptual`) to Docker containers ("every container is an isolated Linux process").
 
 ---
 
@@ -362,7 +363,7 @@ Do not practise CLI commands in isolation. Demonstrate structured diagnosis (`Sy
 | --- | --- | --- | --- | --- |
 | Python Fundamentals (`14/14` subtopics checked) | Track A (Official) | `L2–L3` (`Working -> Hands-on`) | `Studied` | `14/14` subtopics marked Studied; needs Adaptive Section Assessment (≥90%) + independent review |
 | **Python DevOps Libraries Coursework** (`os, json, subprocess, requests`) | Track B (SRE Dev Extension — Non-Official) | `L2` (`Understand`) | `Completed` | Theoretical coursework closed `2026-12-12` (separated from practical recall lab) |
-| **Python DevOps Libraries — Integrated Practical Recall Lab** (`os, json, subprocess, requests, venv, pip`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `In Progress` | **Exact Next Learning Step:** execute integrated recall lab independently |
+| **Python DevOps Libraries Integrated Practical Lab** (`os, json, subprocess, requests`) | Track B (SRE Dev Extension — Non-Official) | `L3` (`Hands-on`) | `Completed` | Completed `2026-12-13` (`10/10 unittest`, HTTP 200, runtime healthy). **Does NOT claim `venv/pip` mastery** — verify `venv + pip` isolation separately |
 | Common Dev Tools (`10/10`) & Git Basics (`18/18`) | Track A (Official) | `L3` (`Hands-on`) | `Completed` | Evidenced via HiveBox branching & PR workflow (`2/8` official sections reviewed/completed) |
 | Linux Fundamentals (`13/13` subtopics checked) | Track A (Official) | `L3–L4` (`Hands-on -> Operational`) | `Studied` | `13/13` subtopics marked Studied (RH124/RH134 storage work); Adaptive Section Assessment (≥90%) & review pending |
 | Common Linux Tools (`14/14` subtopics checked) & 8 RCA Scenarios | Track A (Official) + Track B (RCA) | `L4` (`Operational`) | `Studied` / `Needs Review` | `14/14` subtopics Studied; needs Adaptive Section Assessment (≥90%) + independent 8 RCA drills |

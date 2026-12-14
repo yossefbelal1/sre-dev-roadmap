@@ -17,11 +17,11 @@ import {CI_SECURITY_GATES} from '@site/src/data/sreDevData';
 
 | Stage | AI Skill Category | Learning Depth | Strict Engineering Control |
 | --- | --- | --- | --- |
-| **M1-M2 (`P0`)** | AI Uncertainty (`Hallucination/Tokens`), Secrets out of prompts, Shell Command Audit | `Understand` | Review every AI command (`rm`, `chmod`, `sudo`, firewall) line-by-line; zero blind copy-paste before finishing M2 manual Python/Bash drills. |
-| **M3 (`Track B`)** | AI-Assisted Test Edge Cases & Diff Drafting (`Copilot` / `Claude Code` class tools) | `Awareness -> Careful Use` | Allowed **above deterministic gates** only (`Ruff + pytest mocking + gitleaks + Trivy`). Engineer retains 100% authorship accountability. |
-| **M4-M5 (`Track B`)** | AI-Assisted Kubernetes Event Triage & IaC Scaffolding Review | `Awareness` | Gather raw `kubectl describe/logs` or `terraform plan` + `Trivy config` evidence first; human verifies cost & IAM blast radius before `apply`. |
-| **M6 (`Track B`)** | **Read-Only `MCP` (Model Context Protocol)** & AIOps Alert/Postmortem Drafting | `Awareness` | Starts only when real Logs, Metrics, Traces, SLOs, and GitOps state exist. Enforce **Read-Only tool scopes**, untrusted-input caution, and Human Sign-Off. |
-| **Post-M7 (`Future Track`)** | **AI Infrastructure Specialization (`Stages A-D`)**: `vLLM`, `GPU Operator`, `DCGM`, `RDMA`, `AI Gateways/LiteLLM`, `Cost/1M Tokens` | `Deferred` | Formally unlocked ONLY after passing **Module 7 Capstone (`Gate R5`)**. |
+| **M1-M2 (`P0`)** | LLM Basics (`Tokens/Context/Uncertainty`), Zero Secrets in Prompts, Line-by-Line Bash/Linux Shell Audit | `Understand` | Review every AI command (`rm`, `chmod`, `sudo`, firewall) line-by-line; keep M2 focused on core OS/Python drills without AI-framework bloat. |
+| **M3 (`Track B`)** | **AI Coding & Test Generation Agents** (`Copilot` / `Claude Code`) in FastAPI & `pytest` workflows | `Awareness -> Careful Use` | Allowed **strictly above deterministic CI gates** (`Ruff + pytest + gitleaks + Trivy`). Engineer retains 100% diff & security ownership. |
+| **M4-M5 (`Track B`)** | AI-Assisted K8s Event Triage & Terraform Plan Risk Inspection *(after Manual Cloud & System Design)* | `Awareness` | Gather raw `kubectl describe/logs` or `terraform plan` + `Trivy config` evidence first; human verifies KMS, IAM, and Cost Checklist before `apply`. |
+| **M6 (`Track B`)** | **Monitoring-First `AIOps` + Read-Only `MCP`** & **`CI->MLOps` / `LLM->RAG` Concepts** | `Understand` | Enforces **Monitoring -> AIOps**, **CI/CD -> MLOps** (data/model versioning, eval, drift), and **LLM -> RAG** (`Conceptual` only — full builds stay Post-M7). |
+| **Post-M7 (`Future Track`)** | **AI Infrastructure & Production MLOps/Agents (`Stages A-D`)**: `vLLM`, `GPU Operator`, `DCGM`, `RDMA`, `LiteLLM`, `Token FinOps` | `Deferred` | Formally unlocked ONLY after passing **Module 7 Capstone (`Gate R5`)**. |
 
 ---
 

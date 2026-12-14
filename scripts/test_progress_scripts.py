@@ -702,6 +702,21 @@ class ProgressGovernanceTests(unittest.TestCase):
         sec["assessment_metadata"]["remediation_status"] = "none"
         update_progress.validate_document(doc)
 
+    def test_2027_manifest_keeps_51_official_11_extensions_and_track_b_isolation(self) -> None:
+        items = self.base_doc["items"]
+        official_sections = [i for i in items if i["category"] == "section"]
+        extension_sections = [i for i in items if i["category"] == "extension_section"]
+        self.assertEqual(len(official_sections), 51)
+        self.assertEqual(len(extension_sections), 11)
+        for mod_id, spec in self.base_doc["completion_manifest"]["modules"].items():
+            self.assertEqual(spec["official_practical_labs"], [], f"{mod_id} unexpectedly includes official practical labs")
+            for lab_id in spec["extension_labs"]:
+                lab = next(i for i in items if i["id"] == lab_id)
+                self.assertNotEqual(lab["track"], "Track A: Original Roadmap")
+        recall = next(i for i in items if i["id"] == "m2-python-libs-recall")
+        self.assertEqual(recall["status"], "Completed")
+        self.assertIn("venv/pip", recall["notes"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

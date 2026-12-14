@@ -1654,7 +1654,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Studied M1 AI-era SDLC essentials; needs 5-question quiz & review.",
+      "notes": "Studied M1 AI-era SDLC essentials, client/CORS request model, and dependency-first map; needs Adaptive Section Assessment & review.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1688,7 +1688,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study HTTP/REST/DNS/TLS concepts and pass 5-question quiz + review.",
+      "notes": "Study HTTP/REST/DNS/TLS concepts and APIs-before-Cloud mental model + Adaptive Section Assessment (keeps Module 2 lean without premature Nginx/DB bloat).",
       "last_updated": "2026-12-12"
     },
     {
@@ -1707,7 +1707,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study Python stdlib & requests integration and pass 5-question quiz + review.",
+      "notes": "Study Python stdlib (os, json, subprocess, requests) and verify venv/pip isolation separately from the 2026-12-13 lab + Adaptive Section Assessment.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1726,7 +1726,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Linux/networking troubleshooting concepts studied; needs 5-question quiz & RCA review.",
+      "notes": "Linux/networking troubleshooting concepts studied (processes, systemd, filesystems, namespaces/cgroups link); needs Adaptive Section Assessment & RCA review.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1745,7 +1745,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study least privilege, secrets hygiene, and TLS basics + 5-question quiz.",
+      "notes": "Study least privilege, secrets hygiene, TLS basics, and line-by-line AI shell command auditing + Adaptive Section Assessment.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1764,7 +1764,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Understand tokens, structured JSON vs plain text, and deterministic checks + 5-question quiz.",
+      "notes": "Understand tokens, context window, hallucination uncertainty, and zero-secrets prompt hygiene before coding agents + Adaptive Section Assessment.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1783,7 +1783,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study API reliability, gitleaks vs Trivy roles, and ADRs + 5-question quiz.",
+      "notes": "Study API contracts (OpenAPI, AuthN vs AuthZ, Idempotency, Rate Limiting), SQL vs NoSQL DB mocking, CI caching, gitleaks vs Trivy, Jenkins awareness, ADRs, and AI coding agents above CI.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1817,7 +1817,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study VPC/DNS/Ingress, probes, telemetry, and cost basics + 5-question quiz.",
+      "notes": "Study Nginx HTTP routing -> FastAPI, Pre-Cloud System Design & async queues, VPC/CIDR/NAT/TLS, Manual Cloud Provisioning before Terraform, K8s SIGTERM/cgroups, probes, telemetry, and cost checklist.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1851,7 +1851,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study Terraform remote state locking, drift, and FinOps basics + 5-question quiz.",
+      "notes": "Study Terraform remote state locking (after Manual Provisioning) + KMS encryption, Ansible vs Terraform, Multi-Cloud parity, Serverless trade-offs, Distributed Systems (CAP/Replication), Loki + OTel concepts, and FinOps.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1885,7 +1885,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study SLIs/SLOs, Argo CD out-of-sync recovery, and scaling trade-offs + 5-question quiz.",
+      "notes": "Study SLIs/SLOs/Error Budget math, Incident Lifecycle, Argo CD rollback/scaling, Istio mesh, Monitoring-first AIOps/MCP, CI-first MLOps, and LLM-first RAG concepts.",
       "last_updated": "2026-12-12"
     },
     {
@@ -1919,7 +1919,7 @@
       "evidence_urls": [],
       "governance_note": null,
       "completion_date": null,
-      "notes": "Study standalone capstone design requirements & 11 deliverables + 5-question quiz.",
+      "notes": "Study standalone capstone design requirements, 11 deliverables, and Golden Path CI/GitOps template + Adaptive Section Assessment.",
       "last_updated": "2026-12-12"
     }
   ],

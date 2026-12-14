@@ -361,7 +361,8 @@ export const MODULE_2_DETAILED_STATUS: Module2TopicItem[] = [
 
 export const MODULE_2_CLOSURE_SEQUENCE: string[] = [
   'Python DevOps Libraries theoretical checkpoint [Track B] — Completed 2026-12-12.',
-  'Python DevOps Libraries integrated practical lab (os, json, subprocess, requests) [Track B] — Completed 2026-12-13; 10/10 tests passed. venv/pip mastery is not claimed by this lab.',
+  'Python DevOps Libraries integrated practical lab (os, json, subprocess, requests) [Track B] — Completed 2026-12-13; 10/10 tests passed.',
+  'Verify venv + pip environment isolation & requirements pinning independently (not claimed by the 2026-12-13 integrated lab) [Track B].',
   'Review Python Fundamentals (2.1): data types, control flow, loops, functions, and complete the adaptive section assessment [Track A].',
   'Complete KodeKloud Shell Scripts for Beginners practical labs [Track A].',
   'Build & verify Bash Health Check Script on RHEL VM (Required SRE Dev Practice, non-official) [Track B].',
@@ -494,21 +495,21 @@ export interface ModuleExtensionItem {
 export const MODULES_3_4_SKILL_TABLE: ModuleExtensionItem[] = [
   {
     moduleId: 3,
-    item: 'REST API Implementation & Modularity (3.2)',
+    item: 'REST API Engineering, Persistence Concepts & Modularity (3.2 + Track B)',
     track: 'Track A: Original Roadmap',
     depth: 'Hands-on',
-    chosenToolOrConcept: 'FastAPI (over raw HTTP servers)',
-    whyChosen: 'Typed schemas, built-in OpenAPI validation, clean async/sync routes, directly reusable across Platform & AI Serving endpoints.',
-    requiredEvidence: '/version & /temperature running cleanly with env configuration.',
+    chosenToolOrConcept: 'FastAPI + OpenAPI + AuthN vs AuthZ + Idempotency + Rate Limiting (429) + SQL vs NoSQL intro',
+    whyChosen: 'Typed schemas, built-in OpenAPI validation, AuthZ boundaries, safe retries, and conceptual PostgreSQL vs Valkey modeling before stateful M5 work.',
+    requiredEvidence: '/version & /temperature running with env config, 401/403 & 429 retry/backoff handling, and DB-choice trade-off note.',
   },
   {
     moduleId: 3,
-    item: 'Unit Testing & External API Failure Simulation (3.4 + Track B)',
+    item: 'Unit Testing, DB/HTTP Failure Mocking & CI Caching (3.4 + Track B)',
     track: 'Track B: SRE Dev Extension',
     depth: 'Hands-on',
-    chosenToolOrConcept: 'pytest + HTTP mocking (responses / unittest.mock)',
-    whyChosen: 'Proves API handles upstream 500s, timeouts, malformed JSON, and stale sensors without crashing.',
-    requiredEvidence: 'Failing + passing test suite run locally and in GitHub Actions.',
+    chosenToolOrConcept: 'pytest + HTTP/DB mocking + pip/Docker CI caching + Jenkinsfile awareness',
+    whyChosen: 'Proves API handles upstream 500s, timeouts, malformed JSON, DB errors, and 429 responses cleanly while keeping CI fast and cache-safe.',
+    requiredEvidence: 'Failing + passing pytest suite run locally and in GitHub Actions with fast cached builds.',
   },
   {
     moduleId: 3,
@@ -548,12 +549,30 @@ export const MODULES_3_4_SKILL_TABLE: ModuleExtensionItem[] = [
   },
   {
     moduleId: 4,
-    item: 'Cloud & Kubernetes Networking Bridge',
+    item: 'Nginx HTTP Routing Bridge & Pre-Cloud System Design (Before Cloud)',
     track: 'Track B: SRE Dev Extension',
     depth: 'Understand',
-    chosenToolOrConcept: 'CIDR, VPC, Subnets, DNS, TLS, L4/L7 LB, SG vs NACL',
-    whyChosen: 'Fixes original roadmap blind spot where Kubernetes Ingress & Services were introduced without network fundamentals.',
-    requiredEvidence: 'Written end-to-end packet/request trace Client -> DNS -> Ingress -> Service -> Pod.',
+    chosenToolOrConcept: 'Nginx Reverse Proxy (over FastAPI) + Stateless/SPOF/Caching/Async Queues (RabbitMQ/Kafka, DLQ)',
+    whyChosen: 'Bridges M3 APIs to M4 Load Balancing via real HTTP routing first, and grounds scaling/queue trade-offs before picking Cloud services.',
+    requiredEvidence: 'Nginx proxy_pass -> FastAPI test trace + sync REST vs async Queue/DLQ comparison note.',
+  },
+  {
+    moduleId: 4,
+    item: 'Cloud Networking, Manual Provisioning & K8s Signals Bridge',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    chosenToolOrConcept: 'CIDR/Subnetting, Route Tables, NAT, TLS, SG vs NACL + Manual AWS VPC/VM/S3 Teardown + SIGTERM/cgroups',
+    whyChosen: 'Fixes K8s networking & cloud blind spots by manually provisioning and tearing down 1 network/compute path BEFORE Terraform IaC.',
+    requiredEvidence: 'Client->Nginx/LB->Ingress->Pod trace + verified manual AWS create/verify/destroy log + 0 orphan bills.',
+  },
+  {
+    moduleId: 4,
+    item: 'Enterprise Private Cloud Context (OpenShift / OpenStack)',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Awareness',
+    chosenToolOrConcept: 'Red Hat OpenShift & OpenStack conceptual parity with RHEL + Kind',
+    whyChosen: 'Connects RHEL admin skills to enterprise telecom/banking K8s platforms without adding a second local cluster.',
+    requiredEvidence: 'Short note comparing upstream Kubernetes vs OpenShift security defaults.',
   },
   {
     moduleId: 4,
@@ -629,12 +648,28 @@ export const SKILL_DISTRIBUTION_CATALOG: SkillDistributionItem[] = [
     rationale: '100% of Cloud Ops and 88.9% of Entry/Assoc postings in our 2026-12-12 sample emphasized incident/troubleshooting.',
   },
   {
-    skill: 'CI Security Gates (gitleaks secrets + Trivy fs/image) & ADRs',
+    skill: 'API Contracts (OpenAPI, AuthN/AuthZ, Idempotency, 429 Rate Limiting) & SQL/NoSQL Basics',
     domain: 'Platform',
     stage: 'M3-M4',
     track: 'Track B: SRE Dev Extension',
     depth: 'Hands-on',
-    rationale: 'Two clean focused tools prevent bloat while closing the early security & decision-justification gap.',
+    rationale: 'Placed in M3 alongside FastAPI rather than overloading M2; grounds persistence and API safety without premature DB Ops sprawl.',
+  },
+  {
+    skill: 'Nginx HTTP Routing -> Pre-Cloud System Design & Manual AWS Provisioning',
+    domain: 'Platform',
+    stage: 'M3-M4',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: 'Enforces HTTP routing before Load Balancing, System Design & Async Queues before Cloud Architectures, and Manual Provisioning before Terraform.',
+  },
+  {
+    skill: 'CI Security Gates (gitleaks + Trivy) + CI Caching & ADRs',
+    domain: 'Platform',
+    stage: 'M3-M4',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Hands-on',
+    rationale: 'Fast cache-safe deterministic CI gates prevent bloated pipelines while enforcing supply-chain hygiene early.',
   },
   {
     skill: 'AI Coding & Test Generation Agents (Above CI Gate)',
@@ -669,12 +704,28 @@ export const SKILL_DISTRIBUTION_CATALOG: SkillDistributionItem[] = [
     rationale: 'Single IaC (Terraform) and packaging stack (Helm/Kustomize) yields maximum 2027 employability.',
   },
   {
-    skill: 'OpenTofu, Pulumi & Early Ansible (VM/Host Provisioning)',
+    skill: 'KMS Encryption, Distributed Systems (CAP/Replication/Partitioning) & OpenTelemetry Concepts',
+    domain: 'SRE',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Understand',
+    rationale: 'Encrypts Terraform remote state/S3 via KMS, adds conceptual Distributed Systems before stateful K8s, and bridges Loki trace_id to OTel spans.',
+  },
+  {
+    skill: 'Ansible vs Terraform, Multi-Cloud Parity (AWS/GCP/Azure) & Serverless Trade-offs',
+    domain: 'Platform',
+    stage: 'M5-M6',
+    track: 'Track B: SRE Dev Extension',
+    depth: 'Understand',
+    rationale: 'Teaches Serverless strictly after Compute/Net/Storage and clarifies OS config vs Infra provisioning without 3x duplicate cloud labs.',
+  },
+  {
+    skill: 'OpenTofu, Pulumi & Istio Service Mesh (mTLS / Traffic Splitting)',
     domain: 'Platform',
     stage: 'M5-M6',
     track: 'Track B: SRE Dev Extension',
     depth: 'Awareness',
-    rationale: 'Deferred from mandatory M5 hands-on to stop tool sprawl; Ansible reactivates later for GPU Bare-Metal nodes.',
+    rationale: 'Conceptual clarity after Ingress/Gateway API without stalling Core progress on multi-mesh or duplicate IaC engines.',
   },
   {
     skill: 'Argo CD GitOps + Kyverno Policy-as-Code + Multi-Tenancy Guardrails',
@@ -685,12 +736,12 @@ export const SKILL_DISTRIBUTION_CATALOG: SkillDistributionItem[] = [
     rationale: 'Turns DevOps fundamentals into genuine Platform guardrails (RBAC, NetworkPolicy, Kyverno, non-root admission).',
   },
   {
-    skill: 'SLIs/SLOs/Error Budgets, Blameless Postmortems & DR Restore Drills',
+    skill: 'SLIs/SLOs/Error Budget Math, Incident Lifecycle, Blameless Postmortems & DR Drills',
     domain: 'SRE',
     stage: 'M5-M6',
     track: 'Track B: SRE Dev Extension',
     depth: 'Hands-on',
-    rationale: 'Closes the biggest omission in original M6 (where only Agile Sprint Retros existed, not production SRE reliability).',
+    rationale: 'Closes the original M6 SRE omission with explicit error-budget burn freeze math and timed recovery verification.',
   },
   {
     skill: 'OpenCost / Karpenter / Crossplane / Backstage IDP Portals / Argo Rollouts',
@@ -701,12 +752,12 @@ export const SKILL_DISTRIBUTION_CATALOG: SkillDistributionItem[] = [
     rationale: 'Zero mandatory lab bloat during Core; chosen optionally in Capstone or early career Platform Engineer expansion.',
   },
   {
-    skill: 'Read-Only MCP Diagnostic Helpers & AIOps Summarization',
+    skill: 'Monitoring-First AIOps/MCP, CI-First MLOps & LLM-First RAG Concepts',
     domain: 'AI-Era',
     stage: 'M5-M6',
     track: 'Track B: SRE Dev Extension',
     depth: 'Awareness',
-    rationale: 'Deferred until Logs/Metrics/Traces/SLOs/GitOps exist; must enforce least-privilege RBAC and human sign-off.',
+    rationale: 'Deferred until Logs/Metrics/Traces/SLOs/CI exist; conceptual foundations only inside Core, keeping full builds Post-M7.',
   },
   {
     skill: 'Standalone Platform Capstone (Golden Path + Full ADRs + SLO + DR)',
@@ -1034,17 +1085,207 @@ export const EFFORT_HOURS_BREAKDOWN: EffortBreakdownItem[] = [
   { module: 'M7 (Standalone Capstone)', studyHours: '6-10h', labsHours: '12-16h', projectHours: '24-38h', debugQuizHours: '8-12h', reviewAdrHours: '8-12h', totalBand: '58-88h' },
 ];
 
+export type CompetencyTier =
+  | 'Essential Practical'
+  | 'Conceptual'
+  | 'Advanced Awareness'
+  | 'Post-Roadmap';
+
+export interface PrerequisiteSequenceRule {
+  rule: string;
+  tier: CompetencyTier;
+  learnFirst: string;
+  thenUnlock: string;
+  whyOrderMatters: string;
+  mappedStages: string;
+}
+
+export const PREREQUISITE_SEQUENCE_RULES: PrerequisiteSequenceRule[] = [
+  {
+    rule: '1. Linux OS -> Containers -> Kubernetes',
+    tier: 'Essential Practical',
+    learnFirst: 'Processes, signals (SIGTERM), filesystems, namespaces/cgroups (M2 -> M4)',
+    thenUnlock: 'Docker containers & Kubernetes multi-node Pod scheduling (M4)',
+    whyOrderMatters: 'Every container and Kubernetes Pod is an isolated Linux process scheduled across nodes.',
+    mappedStages: 'M2 (2.4-2.8) -> M4 (4.5)',
+  },
+  {
+    rule: '2. APIs & Contracts -> Cloud CLI / Console / SDK',
+    tier: 'Essential Practical',
+    learnFirst: 'HTTP methods, AuthN/AuthZ, Idempotency, Rate Limits, OpenAPI (M2-M3)',
+    thenUnlock: 'AWS/GCP/Azure Cloud APIs, IAM calls, CLIs, and Terraform providers (M4-M5)',
+    whyOrderMatters: 'Cloud services are HTTP APIs underneath; Console, CLI, and SDKs are authenticated API clients.',
+    mappedStages: 'M2 (ext-2-1) -> M3 (FastAPI) -> M4 (4.8)',
+  },
+  {
+    rule: '3. HTTP Routing (Nginx) -> Load Balancing -> Ingress / Mesh',
+    tier: 'Essential Practical',
+    learnFirst: 'Nginx Reverse Proxy path/host routing over FastAPI, headers, TLS (M3->M4 bridge)',
+    thenUnlock: 'L4/L7 Load Balancers, Ingress-Nginx, Gateway API & Istio concept (M4-M6)',
+    whyOrderMatters: 'Understand how a single proxy routes traffic to a live backend before distributing cluster traffic.',
+    mappedStages: 'M3 (FastAPI) -> M4 (Nginx bridge + 4.5) -> M6 (Istio)',
+  },
+  {
+    rule: '4. System Design & Async Queues -> Cloud Architectures',
+    tier: 'Conceptual',
+    learnFirst: 'Statelessness, SPOFs, caching, sync REST vs async Queues/DLQs (M4 before 4.8)',
+    thenUnlock: 'Cloud architectures, multi-AZ VPC design & Kubernetes scaling (M4-M6)',
+    whyOrderMatters: 'Cloud services only help once you understand scalability, reliability, and latency trade-offs.',
+    mappedStages: 'M4 (Pre-Cloud System Design) -> M5-M6 (6.4)',
+  },
+  {
+    rule: '5. Manual Cloud Provisioning -> Terraform IaC & KMS',
+    tier: 'Essential Practical',
+    learnFirst: 'Manual VPC, CIDR/subnets, route tables, NAT, SG, compute & teardown (M4)',
+    thenUnlock: 'Modular Terraform HCL, Remote State + Locking + KMS encryption + Ansible diff (M5)',
+    whyOrderMatters: 'Manual setup exposes routing, IAM, and billing traps so HCL is understood rather than copied blindly.',
+    mappedStages: 'M4 (ext-4-1) -> M5 (5.5 + KMS)',
+  },
+  {
+    rule: '6. Core Compute, Storage & Net -> Serverless & Multi-Cloud',
+    tier: 'Conceptual',
+    learnFirst: 'VMs/containers, VPC networking, S3/block storage, SQL vs NoSQL (M2-M5)',
+    thenUnlock: 'Serverless FaaS trade-offs (cold starts, ENIs, limits) & AWS/GCP/Azure parity (M5)',
+    whyOrderMatters: 'Serverless still obeys VPC networking, IAM, and execution bounds underneath its abstraction.',
+    mappedStages: 'M2-M4 Core -> M5 (ext-5-1)',
+  },
+  {
+    rule: '7. CI/CD Pipelines -> GitOps (Argo CD)',
+    tier: 'Essential Practical',
+    learnFirst: 'Tests, linting, CI cache hygiene, gitleaks/Trivy, immutable OCI artifacts (M3-M5)',
+    thenUnlock: 'Declarative Pull GitOps reconciliation, rollback & Kyverno policies (M6)',
+    whyOrderMatters: 'GitOps delivers verified immutable artifacts; weak CI simply automates broken releases faster.',
+    mappedStages: 'M3 (3.6-3.8) -> M6 (6.8)',
+  },
+  {
+    rule: '8. Monitoring (Metrics/Logs/OTel/SLOs) -> AIOps',
+    tier: 'Essential Practical',
+    learnFirst: 'Prometheus Golden Signals, Loki logs + trace_id, OTel spans, SLO Error Budgets (M4-M6)',
+    thenUnlock: 'Read-only MCP diagnostics & AIOps incident correlation with human sign-off (M6)',
+    whyOrderMatters: 'AI assistants cannot troubleshoot blind systems; reliable signals and SLO bounds must exist first.',
+    mappedStages: 'M4 (4.6) -> M5 (5.7) -> M6 (ext-6-1)',
+  },
+  {
+    rule: '9. LLM Fundamentals -> RAG & AI Agents',
+    tier: 'Conceptual',
+    learnFirst: 'Tokens, context limits, hallucination/secrets hygiene (M2) + Coding Agents above CI (M3)',
+    thenUnlock: 'RAG & Agentic architectures (M6 Conceptual -> Post-M7 Production Builds)',
+    whyOrderMatters: 'Agents wrap LLMs, retrieval, tools, and deterministic guardrails; coding agents belong above CI gates.',
+    mappedStages: 'M2 (ext-2-5) -> M3 (ext-3-1) -> M6 (ext-6-1) -> Post-M7',
+  },
+  {
+    rule: '10. CI/CD & Telemetry -> MLOps & AI Infrastructure',
+    tier: 'Post-Roadmap',
+    learnFirst: 'Deterministic CI/CD + Containers + K8s + Monitoring (M3-M6) -> MLOps concept (M6)',
+    thenUnlock: 'Production MLOps pipelines & GPU Infra vLLM/MIG/DCGM/RDMA after Gate R5 (Post-M7)',
+    whyOrderMatters: 'MLOps extends CI/CD to data/models/drift, and GPU clusters amplify weak Linux/K8s/FinOps habits.',
+    mappedStages: 'M3-M6 Core -> Gate R5 -> Post-M7 Stages A-D',
+  },
+];
+
+export interface DomainAuditSpec {
+  domain: string;
+  tier: CompetencyTier;
+  placement: string;
+  prerequisites: string;
+  learningObjective: string;
+  practicalOrArtifact: string;
+  assessmentCriterion: string;
+}
+
+export const ROADMAP_2027_GAP_MATRIX: DomainAuditSpec[] = [
+  {
+    domain: '1. Networking & HTTP Routing (Nginx -> Ingress)',
+    tier: 'Essential Practical',
+    placement: 'M2 (DNS/TCP-IP) -> M3/M4 Bridge (Nginx) -> M4 (CIDR/NAT/TLS/LB)',
+    prerequisites: 'Linux CLI (M2) + FastAPI running locally (M3)',
+    learningObjective: 'Calculate CIDR subnets, configure Nginx reverse-proxy path routing, and trace TLS/NAT/firewall hops.',
+    practicalOrArtifact: 'Nginx proxy_pass over FastAPI + manual VPC route/NAT/TLS curl trace.',
+    assessmentCriterion: 'End-to-end packet trace Client->Nginx/LB->Ingress->Pod + broken selector/route RCA.',
+  },
+  {
+    domain: '2. API Engineering (AuthN/AuthZ, Idempotency, 429, OpenAPI)',
+    tier: 'Essential Practical',
+    placement: 'M2 (ext-2-1 client) -> M3 (ext-3-1 FastAPI + pytest)',
+    prerequisites: 'Python requests/json (M2) + FastAPI basics (M3)',
+    learningObjective: 'Distinguish AuthN vs AuthZ scopes, design idempotent updates, parse OpenAPI, and handle 429 rate limits.',
+    practicalOrArtifact: 'HiveBox FastAPI OpenAPI schemas + pytest mocking 401/403, 429 Retry-After, and 5xx.',
+    assessmentCriterion: 'Passing unit/mock tests proving safe retries and zero secret leakage in error payloads.',
+  },
+  {
+    domain: '3. Linux Internals (Signals, Syscalls, Memory, cgroups, systemd)',
+    tier: 'Essential Practical',
+    placement: 'M2 (8 RCA + systemd/fs) -> M4 (SIGTERM + cgroups/OOM)',
+    prerequisites: 'Linux CLI & RHEL VM access (M2)',
+    learningObjective: 'Diagnose systemd/filesystem/inode faults, inspect syscalls conceptually (strace), and handle SIGTERM/OOM in pods.',
+    practicalOrArtifact: '8 RHEL RCA playbooks + FastAPI/Container SIGTERM graceful-shutdown & tight memory OOM drill.',
+    assessmentCriterion: 'Root-cause proof using journalctl, df -i, free -m, dmesg, and K8s probe/exit-code logs.',
+  },
+  {
+    domain: '4. Cloud Networking & Security (VPC, Routing, IAM OIDC, KMS)',
+    tier: 'Essential Practical',
+    placement: 'M4 (Manual VPC/NAT/SG) -> M5 (Terraform + IAM OIDC + KMS)',
+    prerequisites: 'Networking & CIDR/TLS (M4)',
+    learningObjective: 'Provision least-privilege VPC/Subnets/NAT/IAM manually first, then enforce KMS encryption on remote state/S3.',
+    practicalOrArtifact: 'Verified manual AWS teardown + Terraform S3 backend with KMS encryption & OIDC CI role.',
+    assessmentCriterion: 'Trivy config clean + zero static AWS keys + verified post-destroy zero-bill audit.',
+  },
+  {
+    domain: '5. CI/CD (Caching, Rollback, Strategies, Supply Chain)',
+    tier: 'Essential Practical',
+    placement: 'M3 (CI Caching + gitleaks/Trivy) -> M6 (Cosign + Argo CD Rollback/Canary)',
+    prerequisites: 'Git PR workflow (M2) + FastAPI/Docker (M3)',
+    learningObjective: 'Accelerate builds safely with dependency/layer caching, promote immutable OCI images, and execute declarative rollbacks.',
+    practicalOrArtifact: 'GitHub Actions cached pipeline + gitleaks/Trivy fail drills + Argo CD rollback drill (plus Jenkinsfile awareness).',
+    assessmentCriterion: 'Failing secret/CVE PRs blocked deterministically; live drift & rollback verified.',
+  },
+  {
+    domain: '6. Databases & Message Queues (SQL/NoSQL & Async DLQs)',
+    tier: 'Conceptual',
+    placement: 'M3 (SQL PostgreSQL vs Valkey + DB mocks) -> M4 (Queues/DLQ) -> M5 (/readyz & Backup)',
+    prerequisites: 'API endpoints (M3)',
+    learningObjective: 'Choose Relational ACID vs Key-Value TTL stores and Sync REST vs Async Queues/DLQs before deploying stateful tiers.',
+    practicalOrArtifact: 'DB-error pytest mock (M3) + queue/DLQ trade-off note (M4) + Valkey/S3 /readyz failure drill (M5).',
+    assessmentCriterion: 'Integration test proves clean HTTP 503 degradation when cache/DB is unreachable.',
+  },
+  {
+    domain: '7. Distributed Systems & System Design (Before Cloud -> Stateful)',
+    tier: 'Conceptual',
+    placement: 'M4 (Pre-Cloud System Design before 4.8) -> M5 (CAP, Replication, Partitioning, Backpressure)',
+    prerequisites: 'API engineering & caching concepts (M3–M4)',
+    learningObjective: 'Evaluate stateless scaling, SPOFs, consistency vs availability, replication lag, sharding, and backpressure.',
+    practicalOrArtifact: 'Pre-cloud architecture sketch (M4) + failure-mode notes for HiveBox cache/store/multi-AZ (M5).',
+    assessmentCriterion: 'ADRs explicitly justify single-region/stateless choices and failure domains without buzzwords.',
+  },
+  {
+    domain: '8. SRE, Observability & OTel (SLIs/SLOs, Error Budgets, Tracing)',
+    tier: 'Essential Practical',
+    placement: 'M4 (Prom Golden Signals) -> M5 (Loki trace_id + OTel Concept) -> M6 (Error Budget + Incident + DR)',
+    prerequisites: 'Running K8s API (M4)',
+    learningObjective: 'Compute Error Budgets & burn alerts, run Incident Lifecycle + Blameless Postmortems, and distinguish trace_id vs OTel spans.',
+    practicalOrArtifact: 'Prometheus SLO alert rules + Error Budget policy + Loki trace_id isolation + timed DR restore + Postmortem.',
+    assessmentCriterion: 'Alert triggers on injected latency/5xx; measured RTO/RPO and root cause traced via correlation ID.',
+  },
+  {
+    domain: '9. Platform, Multi-Cloud, AI Ops & Specializations',
+    tier: 'Advanced Awareness',
+    placement: 'M5 (Multi-Cloud/Serverless/Ansible) -> M6 (Istio/AIOps/MLOps/RAG concepts) -> M7 (Golden Path) -> Post-M7',
+    prerequisites: 'Core M1–M6 gates + Gate R5 for Post-M7',
+    learningObjective: 'Map AWS/GCP/Azure parity, build 1 lightweight Golden Path template in M7, and defer Backstage/Crossplane/vLLM to Post-M7.',
+    practicalOrArtifact: 'AWS<->GCP<->Azure table (M5) + Golden Path CI/Kustomize starter (M7); GPU/RAG/IDP builds strictly Post-M7.',
+    assessmentCriterion: 'Passes Gate R5 Capstone without tool sprawl while articulating Post-M7 specialization prerequisites.',
+  },
+];
+
 export const FOUNDATIONAL_GAPS_MATRIX = [
-  { foundation: 'HTTP, DNS, TCP/IP request path', placement: 'Module 1 recap / Module 2 Track B', depth: 'Understand & troubleshoot client-to-server flows' },
-  { foundation: 'JSON and REST APIs', placement: 'Module 2 Track B -> Module 3', depth: 'Hands-on parsing, schema checks, timeouts, error status codes' },
-  { foundation: 'Python operational libraries (requests, subprocess, os, json, venv, pip)', placement: 'Module 2 Track B', depth: 'Hands-on safe execution without shell injection' },
-  { foundation: 'Linux processes/services/signals/permissions & 8 RCA drills', placement: 'Module 2 Track A + B', depth: 'Hands-on operation & independent failure diagnosis on RHEL' },
-  { foundation: 'Day-1 Operational Security (secrets, permissions, root safety)', placement: 'Module 2 Track B -> deeper CI in M3', depth: 'Zero secrets in Git; line-by-line review of AI shell commands' },
-  { foundation: 'CI Security Gates (gitleaks + Trivy fs/image/config)', placement: 'Module 3-4 Track B', depth: 'Hands-on separated secret vs CVE vs IaC misconfig failure gates' },
-  { foundation: 'Cloud & Kubernetes Networking Bridge (VPC/CIDR/DNS/TLS/LB/Ingress)', placement: 'Module 4 Track B', depth: 'Understand & trace packet flow before deploying to Kind' },
-  { foundation: 'Observability Telemetry (Prometheus/Grafana -> Loki + trace_id -> SLOs)', placement: 'Module 4 -> Module 6', depth: 'Hands-on Golden Signals first; full distributed OTel awareness in M5-6' },
-  { foundation: 'Cost-Aware Labs & FinOps Awareness', placement: 'Checklist M4 -> Terraform/K8s M5-6', depth: 'Track created resources, teardown steps, Budget Alerts, requests/limits' },
-  { foundation: 'Lightweight ADRs (Trade-offs & Decisions)', placement: 'Module 3 -> Module 7', depth: 'Document Context -> Options -> Decision -> Risks across projects' },
+  { foundation: 'HTTP, DNS, TCP/IP & APIs-Before-Cloud mental model', placement: 'Module 1 recap -> Module 2 Track B (`ext-2-1`)', depth: 'Conceptual & curl/dig/ss flow trace (keeps M2 lean)' },
+  { foundation: 'Python 6 Libs + Safe Subprocess + Day-1 Secrets + 8 Linux/Net RCA', placement: 'Module 2 Track A + B (`ext-2-2..2-4`)', depth: 'Essential Practical on RHEL (venv/pip checked separately)' },
+  { foundation: 'API AuthN/AuthZ, Idempotency, Rate Limits (429), OpenAPI & SQL/NoSQL Intro', placement: 'Module 3 Track B (`ext-3-1`) + HiveBox P3', depth: 'Essential Practical (FastAPI + pytest HTTP/DB mocking) + CI Caching' },
+  { foundation: 'Nginx HTTP Routing -> Pre-Cloud System Design & Async Queues', placement: 'Module 3->4 Bridge & Module 4 (`ext-4-1`) before 4.8 Cloud', depth: 'Essential Practical Nginx->FastAPI + Conceptual System Design/DLQ' },
+  { foundation: 'CIDR/Subnetting, Route Tables, NAT, TLS + Manual AWS Provisioning & Teardown', placement: 'Module 4 Track B (`ext-4-1`) strictly before Terraform (M5)', depth: 'Essential Practical manual VPC/VM/S3 lifecycle + K8s SIGTERM/cgroups' },
+  { foundation: 'Terraform + KMS Encryption + Distributed Systems & Multi-Cloud/Serverless/Ansible', placement: 'Module 5 Track B (`ext-5-1`)', depth: 'Essential Practical KMS/State/Readyz + Conceptual CAP/Parity/Serverless' },
+  { foundation: 'Loki trace_id + OpenTelemetry Concepts -> SLOs, Error Budgets, Incidents, DR', placement: 'Module 5 -> Module 6 (`ext-6-1`)', depth: 'Essential Practical SLOs/DR/Postmortem + Conceptual OTel/Istio/AIOps/MLOps/RAG' },
+  { foundation: 'Lightweight Golden Path Template & Post-M7 Gate Boundary', placement: 'Module 7 Capstone (`ext-7-1` / Gate R5) -> Post-M7', depth: 'Essential Practical Golden Path starter; GPU/vLLM/Backstage Post-Roadmap' },
 ];
 
 export const CAPABILITY_LEVELS: { level: CapabilityLevel; meaning: string; evidenceRequired: string }[] = [

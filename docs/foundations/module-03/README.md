@@ -319,9 +319,9 @@ Follow the instructions in the [HiveBox project phase 3](../../projects/hivebox#
 
 | Capability / Topic | Track | Depth (`L1–L6`) | Chosen Tool & Rationale | Required Verification |
 | --- | --- | --- | --- | --- |
-| **REST API Structure & Contracts** | Track A | <DepthBadge depth="Hands-on" /> *(L3)* | **`FastAPI`** — typed schemas, OpenAPI auto-docs, reusable later in AI inference APIs | `/version` & `/temperature` endpoints tested |
-| **Unit & Failure-Path Mocking** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`pytest` + HTTP mocking** — prove clean resilience under timeouts, `5xx`, malformed JSON, stale sensors | Failing + passing test matrix in CI |
-| **Lint & Dockerfile Hygiene** | Track A | <DepthBadge depth="Hands-on" /> *(L3)* | **`Ruff` + `Hadolint`** *(Pylint optional if checking upstream parity)* | Exit code `0` on pre-build lint job |
+| **REST API Contracts & Security (`AuthZ/429/Idempotency`)** | Track A + B | <DepthBadge depth="Hands-on" /> *(L3)* | **`FastAPI`** — OpenAPI schemas, **AuthN vs AuthZ**, **Idempotency** (`Conceptual`), and **`429` Rate Limit / Backoff** handling *(plus Django/Node.js awareness)* | `/version` & `/temperature` + `401/403` & `429` tests |
+| **Database Intro (`SQL/NoSQL`) & Failure Mocking** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`pytest` + HTTP/DB mocking** + **SQL (`PostgreSQL` ACID) vs NoSQL (`Valkey`)** conceptual foundation ahead of M5 state | Failing + passing test matrix in CI + DB-choice ADR note |
+| **Lint, CI Caching & Dockerfile Hygiene** | Track A + B | <DepthBadge depth="Hands-on" /> *(L3)* | **`Ruff` + `Hadolint`** + safe **CI dependency/layer caching** (`pip` / Docker Buildx) + `Jenkinsfile` (`Awareness`) | Exit code `0` on fast cached lint/build job |
 | **Secrets & CVE Scanning** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **`gitleaks` + `Trivy (fs & image)`** *(single vuln scanner instead of redundant tool stacking)* | Artifacts uploaded + fail/fix drills |
 | **Lightweight Decision Logging** | Track B | <DepthBadge depth="Hands-on" /> *(L3–L4)* | **Markdown ADRs (`docs/adr/`)** — record `Context -> Options -> Decision -> Risks` | `ADR #1` (Freshness/Framework) & `ADR #2` (CI Gates) |
 | **AI Coding & Test Assistants** | Track B | <DepthBadge depth="Awareness" /> *(L1–L2)* | Use AI to draft edge-case tests or review diffs **only above deterministic CI gates** | Signed PR diff showing human verification |
@@ -336,7 +336,8 @@ Security scanning inside GitHub Actions is separated into independent gates with
 | **Dependency / FS Gate** | **`Trivy` (`trivy fs`)** | `requirements.txt` / `pyproject.toml` and filesystem deps | Fail (`exit-code 1`) on fixable **`CRITICAL` CVEs** (`JSON/SARIF` uploaded) |
 | **Container Image Gate** | **`Trivy` (`trivy image`)** | Full built Docker image OS + Python packages pre-push | Fail (`exit-code 1`) on fixable **`CRITICAL` CVEs** + verify `non-root` execution |
 
-### C. HiveBox Phase 3 Calibration & Evidence Gate R1
+### C. HiveBox Phase 3 Calibration, CI -> GitOps/MLOps Rule & Evidence Gate R1
+- **Dependency-First Gate (`CI/CD Before GitOps & MLOps`):** Mastering deterministic test, cache-safe build, lint, and security gates in Module 3 is mandatory before GitOps (`M6`) or MLOps concepts.
 - Replace brittle hardcoded `1 hour` freshness failure assumptions with a configurable threshold (`FRESHNESS_MAX_AGE_SECONDS`) and explicit `freshness_status: fresh | stale` metadata in `/temperature`.
 - Validate **Gate R1** (`Execute + Explain + Troubleshoot`) across failing mock tests, secret/CVE gate blocks, and `ADR #1–#2` to unlock **`Junior DevOps Engineer`** and **`Build & Release Support Engineer`** applications (`ATS CV v1.0`) via [Career Readiness](/sre-dev/career-readiness) before promoting to [Module 4](/foundations/module-04).
 

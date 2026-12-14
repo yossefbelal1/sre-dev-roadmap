@@ -195,3 +195,54 @@ export const ProgressSeparationDiagram: React.FC = () => (
     </svg>
   </div>
 );
+
+export const DependencySequenceDiagram: React.FC = () => (
+  <div className="sre-diagram-card" role="figure" aria-label="Dependency-First 2027 Learning Sequence">
+    <div className="sre-diagram-title">2027 Dependency-First Sequence (Right-Sized for 5-8 Month Core Readiness)</div>
+    <svg viewBox="0 0 820 235" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+      <defs>
+        <marker id="depArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />
+        </marker>
+      </defs>
+      {[
+        { x: 10, y: 18, t: 'M1-M2: Core OS & CLI', s: 'Linux · 8 RCA · Python · Git', next: 'Gate R0 (Lean M2)' },
+        { x: 215, y: 18, t: 'M3: APIs + Data + CI', s: 'AuthZ/429 · SQL/NoSQL · Cache', next: 'gitleaks · Trivy · Gate R1' },
+        { x: 420, y: 18, t: 'M4: Nginx -> Design -> Cloud', s: 'SysDesign · Queues · Manual VPC', next: 'Kind · SIGTERM · Gate R2' },
+        { x: 625, y: 18, t: 'M5: IaC + KMS + Distrib', s: 'Terraform · CAP · OTel · Multi-Cloud', next: 'Loki trace_id · Gate R3' },
+        { x: 112, y: 130, t: 'M6: SRE + GitOps', s: 'Error Budgets · Argo CD · Istio*', next: 'AIOps/MLOps/RAG* · Gate R4' },
+        { x: 342, y: 130, t: 'M7: Standalone Capstone', s: '11 Deliverables + Golden Path', next: 'Gate R5 (First Job Ready)' },
+        { x: 572, y: 130, t: 'Post-M7 Specializations', s: 'vLLM/DCGM · MLOps · Go/IDP', next: 'Stages A-D (*Conceptual in M6)' },
+      ].map((b, i) => (
+        <g key={b.t}>
+          <rect
+            x={b.x}
+            y={b.y}
+            width="185"
+            height="86"
+            rx="9"
+            fill={b.y > 100 && i === 6 ? '#f3e5f5' : '#ffffff'}
+            stroke={b.y > 100 && i === 6 ? '#7b1fa2' : '#64a725'}
+            strokeWidth="1.7"
+          />
+          <text x={b.x + 92} y={b.y + 24} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1c1e21">
+            {b.t}
+          </text>
+          <text x={b.x + 92} y={b.y + 44} textAnchor="middle" fontSize="10" fill="#4f5660">
+            {b.s}
+          </text>
+          <rect x={b.x + 10} y={b.y + 54} width="165" height="22" rx="5" fill={b.y > 100 && i === 6 ? '#6a1b9a' : '#eef7e6'} />
+          <text x={b.x + 92} y={b.y + 69} textAnchor="middle" fontSize="9.8" fontWeight="600" fill={b.y > 100 && i === 6 ? '#ffffff' : '#1b5e20'}>
+            -&gt; {b.next}
+          </text>
+          {i < 3 && (
+            <line x1={b.x + 186} y1={b.y + 43} x2={b.x + 212} y2={b.y + 43} stroke="#64a725" strokeWidth="2.2" markerEnd="url(#depArr)" />
+          )}
+          {b.y > 100 && i < 6 && (
+            <line x1={b.x + 186} y1={b.y + 43} x2={b.x + 227} y2={b.y + 43} stroke="#64a725" strokeWidth="2.2" markerEnd="url(#depArr)" />
+          )}
+        </g>
+      ))}
+    </svg>
+  </div>
+);

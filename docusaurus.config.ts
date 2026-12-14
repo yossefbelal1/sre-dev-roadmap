@@ -78,7 +78,10 @@ const config: Config = {
   trailingSlash: true,
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  // @docusaurus/core@3.9.2 defaults markdown.hooks.onBrokenMarkdownLinks to 'warn',
+  // whereas @docusaurus/types is still pinned at 3.5.2 (pre-hooks) and top-level
+  // onBrokenMarkdownLinks emits a v4 deprecation warning in 3.9.2 runtime.
+  // Restore markdown.hooks once @docusaurus/types is upgraded to ^3.9.2.
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
