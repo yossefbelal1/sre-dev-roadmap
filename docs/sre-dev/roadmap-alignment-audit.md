@@ -8,8 +8,8 @@ toc_max_heading_level: 3
 
 # Roadmap Alignment Audit
 
-**Audit date:** 2026-12-14  
-**Status:** In Progress  
+**Audit date:** 2026-12-14
+**Status:** In Progress
 **Repository:** `yossefbelal1/sre-dev-roadmap`
 
 ## 1. Audit objective
