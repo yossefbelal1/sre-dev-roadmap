@@ -23,7 +23,7 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
     status,
     quizItem,
     interviewItem,
-    practicalLabs,
+    officialPracticalLabs,
     hiveboxItem,
     governanceNote,
     allGatesCompleted,
@@ -123,16 +123,16 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
               </li>
             )}
             <li>
-              <span>5. Small Practical Labs ({practicalLabs.filter((l) => l.status === 'Completed').length}/{practicalLabs.length})</span>
+              <span>5. Official Practical Labs ({officialPracticalLabs.filter((l) => l.status === 'Completed').length}/{officialPracticalLabs.length})</span>
               <StatusBadge
                 status={
-                  practicalLabs.length === 0
+                  officialPracticalLabs.length === 0
                     ? 'Not Applicable'
-                    : practicalLabs.every((l) => l.status === 'Completed')
+                    : officialPracticalLabs.every((l) => l.status === 'Completed')
                       ? 'Completed'
-                      : practicalLabs.some((l) => l.status === 'In Progress')
+                      : officialPracticalLabs.some((l) => l.status === 'In Progress')
                         ? 'In Progress'
-                        : practicalLabs.some((l) => l.status === 'Needs Review')
+                        : officialPracticalLabs.some((l) => l.status === 'Needs Review')
                           ? 'Needs Review'
                           : 'Not Started'
                 }
@@ -153,7 +153,7 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
           )}
           {!allGatesCompleted && (
             <div className="rm-gate-warning">
-              Original Module stays <strong>{status}</strong> until Official Sections, Quiz, Interview, Practical Labs, and HiveBox gates are closed. Track B Extension sections remain tracked independently.
+              Original Module stays <strong>{status}</strong> until Official Sections, Quiz, Interview, Official Practical Labs, and HiveBox gates are closed. Track B extension sections and labs remain tracked independently.
             </div>
           )}
         </div>
@@ -380,8 +380,8 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
           <strong>{title}</strong>
           <span className="rm-supporting-checkpoint">
             Extension: {breakdown.extensionSummary.completed}/{breakdown.extensionSummary.total} Reviewed ·{' '}
-            Labs: {breakdown.practicalLabs.filter((l) => l.status === 'Completed').length}/{breakdown.practicalLabs.length}
-            {m2Checkpoint ? ` · Next: ${m2Checkpoint.status}` : ''}
+            Labs: {breakdown.extensionLabs.filter((l) => l.status === 'Completed').length}/{breakdown.extensionLabs.length}
+            {m2Checkpoint ? ` · Python Libraries Lab: ${m2Checkpoint.status}` : ''}
           </span>
         </div>
       </button>
@@ -393,7 +393,7 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
           <Link to="/sre-dev/next-actions">View full study queue →</Link>
         </p>
 
-        {(breakdown.extensionSections.length > 0 || breakdown.practicalLabs.length > 0 || m2Coursework) && (
+        {(breakdown.extensionSections.length > 0 || breakdown.extensionLabs.length > 0 || m2Coursework) && (
           <div className="rm-ext-tracker">
             {m2Coursework && (
               <div className="rm-ext-row rm-ext-row--lab">
@@ -423,10 +423,10 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
                 <StatusBadge status={ext.status} />
               </div>
             ))}
-            {breakdown.practicalLabs.map((lab) => (
+            {breakdown.extensionLabs.map((lab) => (
               <div key={lab.id} className="rm-ext-row rm-ext-row--lab">
                 <div>
-                  <span className="rm-lab-kicker">Small Practical Lab</span>
+                  <span className="rm-lab-kicker">Track B Supporting Lab</span>
                   <strong>{lab.title}</strong>
                 </div>
                 <StatusBadge status={lab.status} />
