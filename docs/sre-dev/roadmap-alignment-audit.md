@@ -117,7 +117,13 @@ These are audit candidates, not yet approved changes to the official curriculum.
 5. **Update dashboard and next-actions data** from the canonical progress ledger.
 6. **Run privacy, JSON Schema, Python governance tests, TypeScript checks, and production build checks** before merging or publishing.
 
-## 7. Change-control rules
+## 7. Dependency security finding
+
+The PR validation run completed `npm ci` and reported **79 dependency vulnerabilities**: 6 low, 26 moderate, 28 high, and 19 critical. This is a dependency-tree signal, not yet a validated exploitability assessment.
+
+**Follow-up:** capture `npm audit --json`, classify direct versus transitive dependencies and production versus development exposure, identify safe fixed versions, then update the lockfile in a separate controlled change. Do not run `npm audit fix --force` blindly because it may introduce breaking upgrades.
+
+## 8. Change-control rules
 
 - Do not rewrite the original Dynamic DevOps Roadmap as if SRE Dev additions were official requirements.
 - Do not promote a topic from Awareness to Hands-on without a clear reason and measurable evidence.
