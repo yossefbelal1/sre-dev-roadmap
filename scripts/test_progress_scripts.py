@@ -597,6 +597,7 @@ class ProgressGovernanceTests(unittest.TestCase):
         self.assertEqual(m3["status"], "Completed")
         self.assertEqual(ext3["status"], "Needs Review")
         self.assertEqual(next(i for i in doc["items"] if i["id"] == "lab-m3")["status"], "Not Started")
+        self.assertEqual(next(i for i in doc["items"] if i["id"] == "gate-r0")["status"], "Not Started")
         self.assertTrue(any(h["item_id"] == "module-03" and h["source"] == "gate-derivation-engine" for h in doc["history"]))
 
     def test_module_2_reconciliation_111_subtopics_and_python_libs_split(self) -> None:
