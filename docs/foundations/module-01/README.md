@@ -331,6 +331,8 @@ Follow the instructions in the [HiveBox project phase 1](../../projects/hivebox#
 - **Deterministic Automation vs. Probabilistic AI Outputs:** Standard scripts, CI checks, and unit tests are deterministic (same input -> same output); AI models are probabilistic and can generate subtle bugs, insecure defaults, or hallucinated flags.
 - **Engineering Judgment & Human Approval Gates:** The engineer stays accountable for requirements, constraints, security permissions, testing both success/failure paths, and explaining why any change works.
 - **Human Review Protocol:** Never treat AI-generated scripts, manifests, or shell commands as verified truth until reviewed line-by-line and validated locally.
+- **Web Request & Client-Side Mental Model (`Conceptual`):** Understand how browsers, HTTP verbs, status codes, CORS headers, and JSON payloads reach backend APIs so client-to-server issues are transparent later.
+- **2027 Dependency-First Map (`Track B`):** Learn prerequisites before tools (`Linux -> Containers -> K8s`, `APIs -> Cloud`, `Nginx Routing -> Load Balancing`, `System Design -> Cloud`, `Manual Provisioning -> Terraform`, `CI/CD -> GitOps & MLOps`, `Monitoring -> AIOps`, `LLM Basics -> Agents`) — [full 9-domain competency matrix](/sre-dev/engineering-standards#dependency-sequence).
 
 <AiSdlcGateDiagram />
 

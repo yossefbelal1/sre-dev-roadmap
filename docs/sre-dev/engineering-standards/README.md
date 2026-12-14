@@ -9,9 +9,13 @@ toc_max_heading_level: 3
 import {
   ENGINEERING_DEPTH_SCALE,
   ENGINEERING_PRINCIPLE,
+  FOUNDATIONAL_GAPS_MATRIX,
   GOVERNING_STANDARD,
   OUT_OF_SCOPE_FOR_FOUNDATION,
+  PREREQUISITE_SEQUENCE_RULES,
+  ROADMAP_2027_GAP_MATRIX,
 } from '@site/src/data/sreDevData';
+import {DependencySequenceDiagram} from '@site/src/components/SreDev/Diagrams';
 
 > **Governing Rule:** {GOVERNING_STANDARD}
 
@@ -109,3 +113,90 @@ Do **not** treat any of the following as blockers or prerequisites for closing M
     <li key={item}>{item}</li>
   ))}
 </ul>
+
+---
+
+## 5. Dependency-First 2027 Sequence & Sizing Rules {#dependency-sequence}
+
+Every new capability is classified strictly across **`Essential Practical`**, **`Conceptual`**, **`Advanced Awareness`**, or **`Post-Roadmap`** so Module 2 stays lean and Core Modules `1–7` remain achievable in **5–8 months**:
+
+<DependencySequenceDiagram />
+
+<div className="sre-table-wrap">
+  <table className="sre-table">
+    <thead>
+      <tr>
+        <th>Dependency Rule</th>
+        <th>Sizing Tier</th>
+        <th>Learn First (Prerequisite)</th>
+        <th>Then Unlock</th>
+        <th>Why Order Matters</th>
+        <th>Placement</th>
+      </tr>
+    </thead>
+    <tbody>
+      {PREREQUISITE_SEQUENCE_RULES.map((row) => (
+        <tr key={row.rule}>
+          <td><strong>{row.rule}</strong></td>
+          <td><code>{row.tier}</code></td>
+          <td>{row.learnFirst}</td>
+          <td>{row.thenUnlock}</td>
+          <td>{row.whyOrderMatters}</td>
+          <td><code>{row.mappedStages}</code></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### 9-Domain Competency Verification Matrix (`Objectives -> Assessment`)
+
+<div className="sre-table-wrap">
+  <table className="sre-table">
+    <thead>
+      <tr>
+        <th>Domain</th>
+        <th>Tier</th>
+        <th>Placement &amp; Prerequisites</th>
+        <th>Learning Objective</th>
+        <th>Practical Work / Artifact</th>
+        <th>Assessment Criterion</th>
+      </tr>
+    </thead>
+    <tbody>
+      {ROADMAP_2027_GAP_MATRIX.map((row) => (
+        <tr key={row.domain}>
+          <td><strong>{row.domain}</strong></td>
+          <td><code>{row.tier}</code></td>
+          <td><code>{row.placement}</code><br /><small>Prereq: {row.prerequisites}</small></td>
+          <td>{row.learningObjective}</td>
+          <td>{row.practicalOrArtifact}</td>
+          <td>{row.assessmentCriterion}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Staged Foundational Bridges Summary
+
+<div className="sre-table-wrap">
+  <table className="sre-table">
+    <thead>
+      <tr>
+        <th>Foundational Bridge</th>
+        <th>Roadmap Placement</th>
+        <th>Target Depth &amp; Verification</th>
+      </tr>
+    </thead>
+    <tbody>
+      {FOUNDATIONAL_GAPS_MATRIX.map((gap) => (
+        <tr key={gap.foundation}>
+          <td><strong>{gap.foundation}</strong></td>
+          <td><code>{gap.placement}</code></td>
+          <td>{gap.depth}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
