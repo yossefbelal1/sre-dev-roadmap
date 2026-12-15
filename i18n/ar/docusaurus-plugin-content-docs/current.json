@@ -1,0 +1,30 @@
+{
+  "version.label": {
+    "message": "الحالي",
+    "description": "The label for version current"
+  },
+  "sidebar.tutorialSidebar.category.General": {
+    "message": "عام",
+    "description": "The label for category 'General' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.SRE Dev": {
+    "message": "مسار SRE Dev",
+    "description": "The label for category 'SRE Dev' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Foundations": {
+    "message": "الأساسيات",
+    "description": "The label for category 'Foundations' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Projects": {
+    "message": "المشاريع",
+    "description": "The label for category 'Projects' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Interview": {
+    "message": "المقابلات",
+    "description": "The label for category 'Interview' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Growth": {
+    "message": "النمو المهني",
+    "description": "The label for category 'Growth' in sidebar 'tutorialSidebar'"
+  }
+}

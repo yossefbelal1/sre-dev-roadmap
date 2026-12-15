@@ -88,7 +88,19 @@ const config: Config = {
   // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
-    locales: ['en'],
+    locales: ['en', 'ar'],
+    localeConfigs: {
+      en: {
+        label: 'English',
+        direction: 'ltr',
+        htmlLang: 'en',
+      },
+      ar: {
+        label: 'العربية',
+        direction: 'rtl',
+        htmlLang: 'ar',
+      },
+    },
   },
 
   customFields: {
@@ -136,7 +148,7 @@ const config: Config = {
         indexDocs: true,
         docsRouteBasePath: "/",
         searchBarPosition: "right",
-        language: ["en"],
+        language: ["en", "ar"],
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
       }),
@@ -327,6 +339,10 @@ const config: Config = {
         {
           label: 'Telegram',
           href: 'https://t.me/DevOpsHive/985',
+          position: 'right',
+        },
+        {
+          type: 'localeDropdown',
           position: 'right',
         },
       ],

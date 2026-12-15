@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import Translate, { translate } from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
-  EVIDENCE_GATES_CAREER,
   EvidenceGateItem,
+  getEvidenceGatesCareer,
   MARKET_RESEARCH_SNAPSHOT_2026_12_12,
   PROGRESS_LEDGER,
 } from '../../data/sreDevData';
@@ -15,12 +17,15 @@ const GATE_FILTERS: GateFilter[] = ['All', 'Gate R0', 'Gate R1', 'Gate R2', 'Gat
 
 export const JobReadinessMatrix: React.FC = () => {
   const [selectedGate, setSelectedGate] = useState<GateFilter>('All');
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
   const metrics = useMemo(() => computeDashboardMetrics(), []);
+  const gatesList = useMemo(() => getEvidenceGatesCareer(locale), [locale]);
 
   const filtered = useMemo(() => {
-    if (selectedGate === 'All') return EVIDENCE_GATES_CAREER;
-    return EVIDENCE_GATES_CAREER.filter((g) => g.gateId === selectedGate);
-  }, [selectedGate]);
+    if (selectedGate === 'All') return gatesList;
+    return gatesList.filter((g) => g.gateId === selectedGate);
+  }, [gatesList, selectedGate]);
 
   return (
     <div className="sre-dash">
@@ -28,22 +33,66 @@ export const JobReadinessMatrix: React.FC = () => {
 
       <div className="sre-banner-standard">
         <div>
-          <strong>Evidence-Gate Rule:</strong> Readiness is NEVER triggered by finishing a module title or watching videos. You unlock job applications only when all three checks pass: <strong>Execute + Explain + Troubleshoot</strong>.
+          <Translate
+            id="sreDev.career.bannerRule"
+            values={{
+              ruleTitle: (
+                <strong>
+                  <Translate id="sreDev.career.bannerRuleTitle">Evidence-Gate Rule:</Translate>
+                </strong>
+              ),
+              checksBold: (
+                <strong>
+                  <Translate id="sreDev.career.bannerChecks">Execute + Explain + Troubleshoot</Translate>
+                </strong>
+              ),
+            }}
+          >
+            {
+              '{ruleTitle} Readiness is NEVER triggered by finishing a module title or watching videos. You unlock job applications only when all three checks pass: {checksBold}.'
+            }
+          </Translate>
         </div>
         <div className="sre-banner-meta">
-          <span>Sample Reference Date: <strong>{MARKET_RESEARCH_SNAPSHOT_2026_12_12.pulledDate}</strong></span>
-          <span>Scope: <strong>Purposive non-statistical snapshot ({MARKET_RESEARCH_SNAPSHOT_2026_12_12.fullDescriptionsAnalyzed} full JDs)</strong></span>
+          <span>
+            <Translate id="sreDev.career.sampleDate">Sample Reference Date:</Translate>{' '}
+            <strong>{MARKET_RESEARCH_SNAPSHOT_2026_12_12.pulledDate}</strong>
+          </span>
+          <span>
+            <Translate id="sreDev.career.scopeLabel">Scope:</Translate>{' '}
+            <strong>
+              <Translate
+                id="sreDev.career.scopeValue"
+                values={{ count: MARKET_RESEARCH_SNAPSHOT_2026_12_12.fullDescriptionsAnalyzed }}
+              >
+                {'Purposive non-statistical snapshot ({count} full JDs)'}
+              </Translate>
+            </strong>
+          </span>
         </div>
         <ProgressBarCard
-          label="Readiness Gates (R0–R5)"
+          label={translate({ id: 'sreDev.career.gatesProgressLabel', message: 'Readiness Gates (R0–R5)' })}
           strictPct={metrics.gateSummary.strictPct}
           weightedPct={metrics.gateSummary.weightedPct}
-          detail={`Unlocked: ${metrics.gateSummary.completed}/${metrics.gateSummary.total} Gates · Active Stage: Gate R0 Foundation Proof`}
+          detail={translate(
+            {
+              id: 'sreDev.career.gatesProgressDetail',
+              message: 'Unlocked: {completed}/{total} Gates · Active Stage: Gate R0 Foundation Proof',
+            },
+            { completed: metrics.gateSummary.completed, total: metrics.gateSummary.total },
+          )}
         />
       </div>
 
       <div className="sre-toolbar">
-        <div className="sre-filter-group" role="group" aria-label="Filter career readiness by Evidence Gate">
+        <div
+          className="sre-filter-group"
+          role="group"
+          aria-label={translate({
+            id: 'sreDev.career.filterAria',
+            message: 'Filter career readiness by Evidence Gate',
+          })}
+        >
           {GATE_FILTERS.map((gate) => (
             <button
               key={gate}
@@ -51,7 +100,9 @@ export const JobReadinessMatrix: React.FC = () => {
               className={`button button--sm ${selectedGate === gate ? 'button--primary' : 'button--outline button--secondary'}`}
               onClick={() => setSelectedGate(gate)}
             >
-              {gate}
+              {gate === 'All'
+                ? translate({ id: 'sreDev.filter.all', message: 'All' })
+                : gate}
             </button>
           ))}
         </div>
@@ -70,16 +121,17 @@ export const JobReadinessMatrix: React.FC = () => {
                   <span className="sre-badge sre-badge--extension">{g.applicationWindow}</span>
                 </div>
               </div>
-            <div className="sre-mini-meta" style={{ marginBottom: '0.6rem' }}>
-              <strong>Target Roles:</strong> {g.targetRoles.join(' · ')}
+              <div className="sre-mini-meta" style={{ marginBottom: '0.6rem' }}>
+                <strong><Translate id="sreDev.career.targetRoles">Target Roles:</Translate></strong>{' '}
+                {g.targetRoles.join(' · ')}
+              </div>
+              <ul className="sre-compact-list" style={{ gap: '0.45rem' }}>
+                <li><strong><Translate id="sreDev.career.execute">Execute:</Translate></strong> {g.executeCheck}</li>
+                <li><strong><Translate id="sreDev.career.explain">Explain:</Translate></strong> {g.explainCheck}</li>
+                <li><strong><Translate id="sreDev.career.troubleshoot">Troubleshoot:</Translate></strong> {g.troubleshootCheck}</li>
+                <li><strong><Translate id="sreDev.career.artifacts">Reviewable Artifacts:</Translate></strong> {g.requiredArtifacts.join(' · ')}</li>
+              </ul>
             </div>
-            <ul className="sre-compact-list" style={{ gap: '0.45rem' }}>
-              <li><strong>Execute:</strong> {g.executeCheck}</li>
-              <li><strong>Explain:</strong> {g.explainCheck}</li>
-              <li><strong>Troubleshoot:</strong> {g.troubleshootCheck}</li>
-              <li><strong>Reviewable Artifacts:</strong> {g.requiredArtifacts.join(' · ')}</li>
-            </ul>
-          </div>
           );
         })}
       </div>

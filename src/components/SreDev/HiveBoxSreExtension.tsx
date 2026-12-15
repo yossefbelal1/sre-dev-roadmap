@@ -1,15 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from '@docusaurus/Link';
-import { HIVEBOX_ENGINEERING_SPECS } from '../../data/sreDevData';
+import Translate from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { getHiveboxEngineeringSpecs } from '../../data/sreDevData';
 import { SourceBadge, StatusBadge } from './Badges';
 import { HiveBoxLeanFlowDiagram } from './Diagrams';
 
 export const HiveBoxSreExtension: React.FC = () => {
   const [mounted, setMounted] = useState(false);
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const specs = useMemo(() => getHiveboxEngineeringSpecs(locale), [locale]);
 
   // Defer mounting until post-hydration so zero extra DOM nodes touch upstream HiveBox hydration offsets.
   if (!mounted) {
@@ -19,67 +25,100 @@ export const HiveBoxSreExtension: React.FC = () => {
   return (
     <section id="sre-dev-hivebox" className="sre-hivebox-extension margin-top--lg">
       <hr />
-      <h2>SRE Dev Track — Complete Phases 1–7 Blueprint &amp; Lean Guardrails</h2>
+      <h2>
+        <Translate id="sreDev.hiveboxExt.heading">
+          SRE Dev Track — Complete Phases 1–7 Blueprint &amp; Lean Guardrails
+        </Translate>
+      </h2>
       <div className="sre-badge-row" style={{ marginBottom: '0.85rem' }}>
         <SourceBadge type="extension" />
         <StatusBadge status="In Progress" />
       </div>
 
       <blockquote className="sre-callout-quote">
-        <strong>Anti-Bloat &amp; CLI-vs-API Governance:</strong> All official <strong>Phases 1–7</strong> above remain
-        intact verbatim. Phase 2 inside{' '}
-        <a href="https://github.com/yossefbelal1/Hivebox" target="_blank" rel="noopener noreferrer">
-          <code>yossefbelal1/Hivebox</code>
-        </a>{' '}
-        is strictly a verified <strong>CLI v0.0.1 milestone</strong> (NOT a REST API yet); REST APIs, Security CI Gates,
-        Kubernetes Telemetry, Terraform/Valkey/Loki, Argo CD/Kyverno/DR, and the Standalone Phase 7 Capstone unlock
-        sequentially in Phases 3–7.
+        <Translate
+          id="sreDev.hiveboxExt.callout"
+          values={{
+            guardrailTitle: (
+              <strong>
+                <Translate id="sreDev.hiveboxExt.calloutTitle">Anti-Bloat &amp; CLI-vs-API Governance:</Translate>
+              </strong>
+            ),
+            phasesBold: (
+              <strong>
+                <Translate id="sreDev.hiveboxExt.phases17">Phases 1–7</Translate>
+              </strong>
+            ),
+            repoLink: (
+              <a href="https://github.com/yossefbelal1/Hivebox" target="_blank" rel="noopener noreferrer">
+                <code>yossefbelal1/Hivebox</code>
+              </a>
+            ),
+            cliBold: (
+              <strong>
+                <Translate id="sreDev.hiveboxExt.cliMilestone">CLI v0.0.1 milestone</Translate>
+              </strong>
+            ),
+          }}
+        >
+          {
+            '{guardrailTitle} All official {phasesBold} above remain intact verbatim. Phase 2 inside {repoLink} is strictly a verified {cliBold} (NOT a REST API yet); REST APIs, Security CI Gates, Kubernetes Telemetry, Terraform/Valkey/Loki, Argo CD/Kyverno/DR, and the Standalone Phase 7 Capstone unlock sequentially in Phases 3–7.'
+          }
+        </Translate>
       </blockquote>
 
       <HiveBoxLeanFlowDiagram />
 
       <h3>
-        1. Documented Repository Baseline (<code>2026-12-12</code>)
+        <Translate id="sreDev.hiveboxExt.sec1Heading" values={{ date: <code>2026-12-12</code> }}>
+          {'1. Documented Repository Baseline ({date})'}
+        </Translate>
       </h3>
       <ul>
         <li>
           <strong>
-            Phase 1 (<code>Needs Review</code> — Tracked Independently of Module 1):
+            <Translate id="sreDev.hiveboxExt.p1Title">Phase 1 (Needs Review — Tracked Independently of Module 1):</Translate>
           </strong>{' '}
-          Repository, <code>README.md</code>, <code>TODO.md</code>, GitHub Project #2 Kanban board,{' '}
-          <code>main</code> ruleset, PRs <code>#25</code> &amp; <code>#27</code>, and 3 senseBox IDs exist; status stays{' '}
-          <code>Needs Review</code> solely because live GitHub metadata shows <code>fork: false</code>.
+          <Translate id="sreDev.hiveboxExt.p1Body">
+            Repository, README.md, TODO.md, GitHub Project #2 Kanban board, main ruleset, PRs #25 &amp; #27, and 3 senseBox IDs exist; status stays Needs Review solely because live GitHub metadata shows fork: false.
+          </Translate>
         </li>
         <li>
           <strong>
-            Phase 2 (<code>Completed</code> — CLI v0.0.1):
+            <Translate id="sreDev.hiveboxExt.p2Title">Phase 2 (Completed — CLI v0.0.1):</Translate>
           </strong>{' '}
-          <code>app.py</code> prints <code>HiveBox App Version: v0.0.1</code> inside <code>Dockerfile</code> (
-          <code>python:3.11-slim</code>), <code>PR #6</code> merged, build (<code>8/8</code>) and container execution
-          verified on RHEL 9.8.
+          <Translate id="sreDev.hiveboxExt.p2Body">
+            app.py prints HiveBox App Version: v0.0.1 inside Dockerfile (python:3.11-slim), PR #6 merged, build (8/8) and container execution verified on RHEL 9.8.
+          </Translate>
         </li>
         <li>
           <strong>
-            Phases 3–7 (<code>Not Started</code>):
+            <Translate id="sreDev.hiveboxExt.p37Title">Phases 3–7 (Not Started):</Translate>
           </strong>{' '}
-          Gated sequentially behind Module 2 + Evidence Gate R0 closure.
+          <Translate id="sreDev.hiveboxExt.p37Body">
+            Gated sequentially behind Module 2 + Evidence Gate R0 closure.
+          </Translate>
         </li>
       </ul>
 
-      <h3>2. Complete Phase 1–7 Engineering Specifications (Functional, Security, Observability &amp; Pass/Fail Tests)</h3>
+      <h3>
+        <Translate id="sreDev.hiveboxExt.sec2Heading">
+          2. Complete Phase 1–7 Engineering Specifications (Functional, Security, Observability &amp; Pass/Fail Tests)
+        </Translate>
+      </h3>
       <div className="sre-table-wrap">
         <table className="sre-table">
           <thead>
             <tr>
-              <th>Phase &amp; Status</th>
-              <th>Functional Requirements &amp; Architecture</th>
-              <th>Acceptance Criteria &amp; Pass/Failure Tests</th>
-              <th>Security, Observability &amp; Evidence</th>
-              <th>Excluded Tools</th>
+              <th><Translate id="sreDev.hiveboxExt.colPhase">Phase &amp; Status</Translate></th>
+              <th><Translate id="sreDev.hiveboxExt.colFunc">Functional Requirements &amp; Architecture</Translate></th>
+              <th><Translate id="sreDev.hiveboxExt.colAccept">Acceptance Criteria &amp; Pass/Failure Tests</Translate></th>
+              <th><Translate id="sreDev.hiveboxExt.colEvidence">Security, Observability &amp; Evidence</Translate></th>
+              <th><Translate id="sreDev.hiveboxExt.colExcluded">Excluded Tools</Translate></th>
             </tr>
           </thead>
           <tbody>
-            {HIVEBOX_ENGINEERING_SPECS.map((spec) => (
+            {specs.map((spec) => (
               <tr key={spec.phase}>
                 <td>
                   <strong>{spec.phase}</strong>
@@ -97,23 +136,21 @@ export const HiveBoxSreExtension: React.FC = () => {
                     </div>
                   ))}
                   <div className="sre-mini-meta">
-                    <strong>Skills:</strong> {spec.matchedSkills.join(', ')}
+                    <strong><Translate id="sreDev.hiveboxExt.skillsLabel">Skills:</Translate></strong> {spec.matchedSkills.join(', ')}
                   </div>
                 </td>
                 <td>
                   <div style={{ marginBottom: '0.35rem' }}>
-                    <strong>Pass:</strong> {spec.passAndFailureTests.pass}
+                    <strong><Translate id="sreDev.hiveboxExt.passLabel">Pass:</Translate></strong> {spec.passAndFailureTests.pass}
                   </div>
                   <div style={{ marginBottom: '0.35rem' }}>
-                    <strong>Fail Check:</strong> {spec.passAndFailureTests.fail}
+                    <strong><Translate id="sreDev.hiveboxExt.failLabel">Fail Check:</Translate></strong> {spec.passAndFailureTests.fail}
                   </div>
                   <div className="sre-mini-meta">
-                    <strong>Criteria:</strong> {spec.acceptanceCriteria.join(' · ')}
+                    <strong><Translate id="sreDev.hiveboxExt.criteriaLabel">Criteria:</Translate></strong> {spec.acceptanceCriteria.join(' · ')}
                   </div>
                 </td>
-                <td>
-                  {spec.reviewableEvidence.join(' · ')}
-                </td>
+                <td>{spec.reviewableEvidence.join(' · ')}</td>
                 <td className="sre-caveat">{spec.excludedTools.join(', ')}</td>
               </tr>
             ))}
@@ -121,19 +158,32 @@ export const HiveBoxSreExtension: React.FC = () => {
         </table>
       </div>
 
-      <h3>3. Cross-Links to Capstone, Security &amp; Career Gates</h3>
+      <h3>
+        <Translate id="sreDev.hiveboxExt.sec3Heading">
+          3. Cross-Links to Capstone, Security &amp; Career Gates
+        </Translate>
+      </h3>
       <ul>
         <li>
-          <Link to="/foundations/module-07">Module 7 Graduation Capstone Specification</Link> — Standalone repository
-          rules &amp; 11 deliverables outside HiveBox.
+          <Link to="/foundations/module-07">
+            <Translate id="sreDev.hiveboxExt.linkM7">Module 7 Graduation Capstone Specification</Translate>
+          </Link>{' '}
+          — <Translate id="sreDev.hiveboxExt.linkM7Desc">Standalone repository rules &amp; 11 deliverables outside HiveBox.</Translate>
         </li>
         <li>
-          <Link to="/sre-dev/cloud-security-finops">Cloud Security &amp; FinOps Matrix</Link> — Security &amp; cost
-          guardrails enforced across Phases 3–7.
+          <Link to="/sre-dev/cloud-security-finops">
+            <Translate id="sreDev.hiveboxExt.linkSec">Cloud Security &amp; FinOps Matrix</Translate>
+          </Link>{' '}
+          — <Translate id="sreDev.hiveboxExt.linkSecDesc">Security &amp; cost guardrails enforced across Phases 3–7.</Translate>
         </li>
         <li>
-          <Link to="/sre-dev/platform-and-sre">Platform &amp; SRE Map (L1–L6 + 9 Competencies)</Link> ·{' '}
-          <Link to="/sre-dev/career-readiness">Career Evidence Gates (R0–R5)</Link>
+          <Link to="/sre-dev/platform-and-sre">
+            <Translate id="sreDev.hiveboxExt.linkPlatform">Platform &amp; SRE Map (L1–L6 + 9 Competencies)</Translate>
+          </Link>{' '}
+          ·{' '}
+          <Link to="/sre-dev/career-readiness">
+            <Translate id="sreDev.hiveboxExt.linkGates">Career Evidence Gates (R0–R5)</Translate>
+          </Link>
         </li>
       </ul>
     </section>

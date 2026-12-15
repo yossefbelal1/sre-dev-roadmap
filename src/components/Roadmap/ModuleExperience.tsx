@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from '@docusaurus/Link';
+import Translate, { translate } from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { getLedgerItem } from '../../data/progressLedger';
 import { computeModuleBreakdown } from '../../data/progressMetrics';
+import { getStatusLabel } from '../../data/sreDevData';
 import { StatusBadge } from '../SreDev/Badges';
 
 export interface ModuleOverviewPanelProps {
@@ -15,6 +18,8 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
   objectives,
   focusAreasText,
 }) => {
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
   const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
   const {
     sectionSummary,
@@ -30,25 +35,66 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
   } = breakdown;
 
   return (
-    <section className="rm-mod-overview" aria-label={`Module ${moduleNum} Overview`}>
+    <section
+      className="rm-mod-overview"
+      aria-label={translate({ id: 'roadmap.module.overviewAria', message: 'Module {num} Overview' }, { num: moduleNum })}
+    >
       <div className="rm-mod-overview__top">
         <div>
-          <span className="rm-eyebrow">A. Module Overview &amp; Learning Workflow</span>
+          <span className="rm-eyebrow">
+            <Translate id="roadmap.module.eyebrow">A. Module Overview &amp; Learning Workflow</Translate>
+          </span>
           <div className="rm-mod-overview__headline">
             <h3 className="rm-mod-overview__title">
-              Module {moduleNum} Official Progress: {sectionSummary.strictPct}% ({sectionSummary.completed}/
-              {sectionSummary.total} Reviewed · {sectionSummary.studied}/{sectionSummary.total} Studied)
+              <Translate
+                id="roadmap.module.progressHeadline"
+                values={{
+                  num: moduleNum,
+                  pct: sectionSummary.strictPct,
+                  completed: sectionSummary.completed,
+                  total: sectionSummary.total,
+                  studied: sectionSummary.studied,
+                }}
+              >
+                {'Module {num} Official Progress: {pct}% ({completed}/{total} Reviewed · {studied}/{total} Studied)'}
+              </Translate>
             </h3>
             <StatusBadge status={status} />
           </div>
           <p className="rm-mod-overview__note">
-            Workflow: <strong>Study → Adaptive Section Assessment → Review → Interview → Practical Lab → HiveBox</strong>.
-            Official percentage counts reviewed/completed official Sections ({moduleNum}.1–{moduleNum}.
-            {sectionSummary.total}) separately from SRE Dev Extension ({extensionSummary.completed}/
-            {extensionSummary.total}).
+            <Translate
+              id="roadmap.module.workflowNote"
+              values={{
+                workflowChain: (
+                  <strong>
+                    <Translate id="roadmap.module.workflowChain">
+                      Study → Adaptive Section Assessment → Review → Interview → Practical Lab → HiveBox
+                    </Translate>
+                  </strong>
+                ),
+                secRange: `${moduleNum}.1–${moduleNum}.${sectionSummary.total}`,
+                extRange: `${extensionSummary.completed}/${extensionSummary.total}`,
+              }}
+            >
+              {
+                'Workflow: {workflowChain}. Official percentage counts reviewed/completed official Sections ({secRange}) separately from SRE Dev Extension ({extRange}).'
+              }
+            </Translate>
             {subtopicCoverage.total > 0 && (
               <>
-                {' '}Subtopic Coverage (<strong>{subtopicCoverage.checked}/{subtopicCoverage.total}</strong> checked) reflects studied tracker checkboxes only — not independent review or mastery.
+                {' '}
+                <Translate
+                  id="roadmap.module.subtopicNote"
+                  values={{
+                    ratio: (
+                      <strong>
+                        {subtopicCoverage.checked}/{subtopicCoverage.total}
+                      </strong>
+                    ),
+                  }}
+                >
+                  {'Subtopic Coverage ({ratio} checked) reflects studied tracker checkboxes only — not independent review or mastery.'}
+                </Translate>
               </>
             )}
           </p>
@@ -64,28 +110,47 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
 
       <div className="rm-mod-overview__grid">
         <div className="rm-subbox">
-          <h3>Learning Objectives</h3>
+          <h3><Translate id="roadmap.module.objectivesTitle">Learning Objectives</Translate></h3>
           <ul>
             {objectives.map((obj) => (
               <li key={obj}>{obj}</li>
             ))}
           </ul>
           <div className="rm-focus-pill">
-            <strong>Official Focus Areas:</strong> {focusAreasText}
+            <strong><Translate id="roadmap.module.focusAreasLabel">Official Focus Areas:</Translate></strong>{' '}
+            {focusAreasText}
           </div>
         </div>
 
         <div className="rm-subbox">
-          <h3>Module Learning Workflow &amp; Gates</h3>
+          <h3><Translate id="roadmap.module.gatesTitle">Module Learning Workflow &amp; Gates</Translate></h3>
           <ul className="rm-gates-list">
             {subtopicCoverage.total > 0 && (
               <li>
-                <span>0. Subtopic Tracker Coverage ({subtopicCoverage.checked}/{subtopicCoverage.total})</span>
+                <span>
+                  <Translate
+                    id="roadmap.module.gate0"
+                    values={{ checked: subtopicCoverage.checked, total: subtopicCoverage.total }}
+                  >
+                    {'0. Subtopic Tracker Coverage ({checked}/{total})'}
+                  </Translate>
+                </span>
                 <StatusBadge status="Studied" />
               </li>
             )}
             <li>
-              <span>1. Official Sections Reviewed ({sectionSummary.completed}/{sectionSummary.total} Reviewed · {sectionSummary.studied}/{sectionSummary.total} Studied)</span>
+              <span>
+                <Translate
+                  id="roadmap.module.gate1"
+                  values={{
+                    completed: sectionSummary.completed,
+                    total: sectionSummary.total,
+                    studied: sectionSummary.studied,
+                  }}
+                >
+                  {'1. Official Sections Reviewed ({completed}/{total} Reviewed · {studied}/{total} Studied)'}
+                </Translate>
+              </span>
               <StatusBadge
                 status={
                   sectionSummary.completed === sectionSummary.total && sectionSummary.total > 0
@@ -97,7 +162,17 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
               />
             </li>
             <li>
-              <span>2. SRE Dev Extension Track B — Independent ({extensionSummary.completed}/{extensionSummary.total})</span>
+              <span>
+                <Translate
+                  id="roadmap.module.gate2"
+                  values={{
+                    completed: extensionSummary.completed,
+                    total: extensionSummary.total,
+                  }}
+                >
+                  {'2. SRE Dev Extension Track B — Independent ({completed}/{total})'}
+                </Translate>
+              </span>
               <StatusBadge
                 status={
                   extensionSummary.total === 0
@@ -113,17 +188,31 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
               />
             </li>
             <li>
-              <span>3. Module {moduleNum} Quiz</span>
+              <span>
+                <Translate id="roadmap.module.gate3" values={{ num: moduleNum }}>
+                  {'3. Module {num} Quiz'}
+                </Translate>
+              </span>
               <StatusBadge status={quizItem ? quizItem.status : 'Not Applicable'} />
             </li>
             {interviewItem && (
               <li>
-                <span>4. Interview Questions</span>
+                <span><Translate id="roadmap.module.gate4">4. Interview Questions</Translate></span>
                 <StatusBadge status={interviewItem.status} />
               </li>
             )}
             <li>
-              <span>5. Official Practical Labs ({officialPracticalLabs.filter((l) => l.status === 'Completed').length}/{officialPracticalLabs.length})</span>
+              <span>
+                <Translate
+                  id="roadmap.module.gate5"
+                  values={{
+                    done: officialPracticalLabs.filter((l) => l.status === 'Completed').length,
+                    total: officialPracticalLabs.length,
+                  }}
+                >
+                  {'5. Official Practical Labs ({done}/{total})'}
+                </Translate>
+              </span>
               <StatusBadge
                 status={
                   officialPracticalLabs.length === 0
@@ -140,20 +229,38 @@ export const ModuleOverviewPanel: React.FC<ModuleOverviewPanelProps> = ({
             </li>
             {hiveboxItem && (
               <li>
-                <span>6. HiveBox Phase {moduleNum}</span>
+                <span>
+                  <Translate id="roadmap.module.gate6" values={{ num: moduleNum }}>
+                    {'6. HiveBox Phase {num}'}
+                  </Translate>
+                </span>
                 <StatusBadge status={hiveboxItem.status} />
               </li>
             )}
           </ul>
           {governanceNote && (
             <div className="rm-gov-note">
-              <strong>Separate Repo Governance Note ({governanceNote.status}):</strong>{' '}
+              <strong>
+                <Translate
+                  id="roadmap.module.govNoteLabel"
+                  values={{ status: getStatusLabel(governanceNote.status, locale) }}
+                >
+                  {'Separate Repo Governance Note ({status}):'}
+                </Translate>
+              </strong>{' '}
               {governanceNote.note}
             </div>
           )}
           {!allGatesCompleted && (
             <div className="rm-gate-warning">
-              Original Module stays <strong>{status}</strong> until Official Sections, Quiz, Interview, Official Practical Labs, and HiveBox gates are closed. Track B extension sections and labs remain tracked independently.
+              <Translate
+                id="roadmap.module.gateWarning"
+                values={{ status: <strong>{getStatusLabel(status, locale)}</strong> }}
+              >
+                {
+                  'Original Module stays {status} until Official Sections, Quiz, Interview, Official Practical Labs, and HiveBox gates are closed. Track B extension sections and labs remain tracked independently.'
+                }
+              </Translate>
             </div>
           )}
         </div>
@@ -178,6 +285,8 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
   children,
 }) => {
   const [open, setOpen] = useState<boolean>(defaultOpen);
+  const { i18n } = useDocusaurusContext();
+  const isAr = i18n.currentLocale === 'ar';
   const item = getLedgerItem(sectionId);
   const status = item?.status ?? 'Not Started';
 
@@ -231,14 +340,14 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
           className="rm-sec-toggle-btn"
           aria-expanded={open}
           aria-controls={`${sectionId}-panel`}
-          aria-label={`Toggle ${title || anchorId}`}
+          aria-label={translate({ id: 'roadmap.section.toggleAria', message: 'Toggle {title}' }, { title: title || anchorId })}
           onClick={(e) => {
             e.stopPropagation();
             setOpen((prev) => !prev);
           }}
         >
           <span className="rm-sec-chevron" aria-hidden="true">
-            {open ? '▾' : '▸'}
+            {open ? '▾' : isAr ? '◂' : '▸'}
           </span>
         </button>
         <div className="rm-sec-heading-slot">
@@ -259,24 +368,50 @@ export const SectionAccordion: React.FC<SectionAccordionProps> = ({
       >
         {bodyChildren}
         <div className="rm-sec-footer">
-          <div className="rm-stage-pills" aria-label="Section 3-step learning stages">
+          <div
+            className="rm-stage-pills"
+            aria-label={translate({
+              id: 'roadmap.section.stagesAria',
+              message: 'Section 3-step learning stages',
+            })}
+          >
             <span className={`rm-stage-pill ${item?.study_stages?.studied ? 'rm-stage-pill--done' : ''}`}>
-              {item?.study_stages?.studied ? '✓' : '○'} 1. Studied
+              {item?.study_stages?.studied ? '✓' : '○'}{' '}
+              <Translate id="roadmap.section.stageStudied">1. Studied</Translate>
             </span>
             <span className={`rm-stage-pill ${item?.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
-              {item?.study_stages?.quiz_completed ? '✓' : '○'} 2. Adaptive Assessment
+              {item?.study_stages?.quiz_completed ? '✓' : '○'}{' '}
+              <Translate id="roadmap.section.stageAssessment">2. Adaptive Assessment</Translate>
             </span>
             <span className={`rm-stage-pill ${item?.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
-              {item?.study_stages?.reviewed ? '✓' : '○'} 3. Reviewed
+              {item?.study_stages?.reviewed ? '✓' : '○'}{' '}
+              <Translate id="roadmap.section.stageReviewed">3. Reviewed</Translate>
             </span>
             {item?.subtopic_coverage && (
               <span className="rm-stage-pill rm-stage-pill--done">
-                ✓ Subtopics: {item.subtopic_coverage.checked}/{item.subtopic_coverage.total}
+                ✓{' '}
+                <Translate
+                  id="roadmap.section.subtopicsPill"
+                  values={{
+                    checked: item.subtopic_coverage.checked,
+                    total: item.subtopic_coverage.total,
+                  }}
+                >
+                  {'Subtopics: {checked}/{total}'}
+                </Translate>
               </span>
             )}
             {item?.assessment_metadata && (
               <span className="rm-stage-pill rm-stage-pill--done">
-                Score: {item.assessment_metadata.score}% ({item.assessment_metadata.question_count}Q)
+                <Translate
+                  id="roadmap.section.scorePill"
+                  values={{
+                    score: item.assessment_metadata.score,
+                    qCount: item.assessment_metadata.question_count,
+                  }}
+                >
+                  {'Score: {score}% ({qCount}Q)'}
+                </Translate>
               </span>
             )}
           </div>
@@ -307,6 +442,13 @@ export const ModuleGateSection: React.FC<ModuleGateSectionProps> = ({
   const item = getLedgerItem(gateId);
   const status = item?.status ?? 'Not Started';
 
+  const kickerLabel =
+    kind === 'quiz'
+      ? translate({ id: 'roadmap.gate.kickerQuiz', message: 'QUIZ GATE' })
+      : kind === 'interview'
+        ? translate({ id: 'roadmap.gate.kickerInterview', message: 'INTERVIEW GATE' })
+        : translate({ id: 'roadmap.gate.kickerHivebox', message: 'HIVEBOX GATE' });
+
   const childArray = React.Children.toArray(children);
   const firstChild = childArray[0];
   const hasMarkdownHeading =
@@ -321,7 +463,7 @@ export const ModuleGateSection: React.FC<ModuleGateSectionProps> = ({
     <section className={`rm-gate-card rm-gate-card--${kind}`} aria-labelledby={anchorId}>
       <div className="rm-gate-card__head">
         <div>
-          <span className="rm-gate-kicker">{kind.toUpperCase()} GATE</span>
+          <span className="rm-gate-kicker">{kickerLabel}</span>
           <div className="rm-gate-card__title-slot">
             {headingNode ?? (
               <h2 id={anchorId} className="rm-gate-card__title">
@@ -339,7 +481,7 @@ export const ModuleGateSection: React.FC<ModuleGateSectionProps> = ({
       <div className="rm-gate-card__body">{bodyChildren}</div>
       {item?.notes && (
         <div className="rm-gate-card__foot">
-          <strong>Recorded Gate Note:</strong> {item.notes}
+          <strong><Translate id="roadmap.gate.recordedNote">Recorded Gate Note:</Translate></strong> {item.notes}
         </div>
       )}
     </section>
@@ -360,12 +502,21 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
   children,
 }) => {
   const [open, setOpen] = useState<boolean>(defaultOpen);
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
+  const isAr = locale === 'ar';
   const breakdown = useMemo(() => computeModuleBreakdown(moduleNum), [moduleNum]);
   const m2Coursework = moduleNum === 2 ? getLedgerItem('m2-python-libs-coursework') : undefined;
   const m2Checkpoint = moduleNum === 2 ? getLedgerItem('m2-python-libs-recall') : undefined;
 
   return (
-    <section className="rm-supporting-card" aria-label={`Module ${moduleNum} Supporting Activities`}>
+    <section
+      className="rm-supporting-card"
+      aria-label={translate(
+        { id: 'roadmap.supporting.aria', message: 'Module {num} Supporting Activities' },
+        { num: moduleNum },
+      )}
+    >
       <button
         type="button"
         className="rm-sec-toggle"
@@ -373,24 +524,52 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className="rm-sec-chevron" aria-hidden="true">
-          {open ? '▾' : '▸'}
+          {open ? '▾' : isAr ? '◂' : '▸'}
         </span>
         <div className="rm-supporting-title-wrap">
-          <span className="rm-supporting-tag">Track B · SRE Dev Extension</span>
+          <span className="rm-supporting-tag">
+            <Translate id="roadmap.supporting.tag">Track B · SRE Dev Extension</Translate>
+          </span>
           <strong>{title}</strong>
           <span className="rm-supporting-checkpoint">
-            Extension: {breakdown.extensionSummary.completed}/{breakdown.extensionSummary.total} Reviewed ·{' '}
-            Labs: {breakdown.extensionLabs.filter((l) => l.status === 'Completed').length}/{breakdown.extensionLabs.length}
-            {m2Checkpoint ? ` · Python Libraries Lab: ${m2Checkpoint.status}` : ''}
+            <Translate
+              id="roadmap.supporting.checkpoint"
+              values={{
+                extDone: breakdown.extensionSummary.completed,
+                extTotal: breakdown.extensionSummary.total,
+                labsDone: breakdown.extensionLabs.filter((l) => l.status === 'Completed').length,
+                labsTotal: breakdown.extensionLabs.length,
+              }}
+            >
+              {'Extension: {extDone}/{extTotal} Reviewed · Labs: {labsDone}/{labsTotal}'}
+            </Translate>
+            {m2Checkpoint
+              ? ` · ${translate({ id: 'roadmap.supporting.pyLabPrefix', message: 'Python Libraries Lab:' })} ${getStatusLabel(m2Checkpoint.status, locale)}`
+              : ''}
           </span>
         </div>
       </button>
       <div className={`rm-sec-body ${open ? '' : 'rm-sec-body--collapsed'}`}>
         <p className="rm-supporting-disclaimer">
-          Each SRE Dev Extension section follows the same{' '}
-          <strong>Study → Adaptive Section Assessment → Review</strong> cycle while keeping Track B percentages and
-          requirements cleanly separated from the 51 official Sections.{' '}
-          <Link to="/sre-dev/next-actions">View full study queue →</Link>
+          <Translate
+            id="roadmap.supporting.disclaimer"
+            values={{
+              cycle: (
+                <strong>
+                  <Translate id="roadmap.supporting.cycle">
+                    Study → Adaptive Section Assessment → Review
+                  </Translate>
+                </strong>
+              ),
+            }}
+          >
+            {
+              'Each SRE Dev Extension section follows the same {cycle} cycle while keeping Track B percentages and requirements cleanly separated from the 51 official Sections.'
+            }
+          </Translate>{' '}
+          <Link to="/sre-dev/next-actions">
+            <Translate id="roadmap.supporting.viewQueueLink">View full study queue →</Translate>
+          </Link>
         </p>
 
         {(breakdown.extensionSections.length > 0 || breakdown.extensionLabs.length > 0 || m2Coursework) && (
@@ -398,7 +577,9 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
             {m2Coursework && (
               <div className="rm-ext-row rm-ext-row--lab">
                 <div>
-                  <span className="rm-lab-kicker">Theoretical Coursework</span>
+                  <span className="rm-lab-kicker">
+                    <Translate id="roadmap.supporting.kickerCoursework">Theoretical Coursework</Translate>
+                  </span>
                   <strong>{m2Coursework.title}</strong>
                 </div>
                 <StatusBadge status={m2Coursework.status} />
@@ -410,13 +591,16 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
                   <strong>{ext.title}</strong>
                   <div className="rm-stage-pills">
                     <span className={`rm-stage-pill ${ext.study_stages?.studied ? 'rm-stage-pill--done' : ''}`}>
-                      {ext.study_stages?.studied ? '✓' : '○'} Studied
+                      {ext.study_stages?.studied ? '✓' : '○'}{' '}
+                      <Translate id="roadmap.supporting.pillStudied">Studied</Translate>
                     </span>
                     <span className={`rm-stage-pill ${ext.study_stages?.quiz_completed ? 'rm-stage-pill--done' : ''}`}>
-                      {ext.study_stages?.quiz_completed ? '✓' : '○'} Adaptive Assessment
+                      {ext.study_stages?.quiz_completed ? '✓' : '○'}{' '}
+                      <Translate id="roadmap.supporting.pillAssessment">Adaptive Assessment</Translate>
                     </span>
                     <span className={`rm-stage-pill ${ext.study_stages?.reviewed ? 'rm-stage-pill--done' : ''}`}>
-                      {ext.study_stages?.reviewed ? '✓' : '○'} Reviewed
+                      {ext.study_stages?.reviewed ? '✓' : '○'}{' '}
+                      <Translate id="roadmap.supporting.pillReviewed">Reviewed</Translate>
                     </span>
                   </div>
                 </div>
@@ -426,7 +610,9 @@ export const SupportingActivitiesDrawer: React.FC<SupportingActivitiesDrawerProp
             {breakdown.extensionLabs.map((lab) => (
               <div key={lab.id} className="rm-ext-row rm-ext-row--lab">
                 <div>
-                  <span className="rm-lab-kicker">Track B Supporting Lab</span>
+                  <span className="rm-lab-kicker">
+                    <Translate id="roadmap.supporting.kickerLab">Track B Supporting Lab</Translate>
+                  </span>
                   <strong>{lab.title}</strong>
                 </div>
                 <StatusBadge status={lab.status} />

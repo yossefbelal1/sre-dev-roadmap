@@ -1,0 +1,106 @@
+{
+  "title": {
+    "message": "خارطة DevOps الديناميكية",
+    "description": "The title in the navbar"
+  },
+  "logo.alt": {
+    "message": "شعار خارطة DevOps الديناميكية",
+    "description": "The alt text of navbar logo"
+  },
+  "item.label.Getting Started": {
+    "message": "البداية",
+    "description": "Navbar item with label Getting Started"
+  },
+  "item.label.Foundations": {
+    "message": "الأساسيات",
+    "description": "Navbar item with label Foundations"
+  },
+  "item.label.Projects": {
+    "message": "المشاريع",
+    "description": "Navbar item with label Projects"
+  },
+  "item.label.Interview": {
+    "message": "المقابلات",
+    "description": "Navbar item with label Interview"
+  },
+  "item.label.SRE Dev": {
+    "message": "مسار SRE Dev",
+    "description": "Navbar item with label SRE Dev"
+  },
+  "item.label.More": {
+    "message": "المزيد",
+    "description": "Navbar item with label More"
+  },
+  "item.label.⭐ Star on GitHub (2.5k+)": {
+    "message": "⭐ نجمة على GitHub (+2.5k)",
+    "description": "Navbar item with label ⭐ Star on GitHub (2.5k+)"
+  },
+  "item.label.✉️ Community": {
+    "message": "✉️ المجتمع",
+    "description": "Navbar item with label ✉️ Community"
+  },
+  "item.label.Telegram": {
+    "message": "تيليجرام",
+    "description": "Navbar item with label Telegram"
+  },
+  "item.label.Overview (SRE Dev)": {
+    "message": "نظرة عامة (SRE Dev)",
+    "description": "Navbar item with label Overview (SRE Dev)"
+  },
+  "item.label.Learning Progress": {
+    "message": "تقدم التعلم",
+    "description": "Navbar item with label Learning Progress"
+  },
+  "item.label.HiveBox Tracker": {
+    "message": "متتبع HiveBox",
+    "description": "Navbar item with label HiveBox Tracker"
+  },
+  "item.label.Career Readiness": {
+    "message": "الجاهزية الوظيفية",
+    "description": "Navbar item with label Career Readiness"
+  },
+  "item.label.Next Actions": {
+    "message": "الخطوات التالية",
+    "description": "Navbar item with label Next Actions"
+  },
+  "item.label.Deployment & ChatGPT": {
+    "message": "النشر وChatGPT",
+    "description": "Navbar item with label Deployment & ChatGPT"
+  },
+  "item.label.Progress & Evidence Ledger": {
+    "message": "دفتر التقدم والأدلة",
+    "description": "Navbar item with label Progress & Evidence Ledger"
+  },
+  "item.label.Engineering Standards": {
+    "message": "المعايير الهندسية",
+    "description": "Navbar item with label Engineering Standards"
+  },
+  "item.label.Platform & SRE Map": {
+    "message": "خريطة المنصات وSRE",
+    "description": "Navbar item with label Platform & SRE Map"
+  },
+  "item.label.AI-Era Engineering": {
+    "message": "هندسة عصر الذكاء الاصطناعي",
+    "description": "Navbar item with label AI-Era Engineering"
+  },
+  "item.label.Cloud Security & FinOps": {
+    "message": "أمن السحابة وFinOps",
+    "description": "Navbar item with label Cloud Security & FinOps"
+  },
+  "item.label.AI Infra (Post-M7)": {
+    "message": "بنية AI (بعد M7)",
+    "description": "Navbar item with label AI Infra (Post-M7)"
+  },
+  "item.label.FAQ": {
+    "message": "الأسئلة الشائعة",
+    "description": "Navbar item with label FAQ"
+  },
+  "item.label.Learning Plan": {
+    "message": "خطة التعلم",
+    "description": "Navbar item with label Learning Plan"
+  },
+  "item.label.Growth": {
+    "message": "النمو المهني",
+    "description": "Navbar item with label Growth"
+  }
+}

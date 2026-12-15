@@ -4,6 +4,40 @@ import {
   syncLedgerStatus,
   syncLedgerUpdated,
 } from './progressLedger';
+import {
+  AI_INFRA_SPECIALIZATION_STAGES_AR,
+  CAPABILITY_LABELS_AR,
+  CAREER_DIFFERENTIATION_MATRIX_AR,
+  CAREER_SEQUENCE_DIRECTIVE_AR,
+  CLASSIFICATION_LABELS_AR,
+  CLOUD_SECURITY_FINOPS_MATRIX_AR,
+  COMPETENCY_TIER_LABELS_AR,
+  CORE_MODULE_OVERRIDES_AR,
+  DEPTH_LABELS_AR,
+  DOMAIN_LABELS_AR,
+  EFFORT_HOURS_BREAKDOWN_AR,
+  ENGINEERING_DEPTH_SCALE_AR,
+  EVIDENCE_GATES_CAREER_AR,
+  EXPERIENCE_SCOPE_LABELS_AR,
+  FIVE_DIMENSION_PROGRESS_MODEL_AR,
+  FOUNDATIONAL_GAPS_MATRIX_AR,
+  GOVERNING_STANDARD_AR,
+  HIVEBOX_PHASES_OVERRIDES_AR,
+  HIVEBOX_SPECS_OVERRIDES_AR,
+  MODULE_2_CLOSURE_SEQUENCE_AR,
+  MODULE_2_TOPIC_OVERRIDES_AR,
+  OUT_OF_SCOPE_FOR_FOUNDATION_AR,
+  PLACEMENT_TAG_LABELS_AR,
+  PREREQUISITE_SEQUENCE_RULES_AR,
+  ROADMAP_2027_GAP_MATRIX_AR,
+  SKILL_DISTRIBUTION_CATALOG_AR,
+  SOURCE_LABELS_AR,
+  SPRINT_CLOSURE_INVENTORY_AR,
+  STATUS_LABELS_AR,
+  THREE_MARKET_MOBILITY_MATRIX_AR,
+  TOP_TIER_COMPETENCY_MAP_AR,
+  TRACK_LABELS_AR,
+} from './sreDevData.ar';
 
 export { PROGRESS_LEDGER, getLedgerItem };
 
@@ -1705,3 +1739,171 @@ export const SPRINT_CLOSURE_INVENTORY: SprintClosureItem[] = [
     evidenceAnchor: '/sre-dev/ai-infrastructure + /sre-dev/cloud-security-finops',
   },
 ];
+
+// ==================== Locale-Aware Helpers (EN / AR) ====================
+
+export function isArabicLocale(locale?: string): boolean {
+  return locale === 'ar';
+}
+
+export function getGoverningStandard(locale?: string): string {
+  return isArabicLocale(locale) ? GOVERNING_STANDARD_AR : GOVERNING_STANDARD;
+}
+
+export function getCareerSequenceDirective(locale?: string): string {
+  return isArabicLocale(locale) ? CAREER_SEQUENCE_DIRECTIVE_AR : CAREER_SEQUENCE_DIRECTIVE;
+}
+
+export function getStatusLabel(status: ProgressStatus, locale?: string): string {
+  return isArabicLocale(locale) ? STATUS_LABELS_AR[status] ?? status : status;
+}
+
+export function getSourceLabel(type: SourceType, locale?: string): string {
+  if (isArabicLocale(locale)) return SOURCE_LABELS_AR[type];
+  const en: Record<SourceType, string> = {
+    original: 'Original Roadmap',
+    extension: 'SRE Dev Extension',
+    future: 'Future Specialization',
+  };
+  return en[type];
+}
+
+export function getDepthLabel(depth: LearningDepth, locale?: string): { short: string; full: string } {
+  if (isArabicLocale(locale)) return DEPTH_LABELS_AR[depth];
+  const en: Record<LearningDepth, { short: string; full: string }> = {
+    'Hands-on': { short: depth, full: 'Hands-on (Required Proof)' },
+    Understand: { short: depth, full: 'Understand (Concept)' },
+    Awareness: { short: depth, full: 'Awareness Only' },
+    Deferred: { short: depth, full: 'Deferred (Post-Core)' },
+  };
+  return en[depth];
+}
+
+export function getTrackLabel(track: RoadmapTrack | 'Post-Core Specialization', locale?: string): string {
+  return isArabicLocale(locale) ? TRACK_LABELS_AR[track] ?? track : track;
+}
+
+export function getCapabilityLabel(level: CapabilityLevel, locale?: string): string {
+  return isArabicLocale(locale) ? CAPABILITY_LABELS_AR[level] ?? level : level;
+}
+
+export function getPlacementTagLabel(tag: SequencePlacementTag, locale?: string): string {
+  return isArabicLocale(locale) ? PLACEMENT_TAG_LABELS_AR[tag] ?? tag : tag;
+}
+
+export function getCompetencyTierLabel(tier: CompetencyTier, locale?: string): string {
+  return isArabicLocale(locale) ? COMPETENCY_TIER_LABELS_AR[tier] ?? tier : tier;
+}
+
+export function getDomainLabel(domain: SkillDistributionItem['domain'], locale?: string): string {
+  return isArabicLocale(locale) ? DOMAIN_LABELS_AR[domain] ?? domain : domain;
+}
+
+export function getClassificationLabel(
+  classification: Module2TopicItem['classification'],
+  locale?: string,
+): string {
+  return isArabicLocale(locale)
+    ? CLASSIFICATION_LABELS_AR[classification] ?? classification
+    : classification;
+}
+
+export function getExperienceScopeLabel(scope: string, locale?: string): string {
+  return isArabicLocale(locale) ? EXPERIENCE_SCOPE_LABELS_AR[scope] ?? scope : scope;
+}
+
+export function getFiveDimensionProgressModel(locale?: string): DimensionStatusItem[] {
+  return isArabicLocale(locale) ? FIVE_DIMENSION_PROGRESS_MODEL_AR : FIVE_DIMENSION_PROGRESS_MODEL;
+}
+
+export function getCoreModuleProgress(locale?: string): ModuleProgressItem[] {
+  if (!isArabicLocale(locale)) return CORE_MODULE_PROGRESS;
+  return CORE_MODULE_PROGRESS.map((mod) => ({
+    ...mod,
+    ...(CORE_MODULE_OVERRIDES_AR[mod.id] ?? {}),
+  }));
+}
+
+export function getModule2DetailedStatus(locale?: string): Module2TopicItem[] {
+  if (!isArabicLocale(locale)) return MODULE_2_DETAILED_STATUS;
+  return MODULE_2_DETAILED_STATUS.map((item, idx) => ({
+    ...item,
+    ...(MODULE_2_TOPIC_OVERRIDES_AR[idx] ?? {}),
+  }));
+}
+
+export function getModule2ClosureSequence(locale?: string): string[] {
+  return isArabicLocale(locale) ? MODULE_2_CLOSURE_SEQUENCE_AR : MODULE_2_CLOSURE_SEQUENCE;
+}
+
+export function getHiveboxPhasesBaseline(locale?: string) {
+  if (!isArabicLocale(locale)) return HIVEBOX_PHASES_BASELINE;
+  return HIVEBOX_PHASES_BASELINE.map((p, idx) => ({
+    ...p,
+    ...(HIVEBOX_PHASES_OVERRIDES_AR[idx] ?? {}),
+  }));
+}
+
+export function getHiveboxEngineeringSpecs(locale?: string): HiveBoxPhaseSpec[] {
+  if (!isArabicLocale(locale)) return HIVEBOX_ENGINEERING_SPECS;
+  return HIVEBOX_ENGINEERING_SPECS.map((spec, idx) => ({
+    ...spec,
+    ...(HIVEBOX_SPECS_OVERRIDES_AR[idx] ?? {}),
+  }));
+}
+
+export function getEvidenceGatesCareer(locale?: string): EvidenceGateItem[] {
+  return isArabicLocale(locale) ? EVIDENCE_GATES_CAREER_AR : EVIDENCE_GATES_CAREER;
+}
+
+export function getEffortHoursBreakdown(locale?: string): EffortBreakdownItem[] {
+  return isArabicLocale(locale) ? EFFORT_HOURS_BREAKDOWN_AR : EFFORT_HOURS_BREAKDOWN;
+}
+
+export function getSkillDistributionCatalog(locale?: string): SkillDistributionItem[] {
+  return isArabicLocale(locale) ? SKILL_DISTRIBUTION_CATALOG_AR : SKILL_DISTRIBUTION_CATALOG;
+}
+
+export function getEngineeringDepthScale(locale?: string): EngineeringDepthScaleItem[] {
+  return isArabicLocale(locale) ? ENGINEERING_DEPTH_SCALE_AR : ENGINEERING_DEPTH_SCALE;
+}
+
+export function getTopTierCompetencyMap(locale?: string): TopTierCompetencyItem[] {
+  return isArabicLocale(locale) ? TOP_TIER_COMPETENCY_MAP_AR : TOP_TIER_COMPETENCY_MAP;
+}
+
+export function getCareerDifferentiationMatrix(locale?: string): CareerDifferentiationItem[] {
+  return isArabicLocale(locale) ? CAREER_DIFFERENTIATION_MATRIX_AR : CAREER_DIFFERENTIATION_MATRIX;
+}
+
+export function getThreeMarketMobilityMatrix(locale?: string): MarketMobilityTrackItem[] {
+  return isArabicLocale(locale) ? THREE_MARKET_MOBILITY_MATRIX_AR : THREE_MARKET_MOBILITY_MATRIX;
+}
+
+export function getAiInfraSpecializationStages(locale?: string): AiInfraStageItem[] {
+  return isArabicLocale(locale) ? AI_INFRA_SPECIALIZATION_STAGES_AR : AI_INFRA_SPECIALIZATION_STAGES;
+}
+
+export function getCloudSecurityFinOpsMatrix(locale?: string): CloudSecFinOpsItem[] {
+  return isArabicLocale(locale) ? CLOUD_SECURITY_FINOPS_MATRIX_AR : CLOUD_SECURITY_FINOPS_MATRIX;
+}
+
+export function getPrerequisiteSequenceRules(locale?: string): PrerequisiteSequenceRule[] {
+  return isArabicLocale(locale) ? PREREQUISITE_SEQUENCE_RULES_AR : PREREQUISITE_SEQUENCE_RULES;
+}
+
+export function getRoadmap2027GapMatrix(locale?: string): DomainAuditSpec[] {
+  return isArabicLocale(locale) ? ROADMAP_2027_GAP_MATRIX_AR : ROADMAP_2027_GAP_MATRIX;
+}
+
+export function getFoundationalGapsMatrix(locale?: string) {
+  return isArabicLocale(locale) ? FOUNDATIONAL_GAPS_MATRIX_AR : FOUNDATIONAL_GAPS_MATRIX;
+}
+
+export function getOutOfScopeForFoundation(locale?: string): string[] {
+  return isArabicLocale(locale) ? OUT_OF_SCOPE_FOR_FOUNDATION_AR : OUT_OF_SCOPE_FOR_FOUNDATION;
+}
+
+export function getSprintClosureInventory(locale?: string): SprintClosureItem[] {
+  return isArabicLocale(locale) ? SPRINT_CLOSURE_INVENTORY_AR : SPRINT_CLOSURE_INVENTORY;
+}

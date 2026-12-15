@@ -28,8 +28,8 @@ AudienceSwitch
   width: 44px;
   height: 22px;
   top: 2px;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
   bottom: 0;
   background-color: #ccc;
   transition: .4s;
@@ -41,7 +41,7 @@ AudienceSwitch
   content: "";
   height: 12px;
   width: 12px;
-  left: 4px;
+  inset-inline-start: 4px;
   bottom: 4px;
   background-color: white;
   -webkit-transition: .4s;
@@ -60,6 +60,12 @@ input:checked+.toggleSlider:before {
   transform: translateX(20px);
 }
 
+/* rtl:begin:ignore */
+:global(html[dir="rtl"]) input:checked+.toggleSlider:before {
+  transform: translateX(-20px);
+}
+/* rtl:end:ignore */
+
 .toggleSlider.round {
   border-radius: 34px;
 }
@@ -70,7 +76,7 @@ input:checked+.toggleSlider:before {
 
 .toggleText::after {
   content: "ℹ️";
-  padding-left: 0.5rem;
+  padding-inline-start: 0.5rem;
   font-size: 85%;
   filter: brightness(1.5) invert(0) sepia(0) hue-rotate(178deg) saturate(0);
 }
