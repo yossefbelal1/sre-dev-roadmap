@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import Translate, { translate } from '@docusaurus/Translate';
 import { default as RQC } from 'react-quiz-component';
 
 const contentStyle = {
@@ -34,7 +35,7 @@ const closeButtonStyle = {
   cursor: 'pointer',
   fontSize: '1.5rem',
   position: 'sticky',
-  right: '0',
+  insetInlineEnd: '0',
   top: '0',
   zIndex: 1000,
 };
@@ -61,28 +62,37 @@ function Quiz({ data }) {
   return (
     <div>
       <div className="quiz-button-container">
-        <img className="module-quiz-image" src={useBaseUrl('/img/quiz.png')} alt="Module Quiz" />
+        <img
+          className="module-quiz-image"
+          src={useBaseUrl('/img/quiz.png')}
+          alt={translate({ id: 'quiz.imageAlt', message: 'Module Quiz' })}
+        />
         <button
           type="button"
           className="quiz-button-center button button--secondary"
           onClick={openModal}
         >
-          Test Your Knowledge with the Module Quiz Questions
+          <Translate id="quiz.openButton">
+            Test Your Knowledge with the Module Quiz Questions
+          </Translate>
         </button>
       </div>
 
       {isOpen && (
         <>
           <div style={overlayStyle} onClick={closeModal}></div>
-          <div style={contentStyle}>
+          <div style={contentStyle} dir="ltr">
             <button
               className="close close-quiz"
               onClick={closeModal}
               style={closeButtonStyle}
+              aria-label={translate({ id: 'quiz.closeAria', message: 'Close quiz' })}
             >
               &times;
             </button>
-            <h3 style={{ paddingTop: '1rem', textAlign: 'center' }}>Module Quiz</h3>
+            <h3 style={{ paddingTop: '1rem', textAlign: 'center' }}>
+              <Translate id="quiz.modalTitle">Module Quiz</Translate>
+            </h3>
             <RQC
               quiz={data}
               shuffle={true}

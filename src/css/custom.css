@@ -1421,3 +1421,175 @@ Quiz component
     padding: 0.95rem;
   }
 }
+
+/* =========================================================
+   Arabic RTL Support & Direction Isolation (Code / Diagrams)
+   ========================================================= */
+/* rtl:begin:ignore */
+html[dir="rtl"] {
+  overflow-x: clip;
+}
+
+html[dir="rtl"] body {
+  overflow-x: clip;
+}
+
+/* Keep CLI commands, code blocks, filenames, and SVG diagrams strictly LTR */
+html[dir="rtl"] pre,
+html[dir="rtl"] code,
+html[dir="rtl"] .prism-code,
+html[dir="rtl"] .theme-code-block,
+html[dir="rtl"] .sre-diagram-card svg {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+html[dir="rtl"] .img-right {
+  margin: 0 10px 10px 0;
+}
+
+html[dir="rtl"] .button--primary-right:hover {
+  transform: translateX(-3px);
+}
+
+/* RTL Timeline Overrides */
+html[dir="rtl"] #timeline-content {
+  padding-left: 0;
+  padding-right: 4rem;
+}
+
+html[dir="rtl"] .timeline {
+  border-left: none;
+  border-right: 8px solid var(--ifm-color-light);
+  border-radius: 2px 0 0 2px;
+  margin-left: auto;
+  margin-right: 1em;
+  padding: 0 30px 20px 20px;
+  text-align: right;
+}
+
+html[dir="rtl"] ul.timeline {
+  margin-left: auto;
+  margin-right: 4em;
+}
+
+html[dir="rtl"] .timeline .event:before {
+  left: auto;
+  right: -188px;
+  content: attr(data-label);
+  text-align: left;
+}
+
+html[dir="rtl"] .timeline .event:after {
+  left: auto;
+  right: -2.65em;
+}
+
+@media (max-width: 945px) {
+  html[dir="rtl"] .timeline .event::before {
+    left: auto;
+    right: 0.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  html[dir="rtl"] .timeline .event::before {
+    left: auto;
+    right: 0.5px;
+    text-align: right;
+  }
+
+  html[dir="rtl"] ul.timeline {
+    margin-right: 0rem;
+  }
+
+  html[dir="rtl"] #timeline-content {
+    padding-left: 0;
+    padding-right: 2rem;
+  }
+
+  html[dir="rtl"] .getting-started ul.timeline {
+    margin-left: 0 !important;
+    margin-right: 1rem !important;
+  }
+
+  html[dir="rtl"] .getting-started .timeline .event {
+    padding-left: 0 !important;
+    padding-right: 0.1rem !important;
+  }
+}
+
+html[dir="rtl"] .getting-started .timeline .event::before {
+  left: auto;
+  right: 0.5px;
+  text-align: right;
+}
+
+html[dir="rtl"] .getting-started #timeline-content {
+  padding-right: 0rem;
+}
+
+html[dir="rtl"] .getting-started ul.timeline {
+  margin-left: auto;
+  margin-right: 1.5rem;
+}
+
+html[dir="rtl"] .getting-started .timeline .event {
+  padding-left: 0;
+  padding-right: 0.9rem;
+}
+
+/* RTL SRE Dev & Roadmap Cards */
+html[dir="rtl"] .sre-banner-standard {
+  border-left: none;
+  border-right: 4px solid var(--ifm-color-primary);
+}
+
+html[dir="rtl"] .sre-ordered-list {
+  padding-left: 0;
+  padding-right: 1.25rem;
+}
+
+html[dir="rtl"] .sre-table th,
+html[dir="rtl"] .sre-table td {
+  text-align: right;
+}
+
+html[dir="rtl"] .rm-subbox ul {
+  padding-left: 0;
+  padding-right: 1.1rem;
+}
+
+html[dir="rtl"] .rm-sec-toggle {
+  text-align: right;
+}
+
+html[dir="rtl"] .rm-gate-card--quiz {
+  border-left: 1px solid rgba(148, 163, 184, 0.25);
+  border-right: 4px solid #38bdf8;
+}
+
+html[dir="rtl"] .rm-gate-card--interview {
+  border-left: 1px solid rgba(148, 163, 184, 0.25);
+  border-right: 4px solid #f59e0b;
+}
+
+html[dir="rtl"] .rm-gate-card--hivebox {
+  border-left: 1px solid rgba(148, 163, 184, 0.25);
+  border-right: 4px solid #78af46;
+}
+
+html[dir="rtl"] .rm-ext-row--lab {
+  border-left: 1px solid rgba(148, 163, 184, 0.22);
+  border-right: 3px solid #38bdf8;
+}
+
+/* Prevent horizontal overflow on RTL mobile tables and code containers */
+html[dir="rtl"] .markdown,
+html[dir="rtl"] .sre-dash,
+html[dir="rtl"] .rm-overview {
+  max-width: 100%;
+  min-width: 0;
+}
+/* rtl:end:ignore */

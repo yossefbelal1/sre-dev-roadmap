@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import Translate, { translate } from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
-  CAREER_DIFFERENTIATION_MATRIX,
-  ENGINEERING_DEPTH_SCALE,
+  getCareerDifferentiationMatrix,
+  getEngineeringDepthScale,
+  getPlacementTagLabel,
+  getTopTierCompetencyMap,
   SequencePlacementTag,
-  TOP_TIER_COMPETENCY_MAP,
 } from '../../data/sreDevData';
 
 type PlacementFilter = 'All' | SequencePlacementTag;
@@ -18,29 +21,39 @@ const PLACEMENT_FILTERS: PlacementFilter[] = [
 
 export const CompetencyAndDepthMap: React.FC = () => {
   const [filter, setFilter] = useState<PlacementFilter>('All');
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
+
+  const depthScale = useMemo(() => getEngineeringDepthScale(locale), [locale]);
+  const allAreas = useMemo(() => getTopTierCompetencyMap(locale), [locale]);
+  const differentiation = useMemo(() => getCareerDifferentiationMatrix(locale), [locale]);
 
   const items = useMemo(() => {
-    if (filter === 'All') return TOP_TIER_COMPETENCY_MAP;
-    return TOP_TIER_COMPETENCY_MAP.filter((c) => c.placementTag === filter);
-  }, [filter]);
+    if (filter === 'All') return allAreas;
+    return allAreas.filter((c) => c.placementTag === filter);
+  }, [allAreas, filter]);
 
   return (
     <div className="sre-dash">
       {/* 1. Six-Level Engineering Depth Scale (L1-L6) */}
       <div className="sre-card">
-        <div className="sre-card-label">Six-Level Engineering Depth Taxonomy (Tool Mention != Mastery)</div>
+        <div className="sre-card-label">
+          <Translate id="sreDev.competency.depthTitle">
+            Six-Level Engineering Depth Taxonomy (Tool Mention != Mastery)
+          </Translate>
+        </div>
         <div className="sre-table-wrap">
           <table className="sre-table">
             <thead>
               <tr>
-                <th>Level</th>
-                <th>Operational Meaning</th>
-                <th>Required Verification Bar</th>
-                <th>Anti-Confusion Guardrail</th>
+                <th><Translate id="sreDev.competency.colLevel">Level</Translate></th>
+                <th><Translate id="sreDev.competency.colMeaning">Operational Meaning</Translate></th>
+                <th><Translate id="sreDev.competency.colProofBar">Required Verification Bar</Translate></th>
+                <th><Translate id="sreDev.competency.colAntiConfusion">Anti-Confusion Guardrail</Translate></th>
               </tr>
             </thead>
             <tbody>
-              {ENGINEERING_DEPTH_SCALE.map((row) => (
+              {depthScale.map((row) => (
                 <tr key={row.code}>
                   <td><strong>{row.label}</strong></td>
                   <td>{row.definition}</td>
@@ -55,7 +68,14 @@ export const CompetencyAndDepthMap: React.FC = () => {
 
       {/* 2. Top-Tier 9-Area Competency Map */}
       <div className="sre-toolbar">
-        <div className="sre-filter-group" role="group" aria-label="Filter 9 competency areas by timing">
+        <div
+          className="sre-filter-group"
+          role="group"
+          aria-label={translate({
+            id: 'sreDev.competency.filterAria',
+            message: 'Filter 9 competency areas by timing',
+          })}
+        >
           {PLACEMENT_FILTERS.map((tag) => (
             <button
               key={tag}
@@ -63,7 +83,9 @@ export const CompetencyAndDepthMap: React.FC = () => {
               className={`button button--sm ${filter === tag ? 'button--primary' : 'button--outline button--secondary'}`}
               onClick={() => setFilter(tag)}
             >
-              {tag === 'All' ? 'All 9 Areas' : tag}
+              {tag === 'All'
+                ? translate({ id: 'sreDev.competency.filterAll', message: 'All 9 Areas' })
+                : getPlacementTagLabel(tag, locale)}
             </button>
           ))}
         </div>
@@ -74,15 +96,17 @@ export const CompetencyAndDepthMap: React.FC = () => {
           <div key={comp.id} className="sre-card sre-gate-card sre-comp-card">
             <div className="sre-list-head">
               <strong>{comp.area}</strong>
-              <span className="sre-badge sre-badge--extension">{comp.placementTag}</span>
+              <span className="sre-badge sre-badge--extension">
+                {getPlacementTagLabel(comp.placementTag, locale)}
+              </span>
             </div>
             <ul className="sre-compact-list" style={{ gap: '0.45rem' }}>
-              <li><strong>Why It Matters:</strong> {comp.whyItMatters}</li>
-              <li><strong>When to Learn:</strong> {comp.whenToLearn}</li>
-              <li><strong>Prerequisites:</strong> {comp.prerequisites}</li>
-              <li><strong>Expected Depth:</strong> <code>{comp.expectedDepth}</code></li>
-              <li><strong>Practical Evidence:</strong> {comp.practicalEvidence}</li>
-              <li><strong>Career Relevance:</strong> {comp.careerRelevance}</li>
+              <li><strong><Translate id="sreDev.competency.whyMatters">Why It Matters:</Translate></strong> {comp.whyItMatters}</li>
+              <li><strong><Translate id="sreDev.competency.whenLearn">When to Learn:</Translate></strong> {comp.whenToLearn}</li>
+              <li><strong><Translate id="sreDev.competency.prereqs">Prerequisites:</Translate></strong> {comp.prerequisites}</li>
+              <li><strong><Translate id="sreDev.competency.expectedDepth">Expected Depth:</Translate></strong> <code>{comp.expectedDepth}</code></li>
+              <li><strong><Translate id="sreDev.competency.evidence">Practical Evidence:</Translate></strong> {comp.practicalEvidence}</li>
+              <li><strong><Translate id="sreDev.competency.career">Career Relevance:</Translate></strong> {comp.careerRelevance}</li>
             </ul>
           </div>
         ))}
@@ -90,20 +114,24 @@ export const CompetencyAndDepthMap: React.FC = () => {
 
       {/* 3. Five-Stage Evidence-Based Career Differentiation */}
       <div className="sre-card">
-        <div className="sre-card-label">Evidence-Based Career Differentiation (Average -&gt; Top 1% Architect)</div>
+        <div className="sre-card-label">
+          <Translate id="sreDev.competency.diffTitle">
+            Evidence-Based Career Differentiation (Average -&gt; Top 1% Architect)
+          </Translate>
+        </div>
         <div className="sre-table-wrap">
           <table className="sre-table">
             <thead>
               <tr>
-                <th>Engineering Tier</th>
-                <th>Depth Range</th>
-                <th>Core Engineering Identity</th>
-                <th>Mandatory Evidence Artifacts</th>
-                <th>What Separates This Tier</th>
+                <th><Translate id="sreDev.competency.colTier">Engineering Tier</Translate></th>
+                <th><Translate id="sreDev.competency.colDepthRange">Depth Range</Translate></th>
+                <th><Translate id="sreDev.competency.colIdentity">Core Engineering Identity</Translate></th>
+                <th><Translate id="sreDev.competency.colArtifacts">Mandatory Evidence Artifacts</Translate></th>
+                <th><Translate id="sreDev.competency.colSeparates">What Separates This Tier</Translate></th>
               </tr>
             </thead>
             <tbody>
-              {CAREER_DIFFERENTIATION_MATRIX.map((row) => (
+              {differentiation.map((row) => (
                 <tr key={row.tier}>
                   <td><strong>{row.tier}</strong></td>
                   <td><code>{row.depthRange}</code></td>

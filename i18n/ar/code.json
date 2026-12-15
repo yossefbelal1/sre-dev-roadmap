@@ -1,0 +1,1522 @@
+{
+  "theme.ErrorPageContent.title": {
+    "message": "هذه الصفحة لا تستجيب.",
+    "description": "The title of the fallback page when the page crashed"
+  },
+  "theme.BackToTopButton.buttonAriaLabel": {
+    "message": "إنتقل للأعلى",
+    "description": "The ARIA label for the back to top button"
+  },
+  "theme.blog.archive.title": {
+    "message": "أرشيف",
+    "description": "The page & hero title of the blog archive page"
+  },
+  "theme.blog.archive.description": {
+    "message": "أرشيف",
+    "description": "The page & hero description of the blog archive page"
+  },
+  "theme.blog.paginator.navAriaLabel": {
+    "message": "التنقل في صفحة قائمة المدونة",
+    "description": "The ARIA label for the blog pagination"
+  },
+  "theme.blog.paginator.newerEntries": {
+    "message": "أحدث الإدخالات",
+    "description": "The label used to navigate to the newer blog posts page (previous page)"
+  },
+  "theme.blog.paginator.olderEntries": {
+    "message": "أقدم الإدخالات",
+    "description": "The label used to navigate to the older blog posts page (next page)"
+  },
+  "theme.blog.post.paginator.navAriaLabel": {
+    "message": "التنقل في صفحة مقالات المدونة",
+    "description": "The ARIA label for the blog posts pagination"
+  },
+  "theme.blog.post.paginator.newerPost": {
+    "message": "أحدث المقالات",
+    "description": "The blog post button label to navigate to the newer/previous post"
+  },
+  "theme.blog.post.paginator.olderPost": {
+    "message": "أقدم المقالات",
+    "description": "The blog post button label to navigate to the older/next post"
+  },
+  "theme.tags.tagsPageLink": {
+    "message": "عرض كل الوسوم",
+    "description": "The label of the link targeting the tag list page"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "وضع النظام",
+    "description": "The name for the system color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.light": {
+    "message": "الوضع الفاتح",
+    "description": "The name for the light color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.dark": {
+    "message": "الوضع الداكن",
+    "description": "The name for the dark color mode"
+  },
+  "theme.colorToggle.ariaLabel": {
+    "message": "التبديل بين الوضع الداكن والفاتح (الحالي {mode})",
+    "description": "The ARIA label for the color mode toggle"
+  },
+  "theme.docs.DocCard.categoryDescription.plurals": {
+    "message": "{count} مواد",
+    "description": "The default description for a category card in the generated index about how many items this category includes"
+  },
+  "theme.docs.breadcrumbs.navAriaLabel": {
+    "message": "التنقل التفصيلي",
+    "description": "The ARIA label for the breadcrumbs"
+  },
+  "theme.docs.paginator.navAriaLabel": {
+    "message": "صفحة التوثيق",
+    "description": "The ARIA label for the docs pagination"
+  },
+  "theme.docs.paginator.previous": {
+    "message": "السابق",
+    "description": "The label used to navigate to the previous doc"
+  },
+  "theme.docs.paginator.next": {
+    "message": "التالي",
+    "description": "The label used to navigate to the next doc"
+  },
+  "theme.docs.tagDocListPageTitle.nDocsTagged": {
+    "message": "مستند موسوم واحد|{count} مستندات موسومة",
+    "description": "Pluralized label for \"{count} docs tagged\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.docs.tagDocListPageTitle": {
+    "message": "{nDocsTagged} مستند موسوم بـ \"{tagName}\"",
+    "description": "The title of the page for a docs tag"
+  },
+  "theme.docs.versionBadge.label": {
+    "message": "الإصدار: {versionLabel}"
+  },
+  "theme.docs.versions.unreleasedVersionLabel": {
+    "message": "هذه الوثائق لم يتم طرحها بَعـد للإصدار {siteTitle} {versionLabel}.",
+    "description": "The label used to tell the user that he's browsing an unreleased doc version"
+  },
+  "theme.docs.versions.unmaintainedVersionLabel": {
+    "message": "هذه هي وثائق {siteTitle} {versionLabel}، التي لم تعد تتم صيانتها بشكل نشط.",
+    "description": "The label used to tell the user that he's browsing an unmaintained doc version"
+  },
+  "theme.docs.versions.latestVersionSuggestionLabel": {
+    "message": "للحصول على أحدث الوثائق، راجع {latestVersionLink} ({versionLabel}).",
+    "description": "The label used to tell the user to check the latest version"
+  },
+  "theme.docs.versions.latestVersionLinkLabel": {
+    "message": "احدث إصدار",
+    "description": "The label used for the latest version suggestion link label"
+  },
+  "theme.common.editThisPage": {
+    "message": "تعديل هذه الصفحة",
+    "description": "The link label to edit the current page"
+  },
+  "theme.lastUpdated.atDate": {
+    "message": " في {date}",
+    "description": "The words used to describe on which date a page has been last updated"
+  },
+  "theme.lastUpdated.byUser": {
+    "message": " بواسطة {user}",
+    "description": "The words used to describe by who the page has been last updated"
+  },
+  "theme.lastUpdated.lastUpdatedAtBy": {
+    "message": "آخر تحديث {atDate}{byUser}",
+    "description": "The sentence used to display when a page has been last updated, and by who"
+  },
+  "theme.common.headingLinkTitle": {
+    "message": "إرتباط مُبـاشر بالعنوان {heading}",
+    "description": "Title for link to heading"
+  },
+  "theme.navbar.mobileVersionsDropdown.label": {
+    "message": "الإصدارات",
+    "description": "The label for the navbar versions dropdown on mobile view"
+  },
+  "theme.NotFound.title": {
+    "message": "الصفحة غير موجودة",
+    "description": "The title of the 404 page"
+  },
+  "theme.tags.tagsListLabel": {
+    "message": "الوسوم:",
+    "description": "The label alongside a tag list"
+  },
+  "theme.AnnouncementBar.closeButtonAriaLabel": {
+    "message": "إغلاق",
+    "description": "The ARIA label for close button of announcement bar"
+  },
+  "theme.admonition.caution": {
+    "message": "حذر",
+    "description": "The default label used for the Caution admonition (:::caution)"
+  },
+  "theme.admonition.danger": {
+    "message": "خطر",
+    "description": "The default label used for the Danger admonition (:::danger)"
+  },
+  "theme.admonition.info": {
+    "message": "معلومات",
+    "description": "The default label used for the Info admonition (:::info)"
+  },
+  "theme.admonition.note": {
+    "message": "ملاحظة",
+    "description": "The default label used for the Note admonition (:::note)"
+  },
+  "theme.admonition.tip": {
+    "message": "تلميح",
+    "description": "The default label used for the Tip admonition (:::tip)"
+  },
+  "theme.admonition.warning": {
+    "message": "تحذير",
+    "description": "The default label used for the Warning admonition (:::warning)"
+  },
+  "theme.blog.sidebar.navAriaLabel": {
+    "message": "أحدث مُشـاركات المدونة",
+    "description": "The ARIA label for recent posts in the blog sidebar"
+  },
+  "theme.DocSidebarItem.expandCategoryAriaLabel": {
+    "message": "توسيع تصنيف الشريط الجانبي '{label}'",
+    "description": "The ARIA label to expand the sidebar category"
+  },
+  "theme.DocSidebarItem.collapseCategoryAriaLabel": {
+    "message": "طي تصنيف الشريط الجانبي '{label}'",
+    "description": "The ARIA label to collapse the sidebar category"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "(يفتح في تبويب جديد)",
+    "description": "The ARIA label for the external link icon"
+  },
+  "theme.NavBar.navAriaLabel": {
+    "message": "التنقل الرئيسي",
+    "description": "The ARIA label for the main navigation"
+  },
+  "theme.NotFound.p1": {
+    "message": "لم نتمكن من العثور على ما كنت تبحث عنه.",
+    "description": "The first paragraph of the 404 page"
+  },
+  "theme.NotFound.p2": {
+    "message": "يُـرجى الإتصال بمالك الموقع الذي ربطك بعنوان URL الأصلي وإخباره بأن الارتباط الخاص به مُعطل.",
+    "description": "The 2nd paragraph of the 404 page"
+  },
+  "theme.navbar.mobileLanguageDropdown.label": {
+    "message": "اللُغـات",
+    "description": "The label for the mobile language switcher dropdown"
+  },
+  "theme.TOCCollapsible.toggleButtonLabel": {
+    "message": "مُحتويات هذه الصفحة",
+    "description": "The label used by the button on the collapsible TOC component"
+  },
+  "theme.blog.post.readMore": {
+    "message": "اقرأ المزيد",
+    "description": "The label used in blog post item excerpts to link to full blog posts"
+  },
+  "theme.blog.post.readMoreLabel": {
+    "message": "اقرأ المزيد {title}",
+    "description": "The ARIA label for the link to full blog posts from excerpts"
+  },
+  "theme.blog.post.readingTime.plurals": {
+    "message": "{readingTime} دقائق قراءة|{readingTime} دقائق قراءة",
+    "description": "Pluralized label for \"{readingTime} min read\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.CodeBlock.copy": {
+    "message": "نسخ",
+    "description": "The copy button label on code blocks"
+  },
+  "theme.CodeBlock.copied": {
+    "message": "تم النسخ",
+    "description": "The copied button label on code blocks"
+  },
+  "theme.CodeBlock.copyButtonAriaLabel": {
+    "message": "نسخ الرمز إلى الحافظة",
+    "description": "The ARIA label for copy code blocks button"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "الرئيسية",
+    "description": "The ARIA label for the home page in the breadcrumbs"
+  },
+  "theme.docs.sidebar.collapseButtonTitle": {
+    "message": "طي الشريط الجانبي",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.collapseButtonAriaLabel": {
+    "message": "طي الشريط الجانبي",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "شريط التنقل الجانبي للوثائق",
+    "description": "The ARIA label for the sidebar navigation"
+  },
+  "theme.CodeBlock.wordWrapToggle": {
+    "message": "تبديل التفاف النص",
+    "description": "The title attribute for toggle word wrapping button of code block lines"
+  },
+  "theme.docs.sidebar.closeSidebarButtonAriaLabel": {
+    "message": "إغلاق شريط التنقل",
+    "description": "The ARIA label for close button of mobile sidebar"
+  },
+  "theme.navbar.mobileSidebarSecondaryMenu.backButtonLabel": {
+    "message": "← العودة إلى القائمة الرئيسية",
+    "description": "The label of the back button to return to main menu, inside the mobile navbar sidebar secondary menu (notably used to display the docs sidebar)"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "توسيع القائمة المنسدلة",
+    "description": "The ARIA label of the button to expand the mobile dropdown navbar item"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "طي القائمة المنسدلة",
+    "description": "The ARIA label of the button to collapse the mobile dropdown navbar item"
+  },
+  "theme.docs.sidebar.toggleSidebarButtonAriaLabel": {
+    "message": "تبديل شريط التنقل",
+    "description": "The ARIA label for hamburger menu button of mobile navigation"
+  },
+  "theme.docs.sidebar.expandButtonTitle": {
+    "message": "توسيع الشريط الجانبي",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.docs.sidebar.expandButtonAriaLabel": {
+    "message": "توسيع الشريط الجانبي",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "نتائج البحث عن \"{query}\"",
+    "description": "The search page title for non-empty query"
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "البحث في التوثيق",
+    "description": "The search page title for empty query"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "في كل مكان"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "تم العثور على مستند واحد|تم العثور على {count} مستندات",
+    "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "لم يتم العثور على مستندات",
+    "description": "The paragraph for empty search result"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "لا توجد نتائج"
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "عرض جميع النتائج خارج \"{context}\""
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "عرض جميع النتائج ضمن \"{context}\""
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "عرض جميع النتائج"
+  },
+  "theme.SearchBar.label": {
+    "message": "بحث",
+    "description": "The ARIA label and placeholder for search button"
+  },
+  "theme.blog.post.plurals": {
+    "message": "مقالة واحدة|{count} مقالات",
+    "description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.blog.tagTitle": {
+    "message": "{nPosts} موسومة بـ \"{tagName}\"",
+    "description": "The title of the page for a blog tag"
+  },
+  "theme.blog.author.pageTitle": {
+    "message": "{authorName} - {nPosts}",
+    "description": "The title of the page for a blog author"
+  },
+  "theme.blog.authorsList.pageTitle": {
+    "message": "Authors",
+    "description": "The title of the authors page"
+  },
+  "theme.blog.authorsList.viewAll": {
+    "message": "View All Authors",
+    "description": "The label of the link targeting the blog authors page"
+  },
+  "theme.blog.author.noPosts": {
+    "message": "This author has not written any posts yet.",
+    "description": "The text for authors with 0 blog post"
+  },
+  "theme.contentVisibility.unlistedBanner.title": {
+    "message": "Unlisted page",
+    "description": "The unlisted content banner title"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "This page is unlisted. Search engines will not index it, and only users having a direct link can access it.",
+    "description": "The unlisted content banner message"
+  },
+  "theme.contentVisibility.draftBanner.title": {
+    "message": "Draft page",
+    "description": "The draft content banner title"
+  },
+  "theme.contentVisibility.draftBanner.message": {
+    "message": "This page is a draft. It will only be visible in dev and be excluded from the production build.",
+    "description": "The draft content banner message"
+  },
+  "theme.ErrorPageContent.tryAgain": {
+    "message": "المُحاولة مجددًا",
+    "description": "The label of the button to try again rendering when the React error boundary captures an error"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "إنتقل إلى المحتوى الرئيسي",
+    "description": "The skip to content label used for accessibility, allowing to rapidly navigate to main content with keyboard tab/enter navigation"
+  },
+  "theme.tags.tagsPageTitle": {
+    "message": "الوسوم",
+    "description": "The title of the tag list page"
+  },
+  "quiz.imageAlt": {
+    "message": "اختبار الوحدة"
+  },
+  "quiz.openButton": {
+    "message": "اختبر معلوماتك عبر أسئلة اختبار الوحدة"
+  },
+  "quiz.closeAria": {
+    "message": "إغلاق الاختبار"
+  },
+  "quiz.modalTitle": {
+    "message": "اختبار الوحدة"
+  },
+  "homepage.hero.imgTitle": {
+    "message": "بدء الخارطة"
+  },
+  "homepage.hero.imgAria": {
+    "message": "صفحة البداية"
+  },
+  "homepage.hero.imgAltTitle": {
+    "message": "وحدات الخارطة"
+  },
+  "homepage.hero.imgAlt": {
+    "message": "وحدات خارطة DevOps الديناميكية"
+  },
+  "homepage.hero.title": {
+    "message": "خارطة DevOps الديناميكية"
+  },
+  "homepage.hero.tagline": {
+    "message": "تعلّم DevOps القائم على الخبرة: ما وراء الأدوات، حيث تلتقي المفاهيم بتحديات الواقع"
+  },
+  "homepage.hero.description": {
+    "message": "خارطة تعلم عملية ومجانية لبدء مسارك المهني في DevOps بعصر الحوسبة السحابية بأسلوب Agile MVP! سواء كنت مهندس DevOps أو مهندس برمجيات، فهذه الخارطة هي كل ما تحتاجه لتبدأ وتنمو وتتوسع!"
+  },
+  "homepage.hero.walkthroughTitle": {
+    "message": "جولة البداية في الخارطة"
+  },
+  "homepage.hero.walkthroughBtn": {
+    "message": "⭐ جولة تعريفية"
+  },
+  "homepage.hero.quickStartTitle": {
+    "message": "البداية السريعة للخارطة"
+  },
+  "homepage.hero.quickStartBtn": {
+    "message": "⚡ ابدأ سريعاً"
+  },
+  "homepage.hero.faqTitle": {
+    "message": "الأسئلة الشائعة للخارطة"
+  },
+  "homepage.hero.faqBtn": {
+    "message": "💬 الأسئلة الشائعة"
+  },
+  "homepage.layout.title": {
+    "message": "تعلم DevOps عملي مجاني"
+  },
+  "homepage.layout.description": {
+    "message": "مسار تعلم DevOps عملي ومجاني لبدء مسيرتك المهنية في عصر السحابة الأصيلة بأسلوب Agile MVP!"
+  },
+  "homepage.sreStrip.aria": {
+    "message": "مرجع إصدار SRE Dev"
+  },
+  "homepage.sreStrip.title": {
+    "message": "إصدار SRE Dev — مسار التعلم التشغيلي المدعوم بالأدلة"
+  },
+  "homepage.sreStrip.body": {
+    "message": "يحافظ على 100% من خارطة Dynamic DevOps الرسمية مع إضافة أساسيات API التشغيلية، وتشخيص أعطال Linux والشبكات (RCA)، والحكم الهندسي في عصر الذكاء الاصطناعي، وتتبع التقدم المؤرخ (خط الأساس: {baselineDate} · المرحلة الحالية: {currentStage})."
+  },
+  "homepage.sreStrip.module2": {
+    "message": "الوحدة 2"
+  },
+  "homepage.sreStrip.dashboardBtn": {
+    "message": "فتح لوحة متابعة SRE Dev"
+  },
+  "homepage.sreStrip.evidenceBtn": {
+    "message": "التقدم والأدلة"
+  },
+  "homepage.sreStrip.activeBtn": {
+    "message": "النشط: الوحدة 2"
+  },
+  "audience.switch.title": {
+    "message": "عند تفعيله، يتم إخفاء التفاصيل المتخصصة العميقة لدور DevOps وإظهار المواضيع الأساسية التي تهم كل من يعمل في إنتاج البرمجيات (مثل مهندسي البرمجيات)."
+  },
+  "audience.switch.label": {
+    "message": "إخفاء المواضيع التفصيلية لدور DevOps"
+  },
+  "audience.role.devops.name": {
+    "message": "أدوار DevOps"
+  },
+  "audience.role.devops.details": {
+    "message": "يسهّل دور DevOps تسليم البرمجيات عبر أتمتة عمليات التطوير والتشغيل، مع التركيز على CI/CD والبنية التحتية وموثوقية الأنظمة. أمثلة: DevOps Engineer، Cloud Engineer، Platform Engineer، SRE."
+  },
+  "audience.role.software.name": {
+    "message": "أدوار البرمجيات"
+  },
+  "audience.role.software.details": {
+    "message": "يصمم دور البرمجيات ويبني ويصون الحلول البرمجية بتطبيق المبادئ الهندسية لتلبية احتياجات المستخدمين والأعمال. أمثلة: Software Engineer، Backend، Frontend."
+  },
+  "audience.role.all.name": {
+    "message": "جميع الأدوار"
+  },
+  "audience.role.all.details": {
+    "message": "جميع الأدوار العاملة في إنتاج البرمجيات (مثل أدوار البرمجيات وDevOps وأدوار المنتج وغيرها)."
+  },
+  "homepage.modules.focusAreasLabel": {
+    "message": "مجالات التركيز:"
+  },
+  "homepage.modules.walkthroughHeader": {
+    "message": "جولة في خارطة DevOps الديناميكية"
+  },
+  "homepage.modules.startNowTitle": {
+    "message": "وحدات الخارطة"
+  },
+  "homepage.modules.startNowBtn": {
+    "message": "ابدأ الآن ←"
+  },
+  "moduleHeader.backToIndexTitle": {
+    "message": "العودة إلى صفحة فهرس الخارطة."
+  },
+  "moduleHeader.backToIndex": {
+    "message": "العودة إلى فهرس الخارطة"
+  },
+  "homepage.features.progressive.title": {
+    "message": "تدرّجي (Progressive)"
+  },
+  "homepage.features.progressive.desc": {
+    "message": "خبرة عملية واقعية تواكب سوق العمل باستخدام مسار تعلم بأسلوب MVP يعمل على مراحل، لتكتسب المهارات التي يقدرها أصحاب العمل."
+  },
+  "homepage.features.nonlinear.title": {
+    "message": "غير خطّي (Non-Linear)"
+  },
+  "homepage.features.nonlinear.desc": {
+    "message": "وصول أسرع للوظائف ونمو أمتن في وقت أقل مقارنة بالطرق التقليدية. تقدّم على أقرانك باستراتيجيات أفضل."
+  },
+  "homepage.features.tshaped.title": {
+    "message": "مهارات T-Shaped"
+  },
+  "homepage.features.tshaped.desc": {
+    "message": "جمع عمق التخصص مع اتساع المعرفة، لتتأهل لأدوار مثل DevOps وDevSecOps وCloud وSRE وPlatform وDataOps وMLOps وغيرها."
+  },
+  "homepage.features.header": {
+    "message": "ركائز خارطة DevOps الديناميكية"
+  },
+  "homepage.features.methodologyTitle": {
+    "message": "منهجية الخارطة"
+  },
+  "homepage.features.methodologyBtn": {
+    "message": "المنهجية"
+  },
+  "roadmap.module.overviewAria": {
+    "message": "نظرة عامة على الوحدة {num}"
+  },
+  "roadmap.module.eyebrow": {
+    "message": "أ. نظرة عامة على الوحدة وسير عمل التعلم"
+  },
+  "roadmap.module.progressHeadline": {
+    "message": "التقدم الرسمي للوحدة {num}: {pct}% ({completed}/{total} تمت مراجعتها · {studied}/{total} تمت دراستها)"
+  },
+  "roadmap.module.workflowNote": {
+    "message": "سير العمل: {workflowChain}. تحسب النسبة الرسمية الأقسام الرسمية المراجعة/المكتملة ({secRange}) بشكل منفصل عن امتداد SRE Dev ({extRange})."
+  },
+  "roadmap.module.workflowChain": {
+    "message": "دراسة ← تقييم تكيفي للقسم ← مراجعة ← مقابلة ← مختبر عملي ← HiveBox"
+  },
+  "roadmap.module.subtopicNote": {
+    "message": "تغطية المواضيع الفرعية ({ratio} محددة) تعكس مربعات متابعة الدراسة فقط — وليست مراجعة مستقلة أو إتقاناً."
+  },
+  "roadmap.module.objectivesTitle": {
+    "message": "أهداف التعلم"
+  },
+  "roadmap.module.focusAreasLabel": {
+    "message": "مجالات التركيز الرسمية:"
+  },
+  "roadmap.module.gatesTitle": {
+    "message": "سير عمل التعلم وبوابات الوحدة"
+  },
+  "roadmap.module.gate0": {
+    "message": "0. تغطية متتبع المواضيع الفرعية ({checked}/{total})"
+  },
+  "roadmap.module.gate1": {
+    "message": "1. الأقسام الرسمية المراجعة ({completed}/{total} مراجعة · {studied}/{total} دراسة)"
+  },
+  "roadmap.module.gate2": {
+    "message": "2. امتداد SRE Dev المسار ب — مستقل ({completed}/{total})"
+  },
+  "roadmap.module.gate3": {
+    "message": "3. اختبار الوحدة {num}"
+  },
+  "roadmap.module.gate4": {
+    "message": "4. أسئلة المقابلة"
+  },
+  "roadmap.module.gate5": {
+    "message": "5. المختبرات العملية الرسمية ({done}/{total})"
+  },
+  "roadmap.module.gate6": {
+    "message": "6. HiveBox المرحلة {num}"
+  },
+  "roadmap.module.govNoteLabel": {
+    "message": "ملاحظة حوكمة المستودع المنفصلة ({status}):"
+  },
+  "roadmap.module.gateWarning": {
+    "message": "تبقى الوحدة الأصلية بحالة {status} حتى تُغلق بوابات الأقسام الرسمية والاختبار والمقابلة والمختبرات العملية الرسمية وHiveBox. تظل أقسام ومختبرات المسار ب متتبعة بشكل مستقل."
+  },
+  "roadmap.section.toggleAria": {
+    "message": "تبديل عرض {title}"
+  },
+  "roadmap.section.stagesAria": {
+    "message": "مراحل التعلم الثلاثية للقسم"
+  },
+  "roadmap.section.stageStudied": {
+    "message": "1. تمت الدراسة"
+  },
+  "roadmap.section.stageAssessment": {
+    "message": "2. تقييم تكيفي"
+  },
+  "roadmap.section.stageReviewed": {
+    "message": "3. تمت المراجعة"
+  },
+  "roadmap.section.subtopicsPill": {
+    "message": "المواضيع الفرعية: {checked}/{total}"
+  },
+  "roadmap.section.scorePill": {
+    "message": "الدرجة: {score}% ({qCount} سؤال)"
+  },
+  "roadmap.gate.kickerQuiz": {
+    "message": "بوابة الاختبار"
+  },
+  "roadmap.gate.kickerInterview": {
+    "message": "بوابة المقابلة"
+  },
+  "roadmap.gate.kickerHivebox": {
+    "message": "بوابة HIVEBOX"
+  },
+  "roadmap.gate.recordedNote": {
+    "message": "ملاحظة البوابة المسجلة:"
+  },
+  "roadmap.supporting.aria": {
+    "message": "الأنشطة الداعمة للوحدة {num}"
+  },
+  "roadmap.supporting.tag": {
+    "message": "المسار ب · امتداد SRE Dev"
+  },
+  "roadmap.supporting.checkpoint": {
+    "message": "الامتداد: {extDone}/{extTotal} مراجعة · المختبرات: {labsDone}/{labsTotal}"
+  },
+  "roadmap.supporting.pyLabPrefix": {
+    "message": "مختبر مكتبات Python:"
+  },
+  "roadmap.supporting.disclaimer": {
+    "message": "يتبع كل قسم من امتداد SRE Dev نفس دورة {cycle} مع إبقاء نسب ومتطلبات المسار ب مفصولة بوضوح عن الأقسام الرسمية الـ 51."
+  },
+  "roadmap.supporting.cycle": {
+    "message": "دراسة ← تقييم تكيفي للقسم ← مراجعة"
+  },
+  "roadmap.supporting.viewQueueLink": {
+    "message": "عرض قائمة المهام الدراسية الكاملة ←"
+  },
+  "roadmap.supporting.kickerCoursework": {
+    "message": "الدراسة النظرية"
+  },
+  "roadmap.supporting.pillStudied": {
+    "message": "تمت الدراسة"
+  },
+  "roadmap.supporting.pillAssessment": {
+    "message": "تقييم تكيفي"
+  },
+  "roadmap.supporting.pillReviewed": {
+    "message": "تمت المراجعة"
+  },
+  "roadmap.supporting.kickerLab": {
+    "message": "مختبر داعم — المسار ب"
+  },
+  "roadmap.overview.aria": {
+    "message": "نظرة عامة على خارطة DevOps الديناميكية"
+  },
+  "roadmap.overview.eyebrow": {
+    "message": "خارطة Dynamic DevOps الرسمية (الوحدات 1–7)"
+  },
+  "roadmap.overview.heroTitle": {
+    "message": "التقدم الرسمي: {pct}% ({completed}/{total} قسم تمت مراجعته)"
+  },
+  "roadmap.overview.heroSub": {
+    "message": "تقيس نسبة الخارطة الرسمية الأقسام الرسمية المراجعة/المكتملة فقط (دراسة ← تقييم تكيفي للقسم ← مراجعة). وتُتتبع الأقسام المدروسة ({studied}/{total}) بشكل منفصل عن الفهم/المراجعة، بينما يظهر تقدم امتداد SRE Dev في عداد مستقل."
+  },
+  "roadmap.overview.btnDashboard": {
+    "message": "لوحة متابعة SRE Dev"
+  },
+  "roadmap.overview.btnResumeM2": {
+    "message": "استئناف الوحدة 2"
+  },
+  "roadmap.overview.barAria": {
+    "message": "التقدم الإجمالي لأقسام الخارطة"
+  },
+  "roadmap.overview.metaStudied": {
+    "message": "تمت دراسته:"
+  },
+  "roadmap.overview.metaReviewed": {
+    "message": "تمت مراجعته / إتقانه:"
+  },
+  "roadmap.overview.metaInProgress": {
+    "message": "قيد التنفيذ:"
+  },
+  "roadmap.overview.metaNeedsReview": {
+    "message": "يحتاج مراجعة:"
+  },
+  "roadmap.overview.metaExt": {
+    "message": "امتداد SRE Dev:"
+  },
+  "roadmap.overview.metaBaseline": {
+    "message": "تاريخ خط الأساس:"
+  },
+  "roadmap.overview.nextStepLabel": {
+    "message": "الخطوة التعليمية الدقيقة التالية:"
+  },
+  "roadmap.overview.moduleNumTitle": {
+    "message": "الوحدة {num}"
+  },
+  "roadmap.overview.moduleBadge": {
+    "message": "الوحدة {num}"
+  },
+  "roadmap.overview.officialSectionsLabel": {
+    "message": "الأقسام الرسمية (مراجعة)"
+  },
+  "roadmap.overview.subtopicsLabel": {
+    "message": "المواضيع الفرعية:"
+  },
+  "roadmap.overview.trackBExtLabel": {
+    "message": "امتداد المسار ب:"
+  },
+  "roadmap.overview.workflowAria": {
+    "message": "سير تعلم الوحدة {num}"
+  },
+  "roadmap.overview.chipQuiz": {
+    "message": "الاختبار:"
+  },
+  "roadmap.overview.chipInterview": {
+    "message": "المقابلة:"
+  },
+  "roadmap.overview.chipOfficialLabs": {
+    "message": "المختبرات الرسمية:"
+  },
+  "roadmap.overview.chipTrackBLabs": {
+    "message": "مختبرات المسار ب:"
+  },
+  "roadmap.overview.chipHivebox": {
+    "message": "HiveBox P{num}:"
+  },
+  "roadmap.overview.govNoteLabel": {
+    "message": "ملاحظة حوكمة المستودع ({status}):"
+  },
+  "roadmap.overview.openModuleBtn": {
+    "message": "فتح الوحدة ←"
+  },
+  "sreDev.competency.depthTitle": {
+    "message": "تصنيف العمق الهندسي من ستة مستويات (ذكر الأداة != إتقانها)"
+  },
+  "sreDev.competency.colLevel": {
+    "message": "المستوى"
+  },
+  "sreDev.competency.colMeaning": {
+    "message": "المعنى التشغيلي"
+  },
+  "sreDev.competency.colProofBar": {
+    "message": "معيار التحقق المطلوب"
+  },
+  "sreDev.competency.colAntiConfusion": {
+    "message": "قاعدة منع الخلط"
+  },
+  "sreDev.competency.filterAria": {
+    "message": "تصفية مجالات الكفاءة الـ 9 حسب التوقيت"
+  },
+  "sreDev.competency.filterAll": {
+    "message": "كل المجالات الـ 9"
+  },
+  "sreDev.competency.whyMatters": {
+    "message": "لماذا يهم:"
+  },
+  "sreDev.competency.whenLearn": {
+    "message": "متى تتعلمه:"
+  },
+  "sreDev.competency.prereqs": {
+    "message": "المتطلبات المسبقة:"
+  },
+  "sreDev.competency.expectedDepth": {
+    "message": "العمق المتوقع:"
+  },
+  "sreDev.competency.evidence": {
+    "message": "الأدلة العملية:"
+  },
+  "sreDev.competency.career": {
+    "message": "الصلة المهنية:"
+  },
+  "sreDev.competency.diffTitle": {
+    "message": "التمايز المهني المبني على الأدلة (المهندس العادي ← معماري النخبة 1%)"
+  },
+  "sreDev.competency.colTier": {
+    "message": "المستوى الهندسي"
+  },
+  "sreDev.competency.colDepthRange": {
+    "message": "نطاق العمق"
+  },
+  "sreDev.competency.colIdentity": {
+    "message": "الهوية الهندسية الأساسية"
+  },
+  "sreDev.competency.colArtifacts": {
+    "message": "أدلة الإثبات الإلزامية"
+  },
+  "sreDev.competency.colSeparates": {
+    "message": "ما يميز هذا المستوى"
+  },
+  "sreDev.tabs.overview": {
+    "message": "نظرة عامة"
+  },
+  "sreDev.tabs.learning": {
+    "message": "تقدم التعلم"
+  },
+  "sreDev.tabs.hivebox": {
+    "message": "مشروع HiveBox"
+  },
+  "sreDev.tabs.career": {
+    "message": "الجاهزية الوظيفية"
+  },
+  "sreDev.tabs.nextActions": {
+    "message": "الخطوات التالية"
+  },
+  "sreDev.tabs.aria": {
+    "message": "أقسام لوحة SRE Dev"
+  },
+  "sreDev.progressBar.verifiedUnit": {
+    "message": "أقسام / عناصر موثقة"
+  },
+  "sreDev.progressBar.aria": {
+    "message": "تقدم {label}"
+  },
+  "sreDev.learning.banner": {
+    "message": "{workflow} تحسب نسبة الخارطة الرسمية {officialRatio} (بينما يتتبع وسم {studiedTag} تغطية المشاهدة/القراءة بشكل منفصل). التأكيد الصريح في ChatGPT يحدث التقدم دون روابط إلزامية أو أدلة خارجية."
+  },
+  "sreDev.learning.workflowTitle": {
+    "message": "سير التعلم الشخصي (دراسة ← تقييم تكيفي للقسم ← مراجعة ← مقابلة ← مختبر ← HiveBox):"
+  },
+  "sreDev.learning.officialRatio": {
+    "message": "الأقسام الرسمية المراجعة/المكتملة / 51"
+  },
+  "sreDev.learning.activeStage": {
+    "message": "المرحلة النشطة:"
+  },
+  "sreDev.learning.liveOpsExp": {
+    "message": "الخبرة التشغيلية الحية:"
+  },
+  "sreDev.learning.yearsCount": {
+    "message": "{years} سنوات"
+  },
+  "sreDev.learning.cardRoadmapLabel": {
+    "message": "خارطة DevOps الديناميكية (M1–M7)"
+  },
+  "sreDev.learning.reviewedSectionsValue": {
+    "message": "{completed}/{total} قسم مراجع"
+  },
+  "sreDev.learning.overallBarLabel": {
+    "message": "الخارطة الإجمالية"
+  },
+  "sreDev.learning.overallBarDetail": {
+    "message": "تمت دراسته: {studied}/{total} ({studiedPct}%) · يحتاج مراجعة: {needsReview}"
+  },
+  "sreDev.learning.cardM2Label": {
+    "message": "تفصيل الوحدة 2 (8 أقسام رسمية)"
+  },
+  "sreDev.learning.m2SectionsValue": {
+    "message": "{completed}/{total} قسم مراجع"
+  },
+  "sreDev.learning.m2BarLabel": {
+    "message": "الوحدة 2"
+  },
+  "sreDev.learning.m2BarDetail": {
+    "message": "تمت دراسته: {studied}/{total} · المواضيع الفرعية: {subChecked}/{subTotal} · قيد التنفيذ: {inProgress}"
+  },
+  "sreDev.learning.cardExtLabel": {
+    "message": "امتداد SRE Dev (المسار ب)"
+  },
+  "sreDev.learning.extValue": {
+    "message": "{completed}/{total} امتداد مراجع"
+  },
+  "sreDev.learning.extBarLabel": {
+    "message": "مسار الامتداد"
+  },
+  "sreDev.learning.extBarDetail": {
+    "message": "تمت دراسته: {studied}/{total} · المختبرات المغلقة: {labsDone}/{labsTotal}"
+  },
+  "sreDev.learning.cardMilestoneLabel": {
+    "message": "المعلم الدراسي التالي بالضبط"
+  },
+  "sreDev.learning.cardMilestoneValue": {
+    "message": "مختبر الاستذكار المتكامل لمكتبات Python"
+  },
+  "sreDev.learning.cardMilestoneNote": {
+    "message": "نقطة التحقق النشطة: الوحدة 2 ← مختبر الاستذكار العملي المتكامل لمكتبات Python (الدراسة النظرية مكتملة بالفعل). ثم أكمل التقييمات التكيفية للأقسام + الاختبار + المقابلة لإغلاق الوحدة 2."
+  },
+  "sreDev.assessmentPolicy.title": {
+    "message": "سياسة التقييم التكيفي للأقسام (تغطية 100% للمواضيع · بوابة مراجعة ≥ 90%)"
+  },
+  "sreDev.assessmentPolicy.intro": {
+    "message": "يتدرج عدد الأسئلة ديناميكياً لتغطية كل موضوع رسمي في القسم عبر مصفوفة تغطية (صغير: 10–12 · متوسط: 15–20 · كبير: 20–30 · مكثف: 30–40+ سؤالاً). يُقدّم تفاعلياً قسماً بقسم دون كشف مفاتيح الإجابة قبل التسليم."
+  },
+  "sreDev.assessmentPolicy.r1Title": {
+    "message": "≥ 90% + 0 فجوات حرجة + تغطية كاملة للمواضيع + شرح الأخطاء:"
+  },
+  "sreDev.assessmentPolicy.r1Body": {
+    "message": "مؤهل للترقية إلى"
+  },
+  "sreDev.assessmentPolicy.r2Title": {
+    "message": "80%–89%:"
+  },
+  "sreDev.assessmentPolicy.r2Body": {
+    "message": "مطلوب معالجة موجهة وإعادة تقييم قبل الترقية إلى"
+  },
+  "sreDev.assessmentPolicy.r3Title": {
+    "message": "< 80%:"
+  },
+  "sreDev.assessmentPolicy.r3Body": {
+    "message": "مطلوب مراجعة مفاهيم المواضيع الضعيفة قبل خوض تقييم جديد."
+  },
+  "sreDev.assessmentPolicy.r4Title": {
+    "message": "الفصل العملي:"
+  },
+  "sreDev.assessmentPolicy.r4Body": {
+    "message": "اجتياز التقييم النظري لا يحل أبداً محل التحقق العملي أو بوابات HiveBox."
+  },
+  "sreDev.learning.filterAria": {
+    "message": "تصفية عناصر التعلم حسب الحالة"
+  },
+  "sreDev.filter.all": {
+    "message": "الكل"
+  },
+  "sreDev.learning.coreTableTitle": {
+    "message": "تقدم الوحدات الأساسية 1–7 والتغطية الموزونة ({date})"
+  },
+  "sreDev.learning.colModule": {
+    "message": "الوحدة"
+  },
+  "sreDev.learning.colTrackA": {
+    "message": "المسار أ"
+  },
+  "sreDev.learning.colTrackB": {
+    "message": "امتداد المسار ب"
+  },
+  "sreDev.learning.colCoverage": {
+    "message": "التغطية"
+  },
+  "sreDev.learning.colEvidenceCaveat": {
+    "message": "الأدلة والتحفظات"
+  },
+  "sreDev.learning.colNextAction": {
+    "message": "الإجراء التالي"
+  },
+  "sreDev.learning.m2TableTitle": {
+    "message": "متطلبات الوحدة 2 النشطة — سجل الدراسة مقابل الممارسة التفصيلي"
+  },
+  "sreDev.learning.colReq": {
+    "message": "المتطلب"
+  },
+  "sreDev.learning.colClass": {
+    "message": "التصنيف"
+  },
+  "sreDev.learning.colStatus": {
+    "message": "الحالة"
+  },
+  "sreDev.learning.colTargetCap": {
+    "message": "القدرة المستهدفة"
+  },
+  "sreDev.learning.colGap": {
+    "message": "الأدلة أو الفجوة المتبقية"
+  },
+  "sreDev.learning.effortTableTitle": {
+    "message": "تفصيل الجهد الواقعي التقديري (الدراسة + الممارسة + المشاريع + التدقيق)"
+  },
+  "sreDev.learning.effortColModule": {
+    "message": "الوحدة"
+  },
+  "sreDev.learning.effortColStudy": {
+    "message": "الدراسة"
+  },
+  "sreDev.learning.effortColLabs": {
+    "message": "المختبرات"
+  },
+  "sreDev.learning.effortColProject": {
+    "message": "المشروع"
+  },
+  "sreDev.learning.effortColDebug": {
+    "message": "التصحيح والاختبار"
+  },
+  "sreDev.learning.effortColReview": {
+    "message": "المراجعة وADRs"
+  },
+  "sreDev.learning.effortColRange": {
+    "message": "النطاق الواقعي"
+  },
+  "sreDev.learning.historyLogged": {
+    "message": "إدخالات سجل الوحدات المسجلة: {count}. السجل الكامل للإلحاق فقط موجود في النظرة العامة."
+  },
+  "sreDev.hiveboxView.banner": {
+    "message": "{title} المرحلة 2 هي حصراً {cliBold} (وليست REST API). وتضيف المراحل 3–7 واجهة REST API وقياس Kubernetes وTerraform + Valkey/S3 وGitOps + SLOs ومشروع التخرج المستقل تباعاً."
+  },
+  "sreDev.hiveboxView.bannerTitle": {
+    "message": "حاجز نطاق هندسة HiveBox:"
+  },
+  "sreDev.hiveboxView.bannerCli": {
+    "message": "أداة CLI بالحاويات v0.0.1"
+  },
+  "sreDev.hiveboxView.targetRepo": {
+    "message": "المستودع المستهدف:"
+  },
+  "sreDev.hiveboxView.officialSpec": {
+    "message": "المواصفات الرسمية:"
+  },
+  "sreDev.hiveboxView.openGuide": {
+    "message": "فتح دليل HiveBox الرسمي"
+  },
+  "sreDev.hiveboxView.cardPhasesLabel": {
+    "message": "مراحل HiveBox المكتملة"
+  },
+  "sreDev.hiveboxView.cardPhasesValue": {
+    "message": "{completed}/{total} مراحل"
+  },
+  "sreDev.hiveboxView.barLabel": {
+    "message": "HiveBox P1–P7"
+  },
+  "sreDev.hiveboxView.barDetail": {
+    "message": "يحتاج مراجعة: {needsReview} · مكتمل: {completed} · لم يبدأ: {notStarted}"
+  },
+  "sreDev.hiveboxView.cardP1Label": {
+    "message": "إتمام وحوكمة المرحلة 1"
+  },
+  "sreDev.hiveboxView.cardP1Value": {
+    "message": "المرحلة 1 {status}"
+  },
+  "sreDev.hiveboxView.cardP1Note": {
+    "message": "اكتملت PRs #25/#27 ولوحة Kanban وحماية الفرع. ملاحظة حوكمة منفصلة ({govStatus}): {forkFlag}."
+  },
+  "sreDev.hiveboxView.cardP2Label": {
+    "message": "مخرج المرحلة 2"
+  },
+  "sreDev.hiveboxView.cardP2Note": {
+    "message": "تم التحقق من بناء Docker 29.9.3 وتشغيل الحاوية عبر PR #6 على RHEL 9.8."
+  },
+  "sreDev.hiveboxView.cardP3Label": {
+    "message": "بناء HiveBox القادم"
+  },
+  "sreDev.hiveboxView.cardP3Value": {
+    "message": "المرحلة 3: FastAPI REST + CI"
+  },
+  "sreDev.hiveboxView.cardP3Note": {
+    "message": "تبدأ فقط بعد إغلاق الوحدة 2 + بوابة Gate R0: /version و/temperature وpytest وgitleaks وTrivy."
+  },
+  "sreDev.hiveboxView.filterAria": {
+    "message": "تصفية مراحل HiveBox حسب الحالة"
+  },
+  "sreDev.hiveboxExt.skillsLabel": {
+    "message": "المهارات:"
+  },
+  "sreDev.hiveboxView.reqLabel": {
+    "message": "المتطلبات:"
+  },
+  "sreDev.hiveboxView.passCheckLabel": {
+    "message": "اختبار النجاح:"
+  },
+  "sreDev.hiveboxView.failCheckLabel": {
+    "message": "اختبار الفشل:"
+  },
+  "sreDev.hiveboxView.evidenceLabel": {
+    "message": "الأدلة:"
+  },
+  "sreDev.hiveboxView.excludedLabel": {
+    "message": "المستبعد هنا:"
+  },
+  "sreDev.hiveboxView.historyTitle": {
+    "message": "سجل تاريخ HiveBox ({count} انتقالات مسجلة)"
+  },
+  "sreDev.history.colTimestamp": {
+    "message": "الطابع الزمني"
+  },
+  "sreDev.history.colItemId": {
+    "message": "معرف العنصر"
+  },
+  "sreDev.history.colTransition": {
+    "message": "الانتقال"
+  },
+  "sreDev.history.colEvidence": {
+    "message": "الدليل"
+  },
+  "sreDev.history.colNotes": {
+    "message": "ملاحظات"
+  },
+  "sreDev.history.none": {
+    "message": "لا شيء"
+  },
+  "sreDev.history.proofLink": {
+    "message": "إثبات"
+  },
+  "sreDev.history.na": {
+    "message": "غير متاح"
+  },
+  "sreDev.nextActions.banner": {
+    "message": "{execTitle} التزم بإغلاق {gateTarget} قبل لمس Kubernetes أو Terraform أو Argo CD أو البنية التحتية للذكاء الاصطناعي. {careerLabel} {directive}."
+  },
+  "sreDev.nextActions.execTitle": {
+    "message": "انضباط التنفيذ:"
+  },
+  "sreDev.nextActions.careerPathLabel": {
+    "message": "المسار المهني:"
+  },
+  "sreDev.nextActions.metaOverall": {
+    "message": "الخارطة الإجمالية:"
+  },
+  "sreDev.nextActions.metaM2": {
+    "message": "أقسام الوحدة 2:"
+  },
+  "sreDev.nextActions.metaHivebox": {
+    "message": "تقدم HiveBox:"
+  },
+  "sreDev.nextActions.metaGates": {
+    "message": "البوابات المفتوحة:"
+  },
+  "sreDev.nextActions.studyNowTitle": {
+    "message": "ادرس الآن (الفجوات النظرية والمفاهيمية)"
+  },
+  "sreDev.nextActions.studyNowDesc": {
+    "message": "المفاهيم الأساسية التي هي حالياً قيد التنفيذ أو تحتاج مراجعة في {file}:"
+  },
+  "sreDev.nextActions.practiceNowTitle": {
+    "message": "طبّق ومارس الآن (المختبرات العملية)"
+  },
+  "sreDev.nextActions.practiceNowDesc": {
+    "message": "المخرجات العملية المطلوبة لتحويل المادة المشاهدة إلى إثبات تشغيلي موثق:"
+  },
+  "sreDev.nextActions.closureSeqTitle": {
+    "message": "تسلسل الإغلاق المرتب ← Gate R0"
+  },
+  "sreDev.nextActions.queuedTitle": {
+    "message": "المعالم التالية المنتظرة خلف الإغلاق"
+  },
+  "sreDev.btn.openModule2": {
+    "message": "فتح الوحدة 2"
+  },
+  "sreDev.nextActions.btnReviewR0": {
+    "message": "مراجعة مواصفات Gate R0"
+  },
+  "sreDev.nextActions.btnChatGptSetup": {
+    "message": "إعداد التحديث التلقائي عبر ChatGPT"
+  },
+  "sreDev.diagrams.aiSdlc.aria": {
+    "message": "دورة SDLC مدعومة بالذكاء الاصطناعي مع بوابات الموافقة البشرية"
+  },
+  "sreDev.diagrams.aiSdlc.title": {
+    "message": "دورة SDLC المدعومة بالذكاء الاصطناعي والملكية الهندسية البشرية"
+  },
+  "sreDev.diagrams.httpFlow.aria": {
+    "message": "مسار طلبات HTTP وDNS وREST وأعطال API في الوحدة 2"
+  },
+  "sreDev.diagrams.httpFlow.title": {
+    "message": "تدفق طلبات API / الشبكة ونقاط التحقق التشخيصية"
+  },
+  "sreDev.diagrams.hiveboxFlow.aria": {
+    "message": "معمارية بوابات أمن CI والقياس على Kind في HiveBox المراحل 3–4"
+  },
+  "sreDev.diagrams.hiveboxFlow.title": {
+    "message": "HiveBox المراحل 3–4: بوابات أمن CI المنفصلة ومسار القياس التشغيلي"
+  },
+  "sreDev.diagrams.progressSep.aria": {
+    "message": "التسلسل الصارم للتقدم وبوابة الوحدة 7"
+  },
+  "sreDev.diagrams.progressSep.title": {
+    "message": "التسلسل المقفل للتقدم: الهندسة الأساسية ← التوظيف ← المنصات ← بنية الذكاء الاصطناعي"
+  },
+  "sreDev.diagrams.depSeq.aria": {
+    "message": "التسلسل التعليمي المعتمد على المتطلبات لعام 2027"
+  },
+  "sreDev.diagrams.depSeq.title": {
+    "message": "التسلسل المعتمد على المتطلبات 2027 (موزون لجاهزية أساسية خلال 5–8 أشهر)"
+  },
+  "sreDev.hiveboxExt.heading": {
+    "message": "مسار SRE Dev — مخطط المراحل 1–7 الكامل وحواجز النطاق الرشيق"
+  },
+  "sreDev.hiveboxExt.callout": {
+    "message": "{guardrailTitle} تبقى جميع {phasesBold} الرسمية أعلاه محفوظة حرفياً. المرحلة 2 داخل {repoLink} هي حصراً {cliBold} موثق (وليست REST API بعد)؛ وتُفتح واجهات REST وبوابات أمن CI وقياس Kubernetes وTerraform/Valkey/Loki وArgo CD/Kyverno/DR ومشروع التخرج المستقل للمرحلة 7 تباعاً في المراحل 3–7."
+  },
+  "sreDev.hiveboxExt.calloutTitle": {
+    "message": "حوكمة منع التضخم والفصل بين CLI وAPI:"
+  },
+  "sreDev.hiveboxExt.phases17": {
+    "message": "المراحل 1–7"
+  },
+  "sreDev.hiveboxExt.cliMilestone": {
+    "message": "معلم CLI v0.0.1"
+  },
+  "sreDev.hiveboxExt.sec1Heading": {
+    "message": "1. خط الأساس الموثق للمستودع ({date})"
+  },
+  "sreDev.hiveboxExt.p1Title": {
+    "message": "المرحلة 1 (تحتاج مراجعة — تُتتبع بشكل مستقل عن الوحدة 1):"
+  },
+  "sreDev.hiveboxExt.p1Body": {
+    "message": "المستودع وREADME.md وTODO.md ولوحة Kanban للمشروع #2 وruleset لـ main وطلبات PR #25 و#27 و3 معرفات senseBox موجودة؛ وتبقى الحالة «تحتاج مراجعة» فقط لأن بيانات GitHub الحية تُظهر fork: false."
+  },
+  "sreDev.hiveboxExt.p2Title": {
+    "message": "المرحلة 2 (مكتمل — CLI v0.0.1):"
+  },
+  "sreDev.hiveboxExt.p2Body": {
+    "message": "يطبع app.py عبارة HiveBox App Version: v0.0.1 داخل Dockerfile (python:3.11-slim)، دُمج PR #6، وتأكد البناء (8/8) وتشغيل الحاوية على RHEL 9.8."
+  },
+  "sreDev.hiveboxExt.p37Title": {
+    "message": "المراحل 3–7 (لم تبدأ):"
+  },
+  "sreDev.hiveboxExt.p37Body": {
+    "message": "مقيدة تسلسلياً بإغلاق الوحدة 2 + بوابة الأدلة Gate R0."
+  },
+  "sreDev.hiveboxExt.sec2Heading": {
+    "message": "2. المواصفات الهندسية الكاملة للمراحل 1–7 (الوظائف والأمن والمراقبة واختبارات النجاح/الفشل)"
+  },
+  "sreDev.hiveboxExt.colPhase": {
+    "message": "المرحلة والحالة"
+  },
+  "sreDev.hiveboxExt.colFunc": {
+    "message": "المتطلبات الوظيفية والمعمارية"
+  },
+  "sreDev.hiveboxExt.colAccept": {
+    "message": "معايير القبول واختبارات النجاح/الفشل"
+  },
+  "sreDev.hiveboxExt.colEvidence": {
+    "message": "الأمن والمراقبة والأدلة"
+  },
+  "sreDev.hiveboxExt.colExcluded": {
+    "message": "الأدوات المستبعدة"
+  },
+  "sreDev.hiveboxExt.passLabel": {
+    "message": "النجاح:"
+  },
+  "sreDev.hiveboxExt.failLabel": {
+    "message": "فحص الفشل:"
+  },
+  "sreDev.hiveboxExt.criteriaLabel": {
+    "message": "المعايير:"
+  },
+  "sreDev.hiveboxExt.sec3Heading": {
+    "message": "3. روابط متقاطعة للتخرج والأمن وبوابات المسار المهني"
+  },
+  "sreDev.hiveboxExt.linkM7": {
+    "message": "مواصفات مشروع التخرج للوحدة 7"
+  },
+  "sreDev.hiveboxExt.linkM7Desc": {
+    "message": "قواعد المستودع المستقل والمخرجات الـ 11 خارج HiveBox."
+  },
+  "sreDev.hiveboxExt.linkSec": {
+    "message": "مصفوفة أمن السحابة وFinOps"
+  },
+  "sreDev.hiveboxExt.linkSecDesc": {
+    "message": "حواجز الأمن والتكلفة المفروضة عبر المراحل 3–7."
+  },
+  "sreDev.hiveboxExt.linkPlatform": {
+    "message": "خريطة المنصات وSRE (L1–L6 + 9 كفاءات)"
+  },
+  "sreDev.hiveboxExt.linkGates": {
+    "message": "بوابات الأدلة المهنية (R0–R5)"
+  },
+  "sreDev.career.bannerRule": {
+    "message": "{ruleTitle} لا تُفتح الجاهزية الوظيفية أبداً بإنهاء عنوان وحدة أو مشاهدة فيديوهات. يمكنك التقديم للوظائف فقط عند اجتياز الفحوصات الثلاثة: {checksBold}."
+  },
+  "sreDev.career.bannerRuleTitle": {
+    "message": "قاعدة بوابة الأدلة:"
+  },
+  "sreDev.career.bannerChecks": {
+    "message": "التنفيذ + الشرح + استكشاف الأعطال"
+  },
+  "sreDev.career.sampleDate": {
+    "message": "تاريخ مرجع العينة:"
+  },
+  "sreDev.career.scopeLabel": {
+    "message": "النطاق:"
+  },
+  "sreDev.career.scopeValue": {
+    "message": "عينة استكشافية قصدية غير إحصائية ({count} إعلاناً كاملاً)"
+  },
+  "sreDev.career.gatesProgressLabel": {
+    "message": "بوابات الجاهزية (R0–R5)"
+  },
+  "sreDev.career.gatesProgressDetail": {
+    "message": "المفتوحة: {completed}/{total} بوابات · المرحلة النشطة: إثبات الأساسيات Gate R0"
+  },
+  "sreDev.career.filterAria": {
+    "message": "تصفية الجاهزية الوظيفية حسب بوابة الأدلة"
+  },
+  "sreDev.career.targetRoles": {
+    "message": "الأدوار المستهدفة:"
+  },
+  "sreDev.career.execute": {
+    "message": "التنفيذ:"
+  },
+  "sreDev.career.explain": {
+    "message": "الشرح:"
+  },
+  "sreDev.career.troubleshoot": {
+    "message": "استكشاف الأعطال:"
+  },
+  "sreDev.career.artifacts": {
+    "message": "الأدلة القابلة للمراجعة:"
+  },
+  "sreDev.skills.domainAria": {
+    "message": "تصفية المهارات حسب المجال الهندسي"
+  },
+  "sreDev.skills.allDomains": {
+    "message": "جميع المجالات"
+  },
+  "sreDev.skills.depthAria": {
+    "message": "تصفية المهارات حسب عمق التعلم"
+  },
+  "sreDev.skills.allDepths": {
+    "message": "جميع الأعماق"
+  },
+  "sreDev.skills.colSkill": {
+    "message": "المهارة / فئة الأداة"
+  },
+  "sreDev.skills.colDomainStage": {
+    "message": "المجال والمرحلة"
+  },
+  "sreDev.skills.colTrack": {
+    "message": "المسار"
+  },
+  "sreDev.skills.colDepth": {
+    "message": "عمق التعلم"
+  },
+  "sreDev.skills.colRationale": {
+    "message": "المبرر الهندسي وحاجز التضخم"
+  },
+  "sreDev.dash.engStandardLabel": {
+    "message": "المعيار الهندسي:"
+  },
+  "sreDev.dash.pathLabel": {
+    "message": "المسار:"
+  },
+  "sreDev.dash.principleLabel": {
+    "message": "المبدأ:"
+  },
+  "sreDev.dash.baselineLabel": {
+    "message": "خط الأساس التعليمي الموثق:"
+  },
+  "sreDev.dash.fiveDimTitle": {
+    "message": "الفصل ذو الأبعاد الخمسة (حالة محتوى الموقع != إتقان التعلم)"
+  },
+  "sreDev.dash.colDimension": {
+    "message": "البُعد"
+  },
+  "sreDev.dash.colRecordedState": {
+    "message": "الحالة المسجلة ({date})"
+  },
+  "sreDev.dash.colStrictRule": {
+    "message": "القاعدة الصارمة"
+  },
+  "sreDev.dash.cardOverallLabel": {
+    "message": "خارطة Dynamic Roadmap الإجمالية (M1–M7)"
+  },
+  "sreDev.dash.cardOverallValue": {
+    "message": "{completed}/{total} قسماً رسمياً"
+  },
+  "sreDev.dash.barRoadmapLabel": {
+    "message": "أقسام الخارطة"
+  },
+  "sreDev.dash.barRoadmapDetail": {
+    "message": "الوحدات المغلقة: {closed}/{total} · يحتاج مراجعة: {review} · قيد التنفيذ: {inProgress}"
+  },
+  "sreDev.dash.btnRoadmapOverview": {
+    "message": "نظرة عامة على الخارطة"
+  },
+  "sreDev.dash.cardM2Label": {
+    "message": "المرحلة النشطة: الوحدة 2"
+  },
+  "sreDev.dash.cardM2Value": {
+    "message": "{completed}/{total} مراجعة · {subChecked}/{subTotal} موضوعاً فرعياً"
+  },
+  "sreDev.dash.barM2Label": {
+    "message": "أقسام الوحدة 2"
+  },
+  "sreDev.dash.barM2Detail": {
+    "message": "الخطوة التالية: الوحدة 2 ← مختبر الاستذكار العملي المتكامل لمكتبات Python"
+  },
+  "sreDev.dash.btnStudyPractice": {
+    "message": "الدراسة والممارسة"
+  },
+  "sreDev.dash.cardHiveboxLabel": {
+    "message": "مشروع HiveBox (P1–P7)"
+  },
+  "sreDev.dash.cardHiveboxValue": {
+    "message": "HiveBox {hbDone}/{hbTotal} · البوابات {gDone}/{gTotal}"
+  },
+  "sreDev.dash.barHiveboxDetail": {
+    "message": "المرحلة 1 مكتملة (حوكمة fork: يحتاج مراجعة) · المرحلة 2 CLI v0.0.1 مكتملة"
+  },
+  "sreDev.dash.btnHiveboxTracker": {
+    "message": "متتبع HiveBox"
+  },
+  "sreDev.dash.cardGatesLabel": {
+    "message": "بوابات المسار المهني والخبرة"
+  },
+  "sreDev.dash.cardGatesValue": {
+    "message": "{done}/{total} بوابات · 0 سنوات تشغيل"
+  },
+  "sreDev.dash.barGatesLabel": {
+    "message": "البوابات R0–R5"
+  },
+  "sreDev.dash.barGatesDetail": {
+    "message": "البوابة التالية: R0 (عمليات الأساسيات). تُفتح بعد إغلاق الوحدة 2."
+  },
+  "sreDev.dash.studyNowLabel": {
+    "message": "ماذا تدرس الآن ({count})"
+  },
+  "sreDev.dash.fullActionPlan": {
+    "message": "خطة العمل الكاملة ←"
+  },
+  "sreDev.dash.practiceNowLabel": {
+    "message": "ماذا تطبق وتمارس الآن ({count})"
+  },
+  "sreDev.dash.openLabsQueue": {
+    "message": "فتح قائمة المختبرات ←"
+  },
+  "sreDev.dash.filterAria": {
+    "message": "تصفية الوحدات حسب حالة المتعلم"
+  },
+  "sreDev.dash.exportJsonBtn": {
+    "message": "تصدير JSON خط الأساس"
+  },
+  "sreDev.dash.colTrack": {
+    "message": "المسار"
+  },
+  "sreDev.dash.colTrackAStatus": {
+    "message": "حالة المسار أ"
+  },
+  "sreDev.dash.colTrackBStatus": {
+    "message": "حالة امتداد المسار ب"
+  },
+  "sreDev.dash.colRecordedEvidence": {
+    "message": "الأدلة والتحفظات المسجلة ({date})"
+  },
+  "sreDev.dash.m2BreakdownTitle": {
+    "message": "تفصيل الوحدة 2 النشطة (المسار أ مقابل المسار ب)"
+  },
+  "sreDev.dash.targetLabel": {
+    "message": "الهدف:"
+  },
+  "sreDev.dash.activityLabel": {
+    "message": "النشاط:"
+  },
+  "sreDev.dash.noneRecorded": {
+    "message": "لا يوجد نشاط مسجل"
+  },
+  "sreDev.dash.btnCareerGates": {
+    "message": "بوابات الأدلة المهنية"
+  },
+  "sreDev.dash.btnPlatformMap": {
+    "message": "خريطة المنصات وSRE"
+  },
+  "sreDev.dash.btnAiEng": {
+    "message": "هندسة عصر الذكاء الاصطناعي"
+  },
+  "sreDev.dash.btnSecFinops": {
+    "message": "أمن السحابة وFinOps"
+  },
+  "sreDev.dash.btnAiInfra": {
+    "message": "بنية AI (بعد M7)"
+  },
+  "sreDev.dash.ledgerTitle": {
+    "message": "متتبع التقدم المؤتمت ({file} — HiveBox P1–P7 والتخرج والبوابات R0–R5)"
+  },
+  "sreDev.dash.openJsonSource": {
+    "message": "فتح مصدر JSON المنقّح"
+  },
+  "sreDev.dash.colMilestone": {
+    "message": "المعلم / البوابة"
+  },
+  "sreDev.dash.colScope": {
+    "message": "النطاق"
+  },
+  "sreDev.dash.colEvidenceDate": {
+    "message": "الأدلة وتاريخ الإتمام"
+  },
+  "sreDev.dash.evidenceNum": {
+    "message": "دليل #{num}"
+  },
+  "sreDev.dash.noneYet": {
+    "message": "لا يوجد بعد"
+  },
+  "sreDev.dash.completedOn": {
+    "message": "اكتمل: {date}"
+  },
+  "sreDev.dash.auditHistoryTitle": {
+    "message": "سجل التدقيق التاريخي (إلحاق فقط · صفر إتمام غير موثق)"
+  },
+  "sreDev.history.colSourceActor": {
+    "message": "المصدر / الفاعل"
+  },
+  "sreDev.history.proofLinkFull": {
+    "message": "رابط الإثبات"
+  },
+  "sreDev.dash.sprintLedgerTitle": {
+    "message": "سجل تسليم الموقع P0 / P1-A / P1-B / P2 (اكتمال الوثائق != اكتمال المتعلم)"
+  },
+  "sreDev.dash.colSprintPhase": {
+    "message": "المرحلة"
+  },
+  "sreDev.dash.colDelivered": {
+    "message": "المعمارية والمحتوى المسلّم"
+  },
+  "sreDev.dash.colWebsiteStatus": {
+    "message": "حالة الموقع"
+  },
+  "sreDev.dash.colLearnerStatus": {
+    "message": "حالة المتعلم (دون تغيير)"
+  },
+  "sreDev.dash.colEvidenceRoute": {
+    "message": "مسار الدليل"
+  },
+  "homepage.text.col1.item1": {
+    "message": "الجمهور الرئيسي لخارطة DevOps الديناميكية هو دور مهندس DevOps (مثل DevOps وCloud وPlatform وSRE)."
+  },
+  "homepage.text.col1.item2": {
+    "message": "ومع ذلك، تظل مفيدة لجميع مهندسي البرمجيات مثل الواجهات الأمامية والخلفية وضمان الجودة QA لتعلم وتطبيق منهجيات DevOps في العمل اليومي."
+  },
+  "homepage.text.col2.item1": {
+    "message": "تتبع خارطة DevOps الديناميكية نموذج «التعلم الموجّه» الذي يضع المتعلم في قلب رحلة التعلم."
+  },
+  "homepage.text.col2.item2": {
+    "message": "تدعم رحلة المتعلم نحو فهم مشكلات DevOps والتطبيق العملي دون تلقين سطحي."
+  },
+  "homepage.text.col3.item1": {
+    "message": "ببساطة، لا يمكنك بدء وظيفة DevOps بمجرد تعلم الأدوات! لم ينجح ذلك في الماضي ولن ينجح في المستقبل!"
+  },
+  "homepage.text.col3.item2": {
+    "message": "والأمر أكثر تعقيداً في بداية المسار المهني دون خبرة سابقة كبيرة في صناعة البرمجيات (مثل التطوير أو التشغيل)."
+  },
+  "homepage.text.header": {
+    "message": "خارطة DevOps الديناميكية في سطور"
+  },
+  "homepage.text.moreDetailsTitle": {
+    "message": "البداية"
+  },
+  "homepage.text.moreDetailsBtn": {
+    "message": "مزيد من التفاصيل ←"
+  },
+  "toc.joinCommunityTitle": {
+    "message": "انضم إلى المجتمع"
+  },
+  "toc.joinCommunityBtn": {
+    "message": "انضم إلى المجتمع ←"
+  },
+  "toc.starGithubTitle": {
+    "message": "نجمة على GitHub"
+  },
+  "toc.starGithubBtn": {
+    "message": "نجمة على GitHub ←"
+  },
+  "sreDev.dash.separationNote": {
+    "message": "تقيس نسبة الخارطة الرسمية الأقسام الرسمية بدقة (المراجعة/المكتملة / 51)، بينما تتتبع نسبة الدراسة المواد المشاهدة/المقروءة بشكل منفصل. ويُتتبع امتداد SRE Dev (المسار ب) وملاحظات حوكمة مستودع HiveBox بشكل مستقل."
+  }
+}

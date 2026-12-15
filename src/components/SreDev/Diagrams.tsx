@@ -1,9 +1,21 @@
 import React from 'react';
+import Translate, { translate } from '@docusaurus/Translate';
 
 export const AiSdlcGateDiagram: React.FC = () => (
-  <div className="sre-diagram-card" role="figure" aria-label="AI-Assisted SDLC with Human Approval Gates">
-    <div className="sre-diagram-title">AI-Assisted SDLC &amp; Human Engineering Ownership</div>
-    <svg viewBox="0 0 820 190" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+  <div
+    className="sre-diagram-card"
+    role="figure"
+    aria-label={translate({
+      id: 'sreDev.diagrams.aiSdlc.aria',
+      message: 'AI-Assisted SDLC with Human Approval Gates',
+    })}
+  >
+    <div className="sre-diagram-title">
+      <Translate id="sreDev.diagrams.aiSdlc.title">
+        AI-Assisted SDLC &amp; Human Engineering Ownership
+      </Translate>
+    </div>
+    <svg viewBox="0 0 820 190" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto', direction: 'ltr' }}>
       <defs>
         <marker id="sreArrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />
@@ -55,9 +67,20 @@ export const AiSdlcGateDiagram: React.FC = () => (
 );
 
 export const HttpRequestFlowDiagram: React.FC = () => (
-  <div className="sre-diagram-card" role="figure" aria-label="Module 2 HTTP, DNS, REST and API Failure Path">
-    <div className="sre-diagram-title">API / Network Request Flow &amp; Diagnostic Checkpoints</div>
-    <svg viewBox="0 0 820 205" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+  <div
+    className="sre-diagram-card"
+    role="figure"
+    aria-label={translate({
+      id: 'sreDev.diagrams.httpFlow.aria',
+      message: 'Module 2 HTTP, DNS, REST and API Failure Path',
+    })}
+  >
+    <div className="sre-diagram-title">
+      <Translate id="sreDev.diagrams.httpFlow.title">
+        API / Network Request Flow &amp; Diagnostic Checkpoints
+      </Translate>
+    </div>
+    <svg viewBox="0 0 820 205" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto', direction: 'ltr' }}>
       <defs>
         <marker id="reqArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />
@@ -99,9 +122,20 @@ export const HttpRequestFlowDiagram: React.FC = () => (
 );
 
 export const HiveBoxLeanFlowDiagram: React.FC = () => (
-  <div className="sre-diagram-card" role="figure" aria-label="HiveBox Phases 3-4 CI Security Gates and Kind Telemetry Architecture">
-    <div className="sre-diagram-title">HiveBox Phases 3-4: Separated CI Security Gates &amp; Operational Telemetry Path</div>
-    <svg viewBox="0 0 820 205" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+  <div
+    className="sre-diagram-card"
+    role="figure"
+    aria-label={translate({
+      id: 'sreDev.diagrams.hiveboxFlow.aria',
+      message: 'HiveBox Phases 3-4 CI Security Gates and Kind Telemetry Architecture',
+    })}
+  >
+    <div className="sre-diagram-title">
+      <Translate id="sreDev.diagrams.hiveboxFlow.title">
+        HiveBox Phases 3-4: Separated CI Security Gates &amp; Operational Telemetry Path
+      </Translate>
+    </div>
+    <svg viewBox="0 0 820 205" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto', direction: 'ltr' }}>
       <defs>
         <marker id="hbArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />
@@ -143,9 +177,20 @@ export const HiveBoxLeanFlowDiagram: React.FC = () => (
 );
 
 export const ProgressSeparationDiagram: React.FC = () => (
-  <div className="sre-diagram-card" role="figure" aria-label="Strict Progression Sequence and Module 7 Gate">
-    <div className="sre-diagram-title">Locked Progression Sequence: Core Engineering -&gt; Employability -&gt; Platform -&gt; AI Infra</div>
-    <svg viewBox="0 0 820 175" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+  <div
+    className="sre-diagram-card"
+    role="figure"
+    aria-label={translate({
+      id: 'sreDev.diagrams.progressSep.aria',
+      message: 'Strict Progression Sequence and Module 7 Gate',
+    })}
+  >
+    <div className="sre-diagram-title">
+      <Translate id="sreDev.diagrams.progressSep.title">
+        Locked Progression Sequence: Core Engineering -&gt; Employability -&gt; Platform -&gt; AI Infra
+      </Translate>
+    </div>
+    <svg viewBox="0 0 820 175" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto', direction: 'ltr' }}>
       <defs>
         <marker id="seqArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />
@@ -197,9 +242,20 @@ export const ProgressSeparationDiagram: React.FC = () => (
 );
 
 export const DependencySequenceDiagram: React.FC = () => (
-  <div className="sre-diagram-card" role="figure" aria-label="Dependency-First 2027 Learning Sequence">
-    <div className="sre-diagram-title">2027 Dependency-First Sequence (Right-Sized for 5-8 Month Core Readiness)</div>
-    <svg viewBox="0 0 820 235" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto' }}>
+  <div
+    className="sre-diagram-card"
+    role="figure"
+    aria-label={translate({
+      id: 'sreDev.diagrams.depSeq.aria',
+      message: 'Dependency-First 2027 Learning Sequence',
+    })}
+  >
+    <div className="sre-diagram-title">
+      <Translate id="sreDev.diagrams.depSeq.title">
+        2027 Dependency-First Sequence (Right-Sized for 5-8 Month Core Readiness)
+      </Translate>
+    </div>
+    <svg viewBox="0 0 820 235" style={{ width: '100%', height: 'auto', maxWidth: 820, display: 'block', margin: '0 auto', direction: 'ltr' }}>
       <defs>
         <marker id="depArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L8,3 L0,6 Z" fill="#64a725" />

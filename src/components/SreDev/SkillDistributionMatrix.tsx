@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import Translate, { translate } from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
+  getDepthLabel,
+  getDomainLabel,
+  getSkillDistributionCatalog,
+  getTrackLabel,
   LearningDepth,
-  SKILL_DISTRIBUTION_CATALOG,
   SkillDistributionItem,
 } from '../../data/sreDevData';
 import { DepthBadge, TrackBadge } from './Badges';
@@ -27,19 +32,30 @@ export const SkillDistributionMatrix: React.FC<{ defaultDomain?: 'All' | SkillDi
 }) => {
   const [domain, setDomain] = useState<'All' | SkillDistributionItem['domain']>(defaultDomain);
   const [depth, setDepth] = useState<'All' | LearningDepth>('All');
+  const { i18n } = useDocusaurusContext();
+  const locale = i18n.currentLocale;
+
+  const catalog = useMemo(() => getSkillDistributionCatalog(locale), [locale]);
 
   const rows = useMemo(() => {
-    return SKILL_DISTRIBUTION_CATALOG.filter((item) => {
+    return catalog.filter((item) => {
       const okDomain = domain === 'All' || item.domain === domain;
       const okDepth = depth === 'All' || item.depth === depth;
       return okDomain && okDepth;
     });
-  }, [domain, depth]);
+  }, [catalog, domain, depth]);
 
   return (
     <div className="sre-dash">
       <div className="sre-toolbar">
-        <div className="sre-filter-group" role="group" aria-label="Filter skills by engineering domain">
+        <div
+          className="sre-filter-group"
+          role="group"
+          aria-label={translate({
+            id: 'sreDev.skills.domainAria',
+            message: 'Filter skills by engineering domain',
+          })}
+        >
           {DOMAIN_FILTERS.map((d) => (
             <button
               key={d}
@@ -47,11 +63,20 @@ export const SkillDistributionMatrix: React.FC<{ defaultDomain?: 'All' | SkillDi
               className={`button button--sm ${domain === d ? 'button--primary' : 'button--outline button--secondary'}`}
               onClick={() => setDomain(d)}
             >
-              {d === 'All' ? 'All Domains' : d}
+              {d === 'All'
+                ? translate({ id: 'sreDev.skills.allDomains', message: 'All Domains' })
+                : getDomainLabel(d, locale)}
             </button>
           ))}
         </div>
-        <div className="sre-filter-group" role="group" aria-label="Filter skills by learning depth">
+        <div
+          className="sre-filter-group"
+          role="group"
+          aria-label={translate({
+            id: 'sreDev.skills.depthAria',
+            message: 'Filter skills by learning depth',
+          })}
+        >
           {DEPTH_FILTERS.map((lv) => (
             <button
               key={lv}
@@ -59,7 +84,9 @@ export const SkillDistributionMatrix: React.FC<{ defaultDomain?: 'All' | SkillDi
               className={`button button--sm ${depth === lv ? 'button--primary' : 'button--outline button--secondary'}`}
               onClick={() => setDepth(lv)}
             >
-              {lv === 'All' ? 'All Depths' : lv}
+              {lv === 'All'
+                ? translate({ id: 'sreDev.skills.allDepths', message: 'All Depths' })
+                : getDepthLabel(lv, locale).short}
             </button>
           ))}
         </div>
@@ -69,11 +96,11 @@ export const SkillDistributionMatrix: React.FC<{ defaultDomain?: 'All' | SkillDi
         <table className="sre-table">
           <thead>
             <tr>
-              <th>Skill / Tool Category</th>
-              <th>Domain &amp; Stage</th>
-              <th>Track</th>
-              <th>Learning Depth</th>
-              <th>Engineering Rationale &amp; Bloat Guardrail</th>
+              <th><Translate id="sreDev.skills.colSkill">Skill / Tool Category</Translate></th>
+              <th><Translate id="sreDev.skills.colDomainStage">Domain &amp; Stage</Translate></th>
+              <th><Translate id="sreDev.skills.colTrack">Track</Translate></th>
+              <th><Translate id="sreDev.skills.colDepth">Learning Depth</Translate></th>
+              <th><Translate id="sreDev.skills.colRationale">Engineering Rationale &amp; Bloat Guardrail</Translate></th>
             </tr>
           </thead>
           <tbody>
@@ -81,11 +108,13 @@ export const SkillDistributionMatrix: React.FC<{ defaultDomain?: 'All' | SkillDi
               <tr key={item.skill} className="sre-skill-row">
                 <td><strong>{item.skill}</strong></td>
                 <td>
-                  <code>{item.domain}</code> · {item.stage}
+                  <code>{getDomainLabel(item.domain, locale)}</code> · {item.stage}
                 </td>
                 <td>
                   {item.track === 'Post-Core Specialization' ? (
-                    <span className="sre-badge sre-badge--future">🚀 Post-Core Only</span>
+                    <span className="sre-badge sre-badge--future">
+                      🚀 {getTrackLabel('Post-Core Specialization', locale)}
+                    </span>
                   ) : (
                     <TrackBadge track={item.track} />
                   )}

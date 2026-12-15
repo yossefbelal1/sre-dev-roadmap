@@ -18,7 +18,7 @@
 .moduleHeader > span:not(:last-child)::after {
   content: '';
   position: absolute;
-  right: -16px;
+  inset-inline-end: -16px;
   top: 25%;
   width: 2px;
   height: 50%;
@@ -27,7 +27,7 @@
 
 .backToIndex a {
  color: unset;
- padding-left: 2rem;
+ padding-inline-start: 2rem;
 }
 
 .backToIndex a:hover {
@@ -42,5 +42,5 @@
   color: var(--ifm-link-color);
   font-size: 200%;
   top: -10px;
-  left: 0;
+  inset-inline-start: 0;
 }
