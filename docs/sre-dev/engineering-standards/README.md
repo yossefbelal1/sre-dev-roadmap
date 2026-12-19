@@ -98,9 +98,38 @@ AI accelerates boilerplate, but the engineer retains 100% ownership of architect
 8. Justify key decisions using lightweight **Architecture Decision Records (ADRs)** from Module 3 onward.
 9. Progress steadily through foundations without perfectionism traps.
 
+
+## 4. Universal AI-Assisted Engineering Learning Loop (2026-12-19)
+
+Apply this workflow across the official Dynamic DevOps Roadmap and SRE Dev extensions. AI accelerates implementation; it does not lower the required engineering understanding or waive any official learning outcome.
+
+1. **Understand the problem:** Define the desired outcome, constraints, inputs, outputs, failure conditions, and acceptance criteria before requesting implementation.
+2. **Design the solution:** Decompose responsibilities, trace the execution flow, identify dependencies and interfaces, and make important trade-offs explicit.
+3. **Build with AI assistance:** Use AI for boilerplate, repetitive implementation, configuration, test scaffolding, and documentation when it improves efficiency.
+4. **Review the result:** Inspect diffs, commands, dependencies, permissions, secrets handling, error paths, side effects, and maintainability. Never accept unexplained code or blind copy-paste.
+5. **Test deliberately:** Verify expected behavior, invalid and missing inputs, dependency failures, timeouts, partial failures, regression behavior, and relevant security boundaries.
+6. **Troubleshoot from evidence:** Use logs, exit codes, metrics, traces, and test output to isolate root cause; verify that the fix addresses the cause rather than hiding symptoms.
+7. **Explain and own the outcome:** The learner must explain the implementation, risks, operational behavior, and key trade-offs in their own words and defend the decisions.
+
+### Non-negotiable ownership and safety rules
+
+- The learner remains accountable for correctness, security, reliability, maintainability, and production behavior, regardless of who or what generated the code.
+- Manual typing volume is not a mastery metric. Evaluate understanding, review quality, test design, troubleshooting independence, and the ability to explain and operate the result.
+- Foundational coding remains required. AI assistance does not replace Python, Bash, Linux, networking, Git, Docker, or the later infrastructure fundamentals.
+- Treat generated code, shell commands, and infrastructure changes as untrusted until inspected and validated.
+- Never place credentials, private keys, customer data, or other secrets in prompts or untrusted tools.
+- Increase agent autonomy only when deterministic tests, least-privilege scopes, safe execution boundaries, and human approval are appropriate.
+
+### Roadmap and assessment boundaries
+
+- This workflow changes the teaching and implementation method only. It does not reorder Modules 1–7, remove official topics, waive quizzes/interviews/labs, or unlock future modules early.
+- Supplementary AI-assisted work supports the official roadmap but does not silently replace its acceptance criteria.
+- The learner's status remains whatever the latest verified progress ledger states; adopting this workflow is a process decision, not evidence of a new technical competency.
+- Current application: Module 2 remains `In Progress`; the next learning step remains Section 2.1 Python Fundamentals assessment. Use code reading, debugging, test design, and practical verification to validate gaps. Do not repeat completed labs without a specific reason.
+
 ---
 
-## 4. Explicit Out-of-Scope Boundaries for Core Foundation (Module 2)
+## 5. Explicit Out-of-Scope Boundaries for Core Foundation (Module 2)
 
 Do **not** treat any of the following as blockers or prerequisites for closing Module 2 or applying for entry-level DevOps roles:
 
